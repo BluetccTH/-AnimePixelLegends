@@ -27,19 +27,20 @@ The repository tree contains game-specific entries (for example, `BeASoccerLegen
 
 The Aoi Hub build now includes its own native appearance controls; the Mystrix source remains separate:
 
-- Version: **2.5.1**
+- Version: **2.6.0**
 - Thai / English interface
-- One-click light / dark theme switch
+- Unified Midnight Blue / Blue-Black theme (no light / white mode)
 - Manual Team Builder (six user-entered fighter slots)
 - Manual Code Tracker (six user-entered codes and redeemed status)
-- Higher-contrast typography for both themes
-- Theme-aware card gradients in existing and newly rendered pages
+- Near-white primary text and pale-blue secondary text on dark surfaces
+- Vivid blue action controls with high-visibility success / warning / error states
+- Consistent dark gradients across the window, header, sidebar and cards
 - Story, Gear and Skill Tree local calculators
 - Session-only planner input memory
 - Running-script version label
 - Draggable launcher and compact window controls
 
-No Mystrix module, remote call, executor API, external code loader, or gameplay automation was added. The theme system and new Toolkit utilities are implemented locally in Aoi Hub and do not depend on the Mystrix loader. Team and code fields are user-entered session notes; they do not inspect or modify live game state.
+No Mystrix module, remote call, executor API, external code loader, or gameplay automation was added. The Midnight Blue theme and Toolkit utilities are implemented locally in Aoi Hub and do not depend on the Mystrix loader. Team and code fields are user-entered session notes; they do not inspect or modify live game state.
 
 ## Rebuild & Integrate plan
 
