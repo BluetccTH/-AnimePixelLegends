@@ -787,7 +787,7 @@ FloatingButton.InputBegan:Connect(function(input)
         logoPressInput = input
         logoDragInput = nil
         logoDragStart = input.Position
-        logoStartPosition = FloatingButton.Position
+        logoStartPosition = FloatingButton.AbsolutePosition
         logoMoved = false
     end
 end)
@@ -816,8 +816,8 @@ UserInputService.InputChanged:Connect(function(input)
         local camera = workspace.CurrentCamera
         local viewport = camera and camera.ViewportSize
         local buttonSize = FloatingButton.AbsoluteSize
-        local x = logoStartPosition.X.Offset + delta.X
-        local y = logoStartPosition.Y.Offset + delta.Y
+        local x = logoStartPosition.X + delta.X
+        local y = logoStartPosition.Y + delta.Y
 
         if viewport then
             x = math.clamp(x, 0, math.max(0, viewport.X - buttonSize.X))
@@ -864,9 +864,9 @@ local function keepLogoOnScreen()
     if not camera then return end
     local viewport = camera.ViewportSize
     local size = FloatingButton.AbsoluteSize
-    local position = FloatingButton.Position
-    local x = math.clamp(position.X.Offset, 0, math.max(0, viewport.X - size.X))
-    local y = math.clamp(position.Y.Offset, 0, math.max(0, viewport.Y - size.Y))
+    local position = FloatingButton.AbsolutePosition
+    local x = math.clamp(position.X, 0, math.max(0, viewport.X - size.X))
+    local y = math.clamp(position.Y, 0, math.max(0, viewport.Y - size.Y))
     FloatingButton.AnchorPoint = Vector2.zero
     FloatingButton.Position = UDim2.fromOffset(x, y)
 end
