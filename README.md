@@ -5,13 +5,14 @@ A standalone Roblox LocalScript with a polished dark-blue interface.
 ## UI Features
 
 - Premium midnight-blue dashboard with cyan and cobalt accents.
-- Existing Aoi Hub logo with fallback letter if the image fails to load.
+- Aoi Hub logo in the header and the hero medallion.
 - Hero banner, visual identity palette, and window-control guide cards.
 - Ready status indicator with a subtle pulse effect.
-- Close and floating reopen button.
+- Close button and floating reopen button.
 - RightShift shortcut to show or hide the UI.
 - Draggable main window (mouse and touch).
-- Draggable floating logo (mouse and touch); tap to reopen.
+- Draggable floating logo; while dragging, the logo center follows the pointer.
+- Tap the floating logo to reopen the main window.
 - Responsive scaling for narrow and short viewports.
 - Open/close and hover animations.
 
@@ -22,4 +23,4 @@ A standalone Roblox LocalScript with a polished dark-blue interface.
 3. Paste `AoiHub/AoiHub.client.lua`.
 4. Press Play.
 
-This UI-only build does not include gameplay features, character controls, ESP, player scanning, teleportation, RemoteEvents, or server scripts.
+This UI-only build does not include gameplay features, character controls, player scanning, teleportation, RemoteEvents, or server scripts.
