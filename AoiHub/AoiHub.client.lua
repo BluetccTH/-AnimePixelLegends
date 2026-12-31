@@ -9,13 +9,14 @@
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local ContentProvider = game:GetService("ContentProvider")
 
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-local VERSION = "3.3.1"
+local VERSION = "3.3.2"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local GUI_NAME = "AoiHubUI"
 
@@ -99,6 +100,18 @@ local function animate(object, duration, properties, style)
     )
     tween:Play()
     return tween
+end
+
+-- ScreenGui.IgnoreGuiInset is true. Mouse coordinates from GetMouseLocation
+-- already match this GUI coordinate space. Touch InputObject.Position is
+-- inset-adjusted, so add the top-left GUI inset before positioning UI objects.
+local function getPointerPosition(input, inputMode)
+    if inputMode == "Mouse" then
+        return UserInputService:GetMouseLocation()
+    end
+
+    local topLeftInset = GuiService:GetGuiInset()
+    return Vector2.new(input.Position.X, input.Position.Y) + topLeftInset
 end
 
 local function makePill(parent, text, x, y, width, accent)
@@ -823,7 +836,7 @@ OpenButton.InputBegan:Connect(function(input)
     floatingPressed = true
     floatingMode = inputType == Enum.UserInputType.Touch and "Touch" or "Mouse"
     floatingInput = inputType == Enum.UserInputType.Touch and input or nil
-    floatingStart = input.Position
+    floatingStart = getPointerPosition(input, floatingMode)
     floatingMoved = false
 end)
 
@@ -842,7 +855,8 @@ UserInputService.InputChanged:Connect(function(input)
         return
     end
 
-    local delta = input.Position - floatingStart
+    local pointerPosition = getPointerPosition(input, floatingMode)
+    local delta = pointerPosition - floatingStart
     if delta.Magnitude >= FLOATING_DRAG_THRESHOLD then
         floatingMoved = true
     end
@@ -860,10 +874,10 @@ UserInputService.InputChanged:Connect(function(input)
     local minY = math.min(halfHeight + 6, viewport.Y - halfHeight - 6)
     local maxY = math.max(halfHeight + 6, viewport.Y - halfHeight - 6)
 
-    -- Snap the icon center directly to the current pointer position.
-    -- This removes the old grab offset that made the cursor sit below the icon.
-    local centerX = math.clamp(input.Position.X, minX, maxX)
-    local centerY = math.clamp(input.Position.Y, minY, maxY)
+    -- Snap the icon center directly to the actual pointer position.
+    -- Mouse and touch are converted into the ScreenGui's coordinate space.
+    local centerX = math.clamp(pointerPosition.X, minX, maxX)
+    local centerY = math.clamp(pointerPosition.Y, minY, maxY)
     OpenButton.Position = UDim2.fromOffset(centerX, centerY)
 end)
 
@@ -967,13 +981,10 @@ UserInputService.InputChanged:Connect(function(input)
     local halfWidth = Main.AbsoluteSize.X / 2
     local halfHeight = Main.AbsoluteSize.Y / 2
 
-    local minCenterX = math.min(halfWidth + 8, viewport.X - halfWidth - 8)
-    local maxCenterX = math.max(halfWidth + 8, viewport.X - halfWidth - 8)
-    local minCenterY = math.min(halfHeight + 8, viewport.Y - halfHeight - 8)
-    local maxCenterY = math.max(halfHeight + 8, viewport.Y - halfHeight - 8)
-
-    local centerX = math.clamp(startCenter.X + delta.X, minCenterX, maxCenterX)
-    local centerY = math.clamp(startCenter.Y + delta.Y, minCenterY, maxCenterY)
+    -- Keep the cursor free: the window follows the drag without locking
+    -- the mouse or forcing the panel into a fixed corner/edge.
+    local centerX = startCenter.X + delta.X
+    local centerY = startCenter.Y + delta.Y
     local offsetX = centerX - viewport.X / 2
     local offsetY = centerY - viewport.Y / 2
 
