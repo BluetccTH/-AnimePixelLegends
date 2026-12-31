@@ -889,7 +889,7 @@ local transitionId = 0
 local NORMAL_WINDOW_SIZE = UDim2.fromOffset(760, 490)
 local NORMAL_SHADOW_SIZE = UDim2.fromOffset(774, 504)
 
-local function setOpen(isOpen, action)
+local function setOpen(isOpen)
     if State.IsOpen == isOpen then
         return
     end
@@ -982,12 +982,12 @@ local function setOpen(isOpen, action)
 end
 
 MinimizeButton.Activated:Connect(function()
-    setOpen(false, "minimize")
+    setOpen(false)
 end)
 
 CloseButton.Activated:Connect(function()
     -- Close the visible window only. Keep the ScreenGui and LocalScript alive.
-    setOpen(false, "close")
+    setOpen(false)
 end)
 
 -- Floating logo clicks are handled by the drag/release controller below.
@@ -1188,4 +1188,4 @@ do
 end
 
 setOpen(true) -- Show the hub and keep the top-center logo visible from startup.
-print("[Aoi Hub] v1.8.0 loaded for " .. player.Name .. ". Compact square launcher, compact Windows-style controls and offline Game Tools. No gameplay automation or game-state writes.")
+print("[Aoi Hub] v2.0.0 loaded for " .. player.Name .. ". Live Smart Guide calculations. No remote calls or gameplay automation.")
