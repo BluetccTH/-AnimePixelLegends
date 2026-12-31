@@ -15,7 +15,7 @@ local ContentProvider = game:GetService("ContentProvider")
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-local VERSION = "3.2.0"
+local VERSION = "3.2.1"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local GUI_NAME = "AoiHubUI"
 
@@ -482,18 +482,16 @@ Header.InputBegan:Connect(function(input)
         return
     end
 
-    -- Do not start dragging when the close button is pressed.
-    if inputType == Enum.UserInputType.MouseButton1 then
-        local closePosition = CloseButton.AbsolutePosition
-        local closeSize = CloseButton.AbsoluteSize
-        local pointer = input.Position
-        local insideClose = pointer.X >= closePosition.X
-            and pointer.X <= closePosition.X + closeSize.X
-            and pointer.Y >= closePosition.Y
-            and pointer.Y <= closePosition.Y + closeSize.Y
-        if insideClose then
-            return
-        end
+    -- Do not start dragging when the close button is pressed (mouse or touch).
+    local closePosition = CloseButton.AbsolutePosition
+    local closeSize = CloseButton.AbsoluteSize
+    local pointer = input.Position
+    local insideClose = pointer.X >= closePosition.X
+        and pointer.X <= closePosition.X + closeSize.X
+        and pointer.Y >= closePosition.Y
+        and pointer.Y <= closePosition.Y + closeSize.Y
+    if insideClose then
+        return
     end
 
     dragging = true
