@@ -1,23 +1,20 @@
-# Aoi Hub v2.5.1
+# Aoi Hub v2.6.0
 
-Aoi Hub keeps its original UI and Smart Guide, adds a compact My Toolkit page, and retains the light / dark appearance switch.
+Aoi Hub keeps the existing Dashboard, Smart Guide and My Toolkit layout, now using one consistent Midnight Blue / Blue-Black theme with brighter, clearer text and controls.
 
-## What's new in v2.5.1
+## What's new in v2.6.0
 
-- **Theme gradient fix:** existing cards and cards created after switching to Dark Mode now use theme-matched gradients.
-- **Thai labels:** completed translations for the new Toolkit headings and subtitle.
+- **One unified blue-black theme:** removed the white / light appearance mode. The app now uses deep navy backgrounds, dark blue cards, blue borders and vivid blue accents throughout.
+- **Clearer contrast:** primary text is near-white, secondary text is cool light blue, and success / warning / error states use distinct high-visibility colors.
+- **Consistent surfaces:** window, header, sidebar, cards, input fields, buttons and gradients all follow the same palette.
+- **Simplified title bar:** removed the theme toggle because the app now has one fixed theme; language switching remains available.
+- Existing navigation, Team Builder, Code Tracker and Smart Guide behavior is retained.
 
 ## What's new in v2.5.0
 
 - **My Toolkit:** added a manual Team Builder with six fighter-name slots and a Code Tracker with six code entries and redeemed / not redeemed status.
 - **Session memory:** team names and code status remain while switching tabs during the current LocalScript session.
 - These are manual organizers only. They do not read live inventory, redeem codes, claim rewards, invoke remotes or automate gameplay.
-
-## What's new in v2.4.0
-
-- **Light / dark theme:** use the moon / sun button in the title bar to switch between the pastel light palette and a deep navy dark palette. The whole window, cards, inputs, labels, borders, gradients and launcher's accents update together.
-- **Session preference:** the selected theme stays active while switching Dashboard / Smart Guide during the current play session; restarting the LocalScript returns to light mode.
-- Theme colors are applied locally; no external theme loader or code is downloaded.
 
 ## What's new in v2.3.0
 
@@ -26,7 +23,7 @@ Aoi Hub keeps its original UI and Smart Guide, adds a compact My Toolkit page, a
 - **Translated live results:** Story map names and difficulty labels, validation messages, Gear estimates, Skill Tree progress and recommendations all follow the selected language.
 - **Session preference:** selected language and Smart Guide input values remain in memory while switching between Dashboard and Smart Guide during the current session.
 - The running-version pill shows the LocalScript build currently embedded in the script.
-- The title bar keeps both theme and language controls compact, beside the running-version indicator.
+- The title bar keeps the language switch beside the running-version indicator.
 
 ## Install in Roblox Studio
 
@@ -46,9 +43,11 @@ Some familiar in-game terms such as Story, Gear, Skill Tree, Gems, Ore and rarit
 
 ## Look and window controls
 
-- Toggle between a pastel blue / lavender / sakura-pink light palette and a deep navy dark palette with cool readable text.
-- Rounded cards and gentle sparkles.
-- Stronger dark text and clearer contrast on white / pastel cards.
+- Unified Midnight Blue / Blue-Black palette; there is no white or light theme.
+- Deep navy app background, dark blue cards, cool blue borders and vivid blue action accents.
+- Near-white primary text and high-contrast pale-blue secondary labels.
+- Green success, amber warning and rose-red error colors remain visually distinct.
+- Rounded cards, subtle blue gradients and gentle sparkles.
 - The floating logo remains **42×42**, grows slightly to **46×46** while dragging, and can be repositioned.
 - **Minimize (—)** and **Close (×)** both hide the window and return to the floating launcher.
 - **RightShift** toggles the window.
@@ -84,8 +83,8 @@ Calculations use player-entered values plus static formulas from the checked-in 
 ## Included
 
 - Thai / English UI switch
-- One-click light / dark theme switch
-- High-contrast typography for both themes
+- Unified Midnight Blue / Blue-Black theme
+- High-contrast typography and color-coded status states
 - Dashboard, Smart Guide and My Toolkit navigation
 - Manual six-slot Team Builder
 - Manual six-entry Code Tracker
