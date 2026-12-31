@@ -762,7 +762,7 @@ local function renderAbout()
         Position = UDim2.fromOffset(16, 16),
         Size = UDim2.new(1, -32, 0, 24),
     })
-    addText(card, "Version 1.3.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
+    addText(card, "Version 1.4.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
         Position = UDim2.fromOffset(16, 43),
         Size = UDim2.new(1, -32, 0, 18),
     })
