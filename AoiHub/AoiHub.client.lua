@@ -207,8 +207,11 @@ local LogoFallback = create("TextLabel", Logo, {
     TextSize = 22,
     ZIndex = LogoImage.ZIndex + 1,
 })
-LogoImage.ImageLoaded:Connect(function()
-    LogoFallback.Visible = false
+task.spawn(function()
+    pcall(function()
+        game:GetService("ContentProvider"):PreloadAsync({LogoImage})
+    end)
+    LogoFallback.Visible = not LogoImage.IsLoaded
 end)
 
 label(Header, "AOI HUB", 17, Theme.Text, UDim2.fromOffset(68, 10), UDim2.fromOffset(130, 22), Enum.Font.GothamBlack)
@@ -659,8 +662,11 @@ local FloatingFallback = create("TextLabel", FloatingButton, {
     TextSize = 23,
     ZIndex = FloatingButton.ZIndex + 1,
 })
-FloatingButton.ImageLoaded:Connect(function()
-    FloatingFallback.Visible = false
+task.spawn(function()
+    pcall(function()
+        game:GetService("ContentProvider"):PreloadAsync({FloatingButton})
+    end)
+    FloatingFallback.Visible = not FloatingButton.IsLoaded
 end)
 
 local function setOpen(open)
