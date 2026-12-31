@@ -61,7 +61,7 @@ local State = {
     DemoModule = false,
     SessionStarted = os.clock(),
     Logs = {},
-    IsOpen = true,
+    IsOpen = false,
 }
 
 local function create(className, parent, properties)
@@ -138,7 +138,7 @@ local Overlay = create("Frame", ScreenGui, {
     BackgroundTransparency = 0.42,
     BorderSizePixel = 0,
     Size = UDim2.fromScale(1, 1),
-    Visible = true,
+    Visible = false,
 })
 
 local MainShadow = create("Frame", Overlay, {
@@ -382,91 +382,7 @@ local FloatingButton = create("ImageButton", ScreenGui, {
 })
 addCorner(FloatingButton, 14)
 addStroke(FloatingButton, Theme.AccentSoft, 0.15)
-
--- Aoi Dynamic Island: a small, expandable status capsule at the top-center.
-local DynamicIsland = create("Frame", ScreenGui, {
-    Name = "AoiDynamicIsland",
-    AnchorPoint = Vector2.new(0.5, 0),
-    Position = UDim2.new(0.5, 0, 0, 12),
-    Size = UDim2.fromOffset(236, 46),
-    BackgroundColor3 = Color3.fromRGB(5, 6, 9),
-    BorderSizePixel = 0,
-    ZIndex = 200,
-})
-addCorner(DynamicIsland, 24)
-addStroke(DynamicIsland, Color3.fromRGB(90, 98, 119), 0.58)
-create("UIGradient", DynamicIsland, {
-    Color = ColorSequence.new(
-        Color3.fromRGB(17, 19, 25),
-        Color3.fromRGB(4, 5, 8)
-    ),
-    Rotation = 90,
-})
-
-local IslandLogo = create("ImageLabel", DynamicIsland, {
-    Name = "IslandLogo",
-    BackgroundColor3 = Color3.fromRGB(27, 30, 40),
-    BackgroundTransparency = 0,
-    Position = UDim2.fromOffset(10, 10),
-    Size = UDim2.fromOffset(26, 26),
-    Image = LOGO_IMAGE,
-    ScaleType = Enum.ScaleType.Crop,
-    ZIndex = 201,
-})
-addCorner(IslandLogo, 13)
-
-local IslandTitle = addText(DynamicIsland, "AOI HUB", 10, Theme.Text, Enum.Font.GothamBold, {
-    Position = UDim2.fromOffset(45, 7),
-    Size = UDim2.fromOffset(105, 15),
-    ZIndex = 201,
-})
-local IslandStatus = addText(DynamicIsland, "INTERFACE READY", 8, Theme.Muted, Enum.Font.GothamMedium, {
-    Position = UDim2.fromOffset(45, 22),
-    Size = UDim2.fromOffset(142, 13),
-    ZIndex = 201,
-})
-local IslandDot = create("Frame", DynamicIsland, {
-    Name = "StatusDot",
-    BackgroundColor3 = Theme.Success,
-    BorderSizePixel = 0,
-    Position = UDim2.new(1, -22, 0, 18),
-    Size = UDim2.fromOffset(7, 7),
-    ZIndex = 202,
-})
-addCorner(IslandDot, 5)
-
-local IslandDivider = create("Frame", DynamicIsland, {
-    BackgroundColor3 = Color3.fromRGB(73, 78, 91),
-    BackgroundTransparency = 0.55,
-    BorderSizePixel = 0,
-    Position = UDim2.fromOffset(14, 48),
-    Size = UDim2.new(1, -28, 0, 1),
-    Visible = false,
-    ZIndex = 201,
-})
-local IslandDetail = addText(DynamicIsland, "Aoi workspace  •  Press RightShift to toggle", 9, Theme.Muted, Enum.Font.Gotham, {
-    Position = UDim2.fromOffset(15, 56),
-    Size = UDim2.new(1, -30, 0, 18),
-    Visible = false,
-    ZIndex = 201,
-})
-local IslandButton = create("TextButton", DynamicIsland, {
-    Name = "IslandExpandButton",
-    BackgroundTransparency = 1,
-    BorderSizePixel = 0,
-    Size = UDim2.fromScale(1, 1),
-    Text = "",
-    AutoButtonColor = false,
-    ZIndex = 210,
-})
-local IslandExpanded = false
-IslandButton.Activated:Connect(function()
-    IslandExpanded = not IslandExpanded
-    local targetSize = IslandExpanded and UDim2.fromOffset(300, 84) or UDim2.fromOffset(236, 46)
-    tween(DynamicIsland, 0.22, { Size = targetSize })
-    IslandDivider.Visible = IslandExpanded
-    IslandDetail.Visible = IslandExpanded
-end)
+local LauncherScale = create("UIScale", FloatingButton, { Scale = 1 })
 
 local function addLog(message, kind)
     local entry = {
@@ -887,25 +803,112 @@ renderTab = function(name)
     end
 end
 
-local function setOpen(isOpen)
-    State.IsOpen = isOpen
-    Overlay.Visible = isOpen
-    FloatingButton.Visible = not isOpen
+local transitionId = 0
+local NORMAL_WINDOW_SIZE = UDim2.fromOffset(760, 490)
+local EXPANDED_WINDOW_SIZE = UDim2.fromOffset(900, 620)
+local NORMAL_SHADOW_SIZE = UDim2.fromOffset(774, 504)
+local EXPANDED_SHADOW_SIZE = UDim2.fromOffset(914, 634)
 
-    -- Keep the Dynamic Island as a lightweight status HUD in both states.
-    IslandStatus.Text = isOpen and "WORKSPACE OPEN" or "READY  •  TAP LOGO TO OPEN"
-    IslandDot.BackgroundColor3 = isOpen and Theme.Success or Theme.AccentSoft
+local function setOpen(isOpen)
+    if State.IsOpen == isOpen then
+        return
+    end
+
+    transitionId += 1
+    local thisTransition = transitionId
+    State.IsOpen = isOpen
+
+    if isOpen then
+        -- Hide the launcher while the app window opens.
+        if FloatingButton.Visible then
+            local fade = TweenService:Create(
+                FloatingButton,
+                TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+                { ImageTransparency = 1 }
+            )
+            local shrink = TweenService:Create(
+                LauncherScale,
+                TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.In),
+                { Scale = 0.72 }
+            )
+            fade:Play()
+            shrink:Play()
+            shrink.Completed:Wait()
+            if thisTransition ~= transitionId then return end
+            FloatingButton.Visible = false
+            FloatingButton.ImageTransparency = 0
+            LauncherScale.Scale = 1
+        else
+            FloatingButton.Visible = false
+        end
+
+        Overlay.Visible = true
+        Overlay.BackgroundTransparency = 1
+        Main.Position = UDim2.new(0.5, 0, 0.5, 12)
+        Main.Size = WindowExpanded and UDim2.fromOffset(870, 590) or UDim2.fromOffset(732, 462)
+        MainShadow.Position = UDim2.new(0.5, 0, 0.5, 20)
+        MainShadow.Size = WindowExpanded and UDim2.fromOffset(884, 604) or UDim2.fromOffset(746, 476)
+        MainShadow.BackgroundTransparency = 0.68
+
+        tween(Overlay, 0.22, { BackgroundTransparency = 0.42 })
+        tween(MainShadow, 0.26, {
+            Position = UDim2.new(0.5, 0, 0.5, 9),
+            Size = WindowExpanded and EXPANDED_SHADOW_SIZE or NORMAL_SHADOW_SIZE,
+            BackgroundTransparency = 0.42,
+        })
+        local openTween = tween(Main, 0.28, {
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = WindowExpanded and EXPANDED_WINDOW_SIZE or NORMAL_WINDOW_SIZE,
+        })
+        openTween.Completed:Wait()
+        if thisTransition == transitionId then
+            Main.Position = UDim2.fromScale(0.5, 0.5)
+        end
+    else
+        -- Show the launcher with a small spring-like pop as the window closes.
+        FloatingButton.Visible = true
+        FloatingButton.ImageTransparency = 1
+        LauncherScale.Scale = 0.72
+
+        local pop = TweenService:Create(
+            LauncherScale,
+            TweenInfo.new(0.34, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
+            { Scale = 1 }
+        )
+        pop:Play()
+        tween(FloatingButton, 0.22, { ImageTransparency = 0 })
+
+        tween(Overlay, 0.22, { BackgroundTransparency = 1 })
+        tween(MainShadow, 0.22, {
+            Position = UDim2.new(0.5, 0, 0.5, 20),
+            Size = UDim2.fromOffset(746, 476),
+            BackgroundTransparency = 0.68,
+        })
+        local closeTween = tween(Main, 0.22, {
+            Position = UDim2.new(0.5, 0, 0.5, 12),
+            Size = UDim2.fromOffset(732, 462),
+        })
+        closeTween.Completed:Wait()
+        if thisTransition == transitionId then
+            Overlay.Visible = false
+            Overlay.BackgroundTransparency = 0.42
+            Main.Position = UDim2.fromScale(0.5, 0.5)
+            Main.Size = WindowExpanded and EXPANDED_WINDOW_SIZE or NORMAL_WINDOW_SIZE
+            MainShadow.Position = UDim2.new(0.5, 0, 0.5, 9)
+            MainShadow.Size = WindowExpanded and EXPANDED_SHADOW_SIZE or NORMAL_SHADOW_SIZE
+            MainShadow.BackgroundTransparency = 0.42
+        end
+    end
 end
 
 CloseButton.Activated:Connect(function() setOpen(false) end)
 MinimizeButton.Activated:Connect(function() setOpen(false) end)
 ExpandButton.Activated:Connect(function()
     WindowExpanded = not WindowExpanded
-    local targetSize = WindowExpanded and UDim2.fromOffset(900, 620) or UDim2.fromOffset(760, 490)
+    local targetSize = WindowExpanded and EXPANDED_WINDOW_SIZE or NORMAL_WINDOW_SIZE
+    local targetShadow = WindowExpanded and EXPANDED_SHADOW_SIZE or NORMAL_SHADOW_SIZE
     tween(Main, 0.22, { Size = targetSize })
-    tween(MainShadow, 0.22, {
-        Size = WindowExpanded and UDim2.fromOffset(914, 634) or UDim2.fromOffset(774, 504)
-    })
+    tween(MainShadow, 0.22, { Size = targetShadow })
 end)
 
 -- Floating logo clicks are handled by the drag/release controller below.
@@ -1106,4 +1109,4 @@ do
 end
 
 setOpen(true) -- Show the hub and keep the top-center logo visible from startup.
-print("[Aoi Hub] v1.3.0 loaded for " .. player.Name .. ". macOS glass window + Dynamic Island. Closing shows the launcher; opening hides it.")
+print("[Aoi Hub] v1.4.0 loaded for " .. player.Name .. ". macOS glass UI with animated open/close and launcher pop. No persistent Dynamic Island.")
