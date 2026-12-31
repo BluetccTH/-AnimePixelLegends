@@ -27,7 +27,7 @@ end
 
 keepCursorFree()
 
-local VERSION = "3.3.7"
+local VERSION = "3.3.8"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local GUI_NAME = "AoiHubUI"
 
@@ -175,17 +175,6 @@ local Overlay = create("Frame", ScreenGui, {
     Visible = false,
 })
 
-local Shadow = create("Frame", Overlay, {
-    Name = "Shadow",
-    AnchorPoint = Vector2.new(0.5, 0.5),
-    Position = UDim2.new(0.5, 0, 0.5, 9),
-    Size = UDim2.fromOffset(770, 540),
-    BackgroundColor3 = Color3.fromRGB(0, 2, 9),
-    BackgroundTransparency = 0.22,
-    BorderSizePixel = 0,
-})
-addCorner(Shadow, 34)
-
 local Main = create("Frame", Overlay, {
     Name = "Main",
     AnchorPoint = Vector2.new(0.5, 0.5),
@@ -195,8 +184,8 @@ local Main = create("Frame", Overlay, {
     BorderSizePixel = 0,
     ClipsDescendants = true,
 })
-addCorner(Main, 32)
-addStroke(Main, Theme.Border, 0.16, 1.25)
+addCorner(Main, 38)
+addStroke(Main, Theme.Border, 0.10, 1.4)
 
 create("UIGradient", Main, {
     Color = ColorSequence.new({
@@ -208,7 +197,6 @@ create("UIGradient", Main, {
 })
 
 local MainScale = create("UIScale", Main, {Scale = 1})
-local ShadowScale = create("UIScale", Shadow, {Scale = 1})
 
 local function updateScale()
     local camera = workspace.CurrentCamera
@@ -222,7 +210,6 @@ local function updateScale()
     local scale = math.clamp(math.min(scaleX, scaleY, 1), 0.25, 1)
 
     MainScale.Scale = scale
-    ShadowScale.Scale = scale
 end
 
 local viewportConnection
@@ -253,7 +240,10 @@ local Header = create("Frame", Main, {
     BorderSizePixel = 0,
     Size = UDim2.new(1, 0, 0, 68),
     Active = true,
+    ClipsDescendants = true,
 })
+addCorner(Header, 30)
+
 create("UIGradient", Header, {
     Color = ColorSequence.new(
         Color3.fromRGB(17, 39, 72),
@@ -265,10 +255,10 @@ create("UIGradient", Header, {
 local HeaderLine = create("Frame", Header, {
     Name = "HeaderLine",
     BackgroundColor3 = Theme.Bright,
-    BackgroundTransparency = 0.48,
+    BackgroundTransparency = 0.56,
     BorderSizePixel = 0,
-    Position = UDim2.new(0, 0, 1, -1),
-    Size = UDim2.new(1, 0, 0, 1),
+    Position = UDim2.new(0, 28, 1, -1),
+    Size = UDim2.new(1, -56, 0, 1),
 })
 
 local Logo = create("Frame", Header, {
@@ -382,7 +372,7 @@ local CloseButton = create("TextButton", Header, {
     TextSize = 19,
     Font = Enum.Font.GothamMedium,
 })
-addCorner(CloseButton, 12)
+addCorner(CloseButton, 14)
 addStroke(CloseButton, Theme.Pink, 0.68)
 
 local CloseScale = create("UIScale", CloseButton, {Scale = 1})
@@ -797,7 +787,7 @@ local OpenButton = create("ImageButton", ScreenGui, {
     Visible = false,
     AutoButtonColor = false,
 })
-addCorner(OpenButton, 17)
+addCorner(OpenButton, 19)
 addStroke(OpenButton, Theme.Bright, 0.08, 1.2)
 
 local OpenFallback = create("TextLabel", OpenButton, {
@@ -1052,7 +1042,7 @@ UserInputService.InputChanged:Connect(function(input)
     local offsetY = centerY - viewport.Y / 2
 
     Main.Position = UDim2.new(0.5, offsetX, 0.5, offsetY)
-    Shadow.Position = UDim2.new(0.5, offsetX, 0.5, offsetY + 9)
+
 end)
 
 UserInputService.InputEnded:Connect(endDrag)
