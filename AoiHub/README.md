@@ -1,6 +1,6 @@
-# Aoi Hub v1.5.0
+# Aoi Hub v1.6.0
 
-A macOS-inspired Luau LocalScript UI framework for Roblox experiences you own or are authorized to develop.
+A macOS-inspired glass UI with familiar Windows-style window controls for Roblox experiences you own or are authorized to develop.
 
 ## Install in Roblox Studio
 
@@ -14,26 +14,24 @@ A macOS-inspired Luau LocalScript UI framework for Roblox experiences you own or
 
 The supplied logo is `logo.jpg`. The script references Roblox asset ID `114908928388682` using a Roblox thumbnail URI. The experience must be allowed to display that image asset.
 
-## Controls
+## Window controls
 
-- **Single amber button in the title bar:** minimize the window; it does not destroy the UI or reset its state.
-- **Floating logo:** opens the minimized window and hides itself while the window is open. Drag it to reposition it.
-- **RightShift:** toggles between the open window and the floating launcher.
-
-There is intentionally no red close/destroy button and no expand button. The app remains loaded while minimized.
+- **Minimize (—):** smoothly tucks the window away and shows the floating logo.
+- **Close (×):** hides the visible window and returns to the floating logo. It does **not** destroy the ScreenGui, stop the LocalScript, or reset UI state.
+- **Floating logo:** restores the window and hides itself while the window is open. Drag it to reposition it.
+- **RightShift:** toggles between the window and the floating launcher.
 
 ## Appearance and motion
 
-- Balanced graphite-glass / macOS-inspired window styling
-- One minimize-only title-bar control
-- Smooth window fade and scale/slide transitions when opening and minimizing
-- Spring-like floating-logo pop-in when the app is minimized
-- Hover animations and responsive window sizing
+- Graphite glass / macOS-inspired visual style
+- Familiar Windows-style title bar with minimize and close buttons
+- Smooth fade, scale and spring-like launcher transitions
+- Hover feedback on the title-bar buttons
 - No Dynamic Island or persistent status capsule
 
 ## Included
 
-- Dashboard, Modules, Settings and Logs tabs
+- Dashboard, Modules, Settings, Logs and About tabs
 - Draggable floating launcher
 - Session activity log and example local toggles
 - Responsive window sizing
