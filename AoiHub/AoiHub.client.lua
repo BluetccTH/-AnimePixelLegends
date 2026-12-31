@@ -15,7 +15,7 @@ local ContentProvider = game:GetService("ContentProvider")
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-local VERSION = "3.3.0"
+local VERSION = "3.3.1"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local GUI_NAME = "AoiHubUI"
 
@@ -457,17 +457,40 @@ local OrbitInner = create("Frame", Hero, {
 addCorner(OrbitInner, 100)
 addStroke(OrbitInner, Theme.Cyan, 0.55, 1)
 
-local HeroMonogram = addLabel(
-    Hero,
-    "A",
-    76,
-    Color3.fromRGB(202, 229, 255),
-    UDim2.new(1, -167, 0.5, -48),
-    UDim2.fromOffset(110, 96),
-    Enum.Font.GothamBlack
-)
-HeroMonogram.TextXAlignment = Enum.TextXAlignment.Center
-HeroMonogram.TextTransparency = 0.08
+local HeroLogo = create("ImageLabel", Hero, {
+    Name = "HeroLogo",
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.new(1, -112, 0.5, 0),
+    Size = UDim2.fromOffset(106, 106),
+    BackgroundColor3 = Theme.Raised,
+    BorderSizePixel = 0,
+    Image = LOGO_IMAGE,
+    ImageColor3 = Color3.new(1, 1, 1),
+    ScaleType = Enum.ScaleType.Crop,
+})
+addCorner(HeroLogo, 100)
+addStroke(HeroLogo, Theme.Cyan, 0.28, 1.5)
+
+local HeroLogoFallback = create("TextLabel", HeroLogo, {
+    Name = "LogoFallback",
+    BackgroundTransparency = 1,
+    Size = UDim2.fromScale(1, 1),
+    Font = Enum.Font.GothamBlack,
+    Text = "",
+    TextColor3 = Theme.Bright,
+    TextSize = 1,
+    Visible = false,
+    ZIndex = HeroLogo.ZIndex + 1,
+})
+
+task.spawn(function()
+    pcall(function()
+        ContentProvider:PreloadAsync({HeroLogo})
+    end)
+    if HeroLogo.Parent then
+        HeroLogoFallback.Visible = not HeroLogo.IsLoaded
+    end
+end)
 
 local OrbitDot = create("Frame", Hero, {
     Name = "OrbitDot",
@@ -787,7 +810,6 @@ local floatingPressed = false
 local floatingMode = nil
 local floatingInput = nil
 local floatingStart = nil
-local floatingStartCenter = nil
 local floatingMoved = false
 local FLOATING_DRAG_THRESHOLD = 7
 
@@ -802,15 +824,11 @@ OpenButton.InputBegan:Connect(function(input)
     floatingMode = inputType == Enum.UserInputType.Touch and "Touch" or "Mouse"
     floatingInput = inputType == Enum.UserInputType.Touch and input or nil
     floatingStart = input.Position
-    floatingStartCenter = Vector2.new(
-        OpenButton.AbsolutePosition.X + OpenButton.AbsoluteSize.X / 2,
-        OpenButton.AbsolutePosition.Y + OpenButton.AbsoluteSize.Y / 2
-    )
     floatingMoved = false
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-    if not floatingPressed or not floatingStart or not floatingStartCenter then
+    if not floatingPressed or not floatingStart then
         return
     end
 
@@ -842,8 +860,10 @@ UserInputService.InputChanged:Connect(function(input)
     local minY = math.min(halfHeight + 6, viewport.Y - halfHeight - 6)
     local maxY = math.max(halfHeight + 6, viewport.Y - halfHeight - 6)
 
-    local centerX = math.clamp(floatingStartCenter.X + delta.X, minX, maxX)
-    local centerY = math.clamp(floatingStartCenter.Y + delta.Y, minY, maxY)
+    -- Snap the icon center directly to the current pointer position.
+    -- This removes the old grab offset that made the cursor sit below the icon.
+    local centerX = math.clamp(input.Position.X, minX, maxX)
+    local centerY = math.clamp(input.Position.Y, minY, maxY)
     OpenButton.Position = UDim2.fromOffset(centerX, centerY)
 end)
 
@@ -865,7 +885,6 @@ UserInputService.InputEnded:Connect(function(input)
     floatingMode = nil
     floatingInput = nil
     floatingStart = nil
-    floatingStartCenter = nil
     floatingMoved = false
 
     if shouldOpen and not isOpen then
