@@ -15,7 +15,7 @@ local ContentProvider = game:GetService("ContentProvider")
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-local VERSION = "3.2.1"
+local VERSION = "3.2.2"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local GUI_NAME = "AoiHubUI"
 
@@ -444,8 +444,98 @@ CloseButton.Activated:Connect(function()
     setOpen(false)
 end)
 
-OpenButton.Activated:Connect(function()
-    setOpen(true)
+-- The floating logo is draggable. A short tap opens the main window;
+-- dragging moves the logo without triggering the open action.
+local floatingPressed = false
+local floatingMode = nil
+local floatingInput = nil
+local floatingStart = nil
+local floatingStartCenter = nil
+local floatingMoved = false
+local FLOATING_DRAG_THRESHOLD = 7
+
+OpenButton.InputBegan:Connect(function(input)
+    local inputType = input.UserInputType
+    if inputType ~= Enum.UserInputType.MouseButton1
+        and inputType ~= Enum.UserInputType.Touch then
+        return
+    end
+
+    floatingPressed = true
+    floatingMode = inputType == Enum.UserInputType.Touch and "Touch" or "Mouse"
+    floatingInput = inputType == Enum.UserInputType.Touch and input or nil
+    floatingStart = input.Position
+    floatingStartCenter = Vector2.new(
+        OpenButton.AbsolutePosition.X + OpenButton.AbsoluteSize.X / 2,
+        OpenButton.AbsolutePosition.Y + OpenButton.AbsoluteSize.Y / 2
+    )
+    floatingMoved = false
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if not floatingPressed or not floatingStart or not floatingStartCenter then
+        return
+    end
+
+    local isMouseMove = floatingMode == "Mouse"
+        and input.UserInputType == Enum.UserInputType.MouseMovement
+    local isTouchMove = floatingMode == "Touch"
+        and input.UserInputType == Enum.UserInputType.Touch
+        and input == floatingInput
+
+    if not isMouseMove and not isTouchMove then
+        return
+    end
+
+    local delta = input.Position - floatingStart
+    if delta.Magnitude >= FLOATING_DRAG_THRESHOLD then
+        floatingMoved = true
+    end
+
+    if not floatingMoved then
+        return
+    end
+
+    local camera = workspace.CurrentCamera
+    local viewport = camera and camera.ViewportSize or Vector2.new(1024, 768)
+    local halfWidth = OpenButton.AbsoluteSize.X / 2
+    local halfHeight = OpenButton.AbsoluteSize.Y / 2
+
+    local minX = math.min(halfWidth + 6, viewport.X - halfWidth - 6)
+    local maxX = math.max(halfWidth + 6, viewport.X - halfWidth - 6)
+    local minY = math.min(halfHeight + 6, viewport.Y - halfHeight - 6)
+    local maxY = math.max(halfHeight + 6, viewport.Y - halfHeight - 6)
+
+    local centerX = math.clamp(floatingStartCenter.X + delta.X, minX, maxX)
+    local centerY = math.clamp(floatingStartCenter.Y + delta.Y, minY, maxY)
+
+    OpenButton.Position = UDim2.fromOffset(centerX, centerY)
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if not floatingPressed then
+        return
+    end
+
+    local released = (floatingMode == "Mouse"
+        and input.UserInputType == Enum.UserInputType.MouseButton1)
+        or (floatingMode == "Touch" and input == floatingInput)
+
+    if not released then
+        return
+    end
+
+    local shouldOpen = not floatingMoved
+    floatingPressed = false
+    floatingMode = nil
+    floatingInput = nil
+    floatingStart = nil
+    floatingStartCenter = nil
+    floatingMoved = false
+
+    if shouldOpen and not isOpen then
+        setOpen(true)
+    end
 end)
 
 -- Drag from the header. Movement is tracked globally so the pointer can
