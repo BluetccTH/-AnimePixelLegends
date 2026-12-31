@@ -213,7 +213,7 @@ task.spawn(function()
 end)
 
 label(Header, "AOI HUB", 17, Theme.Text, UDim2.fromOffset(68, 10), UDim2.fromOffset(130, 22), Enum.Font.GothamBlack)
-label(Header, "SAFE HAVEN  ·  v" .. VERSION, 8, Theme.Bright, UDim2.fromOffset(69, 34), UDim2.fromOffset(210, 16), Enum.Font.GothamBold)
+label(Header, "STANDALONE LOCAL  ·  v" .. VERSION, 8, Theme.Bright, UDim2.fromOffset(69, 34), UDim2.fromOffset(210, 16), Enum.Font.GothamBold)
 
 local CloseButton = create("TextButton", Header, {
     Name = "Close",
