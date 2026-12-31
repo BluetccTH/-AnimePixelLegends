@@ -27,7 +27,7 @@ end
 
 keepCursorFree()
 
-local VERSION = "3.3.8"
+local VERSION = "3.3.9"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local GUI_NAME = "AoiHubUI"
 
@@ -778,7 +778,7 @@ local OpenButton = create("ImageButton", ScreenGui, {
     Name = "OpenAoiHub",
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.new(0.5, 0, 0, 66),
-    Size = UDim2.fromOffset(48, 48),
+    Size = UDim2.fromOffset(62, 62),
     BackgroundColor3 = Theme.Accent,
     BorderSizePixel = 0,
     Image = LOGO_IMAGE,
@@ -787,27 +787,14 @@ local OpenButton = create("ImageButton", ScreenGui, {
     Visible = false,
     AutoButtonColor = false,
 })
-addCorner(OpenButton, 19)
-addStroke(OpenButton, Theme.Bright, 0.08, 1.2)
+addCorner(OpenButton, 23)
+addStroke(OpenButton, Theme.Bright, 0.04, 1.4)
 
-local OpenFallback = create("TextLabel", OpenButton, {
-    Name = "LogoFallback",
-    BackgroundTransparency = 1,
-    Size = UDim2.fromScale(1, 1),
-    Font = Enum.Font.GothamBlack,
-    Text = "✦",
-    TextColor3 = Theme.Text,
-    TextSize = 24,
-    ZIndex = OpenButton.ZIndex + 1,
-})
-
+-- Preload the floating logo image without adding any text overlay.
 task.spawn(function()
     pcall(function()
         ContentProvider:PreloadAsync({OpenButton})
     end)
-    if OpenButton.Parent then
-        OpenFallback.Visible = not OpenButton.IsLoaded
-    end
 end)
 
 local OpenScale = create("UIScale", OpenButton, {Scale = 1})
@@ -866,7 +853,6 @@ local floatingPressed = false
 local floatingMode = nil
 local floatingInput = nil
 local floatingStart = nil
-local floatingStartCenter = nil
 local floatingMoved = false
 local FLOATING_DRAG_THRESHOLD = 7
 
@@ -881,15 +867,11 @@ OpenButton.InputBegan:Connect(function(input)
     floatingMode = inputType == Enum.UserInputType.Touch and "Touch" or "Mouse"
     floatingInput = inputType == Enum.UserInputType.Touch and input or nil
     floatingStart = getPointerPosition(input, floatingMode)
-    floatingStartCenter = Vector2.new(
-        OpenButton.AbsolutePosition.X + OpenButton.AbsoluteSize.X / 2,
-        OpenButton.AbsolutePosition.Y + OpenButton.AbsoluteSize.Y / 2
-    )
     floatingMoved = false
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-    if not floatingPressed or not floatingStart or not floatingStartCenter then
+    if not floatingPressed or not floatingStart then
         return
     end
 
@@ -922,10 +904,10 @@ UserInputService.InputChanged:Connect(function(input)
     local minY = math.min(halfHeight + 6, viewport.Y - halfHeight - 6)
     local maxY = math.max(halfHeight + 6, viewport.Y - halfHeight - 6)
 
-    -- Preserve the exact point where the user grabbed the icon.
-    -- The pointer is never repositioned; only the icon's UI position changes.
-    local centerX = math.clamp(floatingStartCenter.X + delta.X, minX, maxX)
-    local centerY = math.clamp(floatingStartCenter.Y + delta.Y, minY, maxY)
+    -- Keep the center of the floating logo directly under the pointer.
+    -- Only the UI element moves; the real mouse cursor is never repositioned.
+    local centerX = math.clamp(pointerPosition.X, minX, maxX)
+    local centerY = math.clamp(pointerPosition.Y, minY, maxY)
     OpenButton.Position = UDim2.fromOffset(centerX, centerY)
 end)
 
@@ -947,7 +929,6 @@ UserInputService.InputEnded:Connect(function(input)
     floatingMode = nil
     floatingInput = nil
     floatingStart = nil
-    floatingStartCenter = nil
     floatingMoved = false
 
     if shouldOpen and not isOpen then
