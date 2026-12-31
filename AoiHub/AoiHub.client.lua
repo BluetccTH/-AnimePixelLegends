@@ -106,6 +106,7 @@ end
 
 
 local UI_TH = {
+    ["WORKSPACE"] = "เมนูหลัก",
     ["Dashboard"] = "หน้าหลัก",
     ["Smart Guide"] = "คู่มืออัจฉริยะ",
     ["A little helper for your Anime Pixel Legends journey."] = "ผู้ช่วยตัวน้อยสำหรับการผจญภัยใน Anime Pixel Legends",
