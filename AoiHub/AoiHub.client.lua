@@ -856,7 +856,14 @@ RunService.Heartbeat:Connect(function(deltaTime)
     end
 end)
 
-Players.PlayerRemoving:Connect(removeAdminESP)
+Players.PlayerRemoving:Connect(function(target)
+    removeAdminESP(target)
+    if State.ActiveTab == "Safe Haven" then
+        task.delay(0.15, function()
+            if State.ActiveTab == "Safe Haven" then renderTab("Safe Haven") end
+        end)
+    end
+end)
 
 
 local function renderDashboard()
@@ -2646,6 +2653,9 @@ task.spawn(function()
         State.Admin.Notice = State.Language == "th"
             and "ไม่พบ ServerScriptService/AoiHubAdmin.server.lua"
             or "AoiHubAdmin.server.lua is not installed in ServerScriptService."
+        if State.ActiveTab == "Safe Haven" then
+            renderTab("Safe Haven")
+        end
         return
     end
 
