@@ -8,6 +8,7 @@ Aoi Hub keeps the existing Dashboard, Smart Guide and My Toolkit layout, now usi
 - **POI radius data:** all 51 points of interest now show their source Shared.World interaction radius together with X/Y coordinates.
 - **Lower rendering overhead:** contiguous walkable runs replace hundreds of individual land and empty-water tile frames.
 - Existing Aoi Hub navigation, Thai / English support, area selection and all 13 Story chapters remain in the same Map Guide page.
+- The third Map Guide mode retains the 29-entry Map Catalog from `Shared.Equip.Maps`, with Story, boss-set and World 2 filters.
 - Static reference only; no live location tracking, teleporting, in-game menu actions or Remote calls.
 
 ## What's new in v2.8.0
@@ -24,7 +25,7 @@ Aoi Hub keeps the existing Dashboard, Smart Guide and My Toolkit layout, now usi
 - **Seven area layouts:** Village, Battle Gates, Pet Garden, Market, Rewards Plaza, Raid Hall and Guild Hall.
 - **Interactive points of interest:** select numbered map markers or the location list to inspect source labels, action categories and 2D map coordinates.
 - **Story route index:** includes all 13 chapters across World 1 and World 2, with all five stage names and descriptions per chapter.
-- **Higher-detail terrain:** each map now renders at 52×29, derived by 2×2 occupancy aggregation from the source 104×58 Shared.WorldGrid masks.n `Shared.World` and a compact 26×15 rendering downsampled from `Shared.WorldGrid` (source grid: 104×58, G=16).
+- **Source-derived map preview:** the original compact view uses static `Shared.WorldGrid` data; map detail was upgraded to 52×29 in v2.8.1.
 - **Data boundaries:** the dump provides 2D layouts for the seven hub areas and stage text for Story; it does not provide verified 3D world coordinates for the 13 Story maps. The UI does not invent them.
 - The map page is informational only. It does not teleport, open in-game menus, track live player position, or call game remotes.
 
