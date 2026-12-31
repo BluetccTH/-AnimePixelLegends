@@ -790,6 +790,7 @@ MinimizeButton.Activated:Connect(function() setOpen(false) end)
 -- The floating Aoi logo toggles the hub and follows the pointer by its center while dragging.
 local logoPressInput = nil
 local logoDragStart = nil
+local logoLastPointer = nil
 local logoMoved = false
 local DRAG_THRESHOLD = 7
 local LOGO_SIZE = 56
@@ -824,6 +825,7 @@ FloatingButton.InputBegan:Connect(function(input)
         or input.UserInputType == Enum.UserInputType.Touch then
         logoPressInput = input
         logoDragStart = input.Position
+        logoLastPointer = input.Position
         logoMoved = false
     end
 end)
@@ -842,6 +844,7 @@ UserInputService.InputChanged:Connect(function(input)
         return
     end
 
+    logoLastPointer = input.Position
     local delta = input.Position - logoDragStart
     if not logoMoved and delta.Magnitude >= DRAG_THRESHOLD then
         logoMoved = true
@@ -867,10 +870,11 @@ UserInputService.InputEnded:Connect(function(input)
 
     if isRelease then
         local shouldToggle = not logoMoved
-        local releasePosition = input.Position
+        local releasePosition = logoLastPointer or input.Position
 
         logoPressInput = nil
         logoDragStart = nil
+        logoLastPointer = nil
         logoMoved = false
 
         tween(FloatingButton, 0.12, {
@@ -884,8 +888,6 @@ UserInputService.InputEnded:Connect(function(input)
             placeLogoCenterAt(releasePosition, Vector2.new(LOGO_SIZE, LOGO_SIZE))
         end
     end
-end)
-
 end)
 
 -- Keep the center-anchored logo inside the screen after viewport changes.
