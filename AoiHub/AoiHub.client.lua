@@ -17,8 +17,9 @@ local TweenService = game:GetService("TweenService")
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-local VERSION = "3.0.0"
+local VERSION = "3.0.1"
 local REMOTE_NAME = "AoiHubAdminEvent"
+local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 
 local Theme = {
     Background = Color3.fromRGB(5, 10, 20),
@@ -186,7 +187,16 @@ local Logo = create("Frame", Header, {
 })
 corner(Logo, 12)
 stroke(Logo, Theme.Bright, 0.28)
-label(Logo, "A", 20, Theme.Bright, UDim2.fromScale(0, 0), UDim2.fromScale(1, 1), Enum.Font.GothamBlack).TextXAlignment = Enum.TextXAlignment.Center
+local LogoImage = create("ImageLabel", Logo, {
+    Name = "LogoImage",
+    BackgroundTransparency = 1,
+    Position = UDim2.fromOffset(3, 3),
+    Size = UDim2.new(1, -6, 1, -6),
+    Image = LOGO_IMAGE,
+    ImageColor3 = Color3.new(1, 1, 1),
+    ScaleType = Enum.ScaleType.Fit,
+})
+corner(LogoImage, 9)
 
 label(Header, "AOI HUB", 17, Theme.Text, UDim2.fromOffset(68, 10), UDim2.fromOffset(130, 22), Enum.Font.GothamBlack)
 label(Header, "SAFE HAVEN  ·  v" .. VERSION, 8, Theme.Bright, UDim2.fromOffset(69, 34), UDim2.fromOffset(210, 16), Enum.Font.GothamBold)
@@ -278,10 +288,10 @@ local ESPObjects = {}
 local updateESP
 local refreshToggleButtons
 
-local StatusCard = card("ConnectionStatus", 88, 1)
-label(StatusCard, "CONNECTION STATUS", 9, Theme.Bright, UDim2.fromOffset(14, 10), UDim2.new(1, -28, 0, 17), Enum.Font.GothamBold)
-local StatusTitle = label(StatusCard, "กำลังตรวจสอบการเชื่อมต่อกับ Server...", 11, Theme.Warning, UDim2.fromOffset(14, 31), UDim2.new(1, -28, 0, 19), Enum.Font.GothamSemibold)
-local StatusDetail = label(StatusCard, "ต้องติดตั้ง AoiHubAdmin.server.lua ใน ServerScriptService ของเกมที่คุณดูแล", 9, Theme.Muted, UDim2.fromOffset(14, 55), UDim2.new(1, -28, 0, 22))
+local StatusCard = card("FeatureStatus", 88, 1)
+label(StatusCard, "SYSTEM STATUS", 9, Theme.Bright, UDim2.fromOffset(14, 10), UDim2.new(1, -28, 0, 17), Enum.Font.GothamBold)
+local StatusTitle = label(StatusCard, "กำลังเชื่อมต่อกับระบบเกม...", 11, Theme.Warning, UDim2.fromOffset(14, 31), UDim2.new(1, -28, 0, 19), Enum.Font.GothamSemibold)
+local StatusDetail = label(StatusCard, "เมื่อเกมติดตั้งระบบ Safe Haven แล้ว ผู้เล่นในเซิร์ฟเวอร์จะกดใช้ฟีเจอร์ได้ทันที", 9, Theme.Muted, UDim2.fromOffset(14, 55), UDim2.new(1, -28, 0, 22))
 StatusDetail.TextWrapped = true
 
 local MovementCard = card("MovementControls", 164, 2)
@@ -351,7 +361,7 @@ local FlyButton = makeButton(
     UDim2.fromOffset(142, 32),
     function()
         if not State.Authorized or not AdminRemote then
-            StatusDetail.Text = "Server ยังไม่อนุญาตให้ใช้ฟีเจอร์นี้"
+            StatusDetail.Text = "ระบบ Safe Haven ยังไม่พร้อมใช้งานใน Experience นี้"
             return
         end
         AdminRemote:FireServer("SetFly", not State.Flying)
@@ -388,7 +398,7 @@ local ESPButton = makeButton(
     UDim2.fromOffset(138, 34),
     function()
         if not State.Authorized then
-            StatusDetail.Text = "Server ยังไม่อนุญาตให้ใช้ฟีเจอร์นี้"
+            StatusDetail.Text = "ระบบ Safe Haven ยังไม่พร้อมใช้งานใน Experience นี้"
             return
         end
         State.ESP = not State.ESP
@@ -581,7 +591,7 @@ local function renderPlayerList()
         corner(teleport, 7)
         teleport.Activated:Connect(function()
             if not State.Authorized or not AdminRemote then
-                StatusDetail.Text = "Server ยังไม่อนุญาตให้ใช้การวาร์ป"
+                StatusDetail.Text = "ระบบ Safe Haven ยังไม่พร้อมใช้งานใน Experience นี้"
                 return
             end
             AdminRemote:FireServer("TeleportTo", target.UserId)
@@ -591,41 +601,36 @@ end
 
 local function refreshStatus()
     if not State.Checked then
-        StatusTitle.Text = "กำลังตรวจสอบสิทธิ์จาก Server..."
+        StatusTitle.Text = "กำลังเชื่อมต่อระบบเกม..."
         StatusTitle.TextColor3 = Theme.Warning
         return
     end
 
     if State.Authorized then
-        StatusTitle.Text = "เชื่อมต่อแล้ว · ใช้งานได้"
+        StatusTitle.Text = "ระบบพร้อมใช้งาน · ALL PLAYERS"
         StatusTitle.TextColor3 = Theme.Green
-        if State.Notice ~= "" then
-            StatusDetail.Text = State.Notice
-        else
-            StatusDetail.Text = "สิทธิ์ควบคุมถูกกำหนดโดย Server ของ Experience นี้"
-        end
+        StatusDetail.Text = State.Notice ~= ""
+            and State.Notice
+            or "ผู้เล่นทุกคนในเซิร์ฟเวอร์นี้สามารถใช้ Safe Haven ได้"
     else
-        StatusTitle.Text = "ยังไม่ได้รับอนุญาตจาก Server"
+        StatusTitle.Text = "ไม่พบการเปิดใช้งาน Safe Haven"
         StatusTitle.TextColor3 = Theme.Warning
-        if State.Notice ~= "" then
-            StatusDetail.Text = State.Notice
-        else
-            StatusDetail.Text = "ติดตั้ง ServerScript และเลือก ACCESS_MODE ในเกมที่คุณดูแล"
-        end
+        StatusDetail.Text = State.Notice ~= ""
+            and State.Notice
+            or "เกมนี้ยังไม่ได้ติดตั้ง ServerScript สำหรับ Safe Haven"
     end
 end
 
-local FloatingButton = create("TextButton", ScreenGui, {
+local FloatingButton = create("ImageButton", ScreenGui, {
     Name = "OpenSafeHaven",
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.new(0.5, 0, 0, 64),
     Size = UDim2.fromOffset(44, 44),
     BackgroundColor3 = Theme.Accent,
     BorderSizePixel = 0,
-    Text = "A",
-    TextColor3 = Theme.Text,
-    TextSize = 19,
-    Font = Enum.Font.GothamBlack,
+    Image = LOGO_IMAGE,
+    ImageColor3 = Color3.new(1, 1, 1),
+    ScaleType = Enum.ScaleType.Fit,
     Visible = false,
     AutoButtonColor = false,
 })
@@ -713,7 +718,7 @@ task.spawn(function()
     if not remote or not remote:IsA("RemoteEvent") then
         State.Checked = true
         State.Authorized = false
-        State.Notice = "ไม่พบ AoiHubAdminEvent — ติดตั้ง ServerScript ใน ServerScriptService ก่อน"
+        State.Notice = "ไม่พบ AoiHubAdminEvent — เกมนี้ยังไม่ได้ติดตั้งระบบ Safe Haven"
         refreshStatus()
         return
     end
