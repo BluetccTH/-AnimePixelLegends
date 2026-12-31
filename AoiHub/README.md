@@ -1,4 +1,4 @@
-# Aoi Hub v1.4.0
+# Aoi Hub v1.5.0
 
 A macOS-inspired Luau LocalScript UI framework for Roblox experiences you own or are authorized to develop.
 
@@ -16,24 +16,24 @@ The supplied logo is `logo.jpg`. The script references Roblox asset ID `11490892
 
 ## Controls
 
-- **Red macOS button:** close the Aoi Hub window; the floating logo appears.
-- **Yellow macOS button:** minimize the window; the floating logo appears.
-- **Green macOS button:** expand / restore the window size.
-- **Floating logo:** opens the window and hides itself while the window is open; it can be dragged when visible.
-- **RightShift:** toggles the window.
+- **Single amber button in the title bar:** minimize the window; it does not destroy the UI or reset its state.
+- **Floating logo:** opens the minimized window and hides itself while the window is open. Drag it to reposition it.
+- **RightShift:** toggles between the open window and the floating launcher.
 
-## Motion and appearance
+There is intentionally no red close/destroy button and no expand button. The app remains loaded while minimized.
 
-- Graphite glass / macOS-inspired window styling
-- Smooth window fade and scale/slide transitions when opening and closing
-- Spring-like floating-logo pop-in when the app closes
-- Hover animations on the macOS traffic-light controls
-- No persistent Dynamic Island or status capsule overlay
+## Appearance and motion
+
+- Balanced graphite-glass / macOS-inspired window styling
+- One minimize-only title-bar control
+- Smooth window fade and scale/slide transitions when opening and minimizing
+- Spring-like floating-logo pop-in when the app is minimized
+- Hover animations and responsive window sizing
+- No Dynamic Island or persistent status capsule
 
 ## Included
 
-- macOS traffic-light window controls
-- Dashboard, Modules, Settings, Logs and About tabs
+- Dashboard, Modules, Settings and Logs tabs
 - Draggable floating launcher
 - Session activity log and example local toggles
 - Responsive window sizing
