@@ -328,9 +328,9 @@ addText(Footer, player.DisplayName, 11, Theme.Text, Enum.Font.GothamMedium, {
 
 local FloatingButton = create("TextButton", ScreenGui, {
     Name = "OpenAoiHub",
-    AnchorPoint = Vector2.new(0, 0.5),
-    Position = UDim2.new(0, 18, 0.5, 0),
-    Size = UDim2.fromOffset(48, 48),
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.new(0, 46, 0.5, 0),
+    Size = UDim2.fromOffset(56, 56),
     BackgroundColor3 = Theme.Accent,
     BorderSizePixel = 0,
     Text = "A",
@@ -346,8 +346,8 @@ addStroke(FloatingButton, Theme.AccentSoft, 0.15)
 local FloatingLogo = create("ImageLabel", FloatingButton, {
     Name = "LogoImage",
     BackgroundTransparency = 1,
-    Size = UDim2.new(1, -8, 1, -8),
-    Position = UDim2.fromOffset(4, 4),
+    Size = UDim2.new(1, -10, 1, -10),
+    Position = UDim2.fromOffset(5, 5),
     Image = LOGO_IMAGE,
     ScaleType = Enum.ScaleType.Crop,
     Visible = true,
@@ -787,72 +787,73 @@ end
 
 MinimizeButton.Activated:Connect(function() setOpen(false) end)
 
--- The floating Aoi logo is both a toggle and a draggable control.
--- A short press toggles the hub; dragging moves the logo without toggling.
+-- The floating Aoi logo toggles the hub and follows the pointer by its center while dragging.
 local logoPressInput = nil
-local logoDragInput = nil
 local logoDragStart = nil
-local logoStartPosition = nil
 local logoMoved = false
 local DRAG_THRESHOLD = 7
+local LOGO_SIZE = 56
+local LOGO_DRAG_SIZE = 68
 
 FloatingButton.Active = true
 FloatingButton.Selectable = true
 FloatingButton.ZIndex = 100
 FloatingLogo.ZIndex = 101
 FloatingLogoFallback.ZIndex = 102
+FloatingLogo.Active = false
+FloatingLogoFallback.Active = false
+
+local function placeLogoCenterAt(pointerPosition, size)
+    local camera = workspace.CurrentCamera
+    local viewport = camera and camera.ViewportSize
+    local half = (size or FloatingButton.AbsoluteSize) / 2
+    local x = pointerPosition.X
+    local y = pointerPosition.Y
+
+    if viewport then
+        x = math.clamp(x, half.X, math.max(half.X, viewport.X - half.X))
+        y = math.clamp(y, half.Y, math.max(half.Y, viewport.Y - half.Y))
+    end
+
+    FloatingButton.AnchorPoint = Vector2.new(0.5, 0.5)
+    FloatingButton.Position = UDim2.fromOffset(x, y)
+end
 
 FloatingButton.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
         or input.UserInputType == Enum.UserInputType.Touch then
         logoPressInput = input
-        logoDragInput = nil
         logoDragStart = input.Position
-        logoStartPosition = FloatingButton.AbsolutePosition
         logoMoved = false
     end
 end)
 
-FloatingButton.InputChanged:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseMovement
-        or input.UserInputType == Enum.UserInputType.Touch then
-        logoDragInput = input
-    end
-end)
-
 UserInputService.InputChanged:Connect(function(input)
-    if not logoPressInput or not logoDragStart or not logoStartPosition then
+    if not logoPressInput or not logoDragStart then
         return
     end
-    if input ~= logoDragInput then
+
+    local isMouseMove = logoPressInput.UserInputType == Enum.UserInputType.MouseButton1
+        and input.UserInputType == Enum.UserInputType.MouseMovement
+    local isTouchMove = logoPressInput.UserInputType == Enum.UserInputType.Touch
+        and input.UserInputType == Enum.UserInputType.Touch
+
+    if not isMouseMove and not isTouchMove then
         return
     end
 
     local delta = input.Position - logoDragStart
     if not logoMoved and delta.Magnitude >= DRAG_THRESHOLD then
         logoMoved = true
+        -- Enlarge the icon while it is being dragged.
+        tween(FloatingButton, 0.12, {
+            Size = UDim2.fromOffset(LOGO_DRAG_SIZE, LOGO_DRAG_SIZE),
+        })
     end
 
     if logoMoved then
-        local camera = workspace.CurrentCamera
-        local viewport = camera and camera.ViewportSize
-        local buttonSize = FloatingButton.AbsoluteSize
-        local x = logoStartPosition.X + delta.X
-        local y = logoStartPosition.Y + delta.Y
-
-        if viewport then
-            x = math.clamp(x, 0, math.max(0, viewport.X - buttonSize.X))
-            y = math.clamp(y, 0, math.max(0, viewport.Y - buttonSize.Y))
-            FloatingButton.AnchorPoint = Vector2.zero
-            FloatingButton.Position = UDim2.fromOffset(x, y)
-        else
-            FloatingButton.Position = UDim2.new(
-                logoStartPosition.X.Scale,
-                logoStartPosition.X.Offset + delta.X,
-                logoStartPosition.Y.Scale,
-                logoStartPosition.Y.Offset + delta.Y
-            )
-        end
+        -- Keep the cursor at the exact center of the floating logo.
+        placeLogoCenterAt(input.Position, Vector2.new(LOGO_DRAG_SIZE, LOGO_DRAG_SIZE))
     end
 end)
 
@@ -862,33 +863,42 @@ UserInputService.InputEnded:Connect(function(input)
     end
 
     local isRelease = input == logoPressInput
-        or input.UserInputType == Enum.UserInputType.MouseButton1
-        or input.UserInputType == Enum.UserInputType.Touch
+        or input.UserInputType == logoPressInput.UserInputType
 
     if isRelease then
         local shouldToggle = not logoMoved
+        local releasePosition = input.Position
+
         logoPressInput = nil
-        logoDragInput = nil
         logoDragStart = nil
-        logoStartPosition = nil
         logoMoved = false
+
+        tween(FloatingButton, 0.12, {
+            Size = UDim2.fromOffset(LOGO_SIZE, LOGO_SIZE),
+        })
 
         if shouldToggle then
             setOpen(not State.IsOpen)
+        else
+            -- Keep the logo centered under the pointer after resizing back down.
+            placeLogoCenterAt(releasePosition, Vector2.new(LOGO_SIZE, LOGO_SIZE))
         end
     end
 end)
 
--- Ensure the logo stays on-screen after the viewport changes.
+end)
+
+-- Keep the center-anchored logo inside the screen after viewport changes.
 local function keepLogoOnScreen()
     local camera = workspace.CurrentCamera
     if not camera then return end
     local viewport = camera.ViewportSize
     local size = FloatingButton.AbsoluteSize
-    local position = FloatingButton.AbsolutePosition
-    local x = math.clamp(position.X, 0, math.max(0, viewport.X - size.X))
-    local y = math.clamp(position.Y, 0, math.max(0, viewport.Y - size.Y))
-    FloatingButton.AnchorPoint = Vector2.zero
+    local center = FloatingButton.AbsolutePosition + (size / 2)
+    local half = size / 2
+    local x = math.clamp(center.X, half.X, math.max(half.X, viewport.X - half.X))
+    local y = math.clamp(center.Y, half.Y, math.max(half.Y, viewport.Y - half.Y))
+    FloatingButton.AnchorPoint = Vector2.new(0.5, 0.5)
     FloatingButton.Position = UDim2.fromOffset(x, y)
 end
 
