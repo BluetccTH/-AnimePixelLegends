@@ -4,7 +4,7 @@
     Install: StarterPlayer > StarterPlayerScripts as a LocalScript
 
     Interface only: theme, logo, open/close, RightShift, drag and responsive scaling.
-    No movement, ESP, player scan, teleport, or gameplay logic is included.
+    No gameplay features or character controls are included.
 ]]
 
 local Players = game:GetService("Players")
