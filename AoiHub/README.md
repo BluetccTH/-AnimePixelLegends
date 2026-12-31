@@ -1,6 +1,12 @@
-# Aoi Hub v2.3.0
+# Aoi Hub v2.4.0
 
-Aoi Hub keeps its cute anime-inspired pastel look while improving readability and adding a Thai / English language switch.
+Aoi Hub now includes a one-click light / dark appearance switch while keeping its Thai / English interface and local Smart Guide calculations.
+
+## What's new in v2.4.0
+
+- **Light / dark theme:** use the moon / sun button in the title bar to switch between the pastel light palette and a deep navy dark palette. The whole window, cards, inputs, labels, borders, gradients and launcher's accents update together.
+- **Session preference:** the selected theme stays active while switching Dashboard / Smart Guide during the current play session; restarting the LocalScript returns to light mode.
+- Theme colors are applied locally; no external theme loader or code is downloaded.
 
 ## What's new in v2.3.0
 
@@ -9,6 +15,7 @@ Aoi Hub keeps its cute anime-inspired pastel look while improving readability an
 - **Translated live results:** Story map names and difficulty labels, validation messages, Gear estimates, Skill Tree progress and recommendations all follow the selected language.
 - **Session preference:** selected language and Smart Guide input values remain in memory while switching between Dashboard and Smart Guide during the current session.
 - The running-version pill shows the LocalScript build currently embedded in the script.
+- The title bar keeps both theme and language controls compact, beside the running-version indicator.
 
 ## Install in Roblox Studio
 
@@ -28,7 +35,8 @@ Some familiar in-game terms such as Story, Gear, Skill Tree, Gems, Ore and rarit
 
 ## Look and window controls
 
-- Pastel blue / lavender / sakura-pink palette, rounded cards and gentle sparkles.
+- Toggle between a pastel blue / lavender / sakura-pink light palette and a deep navy dark palette with cool readable text.
+- Rounded cards and gentle sparkles.
 - Stronger dark text and clearer contrast on white / pastel cards.
 - The floating logo remains **42×42**, grows slightly to **46×46** while dragging, and can be repositioned.
 - **Minimize (—)** and **Close (×)** both hide the window and return to the floating launcher.
@@ -55,7 +63,8 @@ Calculations use player-entered values plus static formulas from the checked-in 
 ## Included
 
 - Thai / English UI switch
-- High-contrast pastel typography
+- One-click light / dark theme switch
+- High-contrast typography for both themes
 - Minimal Dashboard and Smart Guide navigation
 - Three live planners in one scrollable page
 - Running LocalScript version indicator
