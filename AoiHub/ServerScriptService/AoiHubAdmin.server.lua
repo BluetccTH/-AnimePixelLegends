@@ -316,6 +316,7 @@ remote.OnServerEvent:Connect(function(player, command, arg1, arg2, arg3)
         local state = getState(player)
         if arg1 then
             if not startFlight(player) then
+                remote:FireClient(player, "FlyState", false)
                 sendNotice(player, "Your character is not ready for flight.")
                 return
             end
