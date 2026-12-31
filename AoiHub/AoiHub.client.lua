@@ -87,6 +87,7 @@ local State = {
         SelectedMap = "hub",
         SelectedZone = "play",
         SelectedChapter = 1,
+        CatalogFilter = "all",
     },
 }
 
@@ -1586,6 +1587,43 @@ local STORY_CHAPTERS = {
     },
 }
 
+local EQUIP_MAP_CATALOG = {
+    -- Shared.Equip.Maps / MapOrder
+    {Key="shrine", Name="WISTERIA SHRINE", Tier=1, Fragment="DEMON HORN", Kind="story"},
+    {Key="gate", Name="DUNGEON GATE", Tier=2, Fragment="MANA STONE", Kind="story"},
+    {Key="leaf", Name="NINJA VILLAGE", Tier=3, Fragment="CHAKRA SEAL", Kind="story"},
+    {Key="city", Name="DEVIL CITY", Tier=4, Fragment="DEVIL STEEL", Kind="story"},
+    {Key="cathedral", Name="SUN CATHEDRAL", Tier=5, Fragment="IGNITION CORE", Kind="story"},
+    {Key="marine", Name="MARINE FORTRESS", Tier=6, Fragment="MARINE STEEL", Kind="story"},
+    {Key="hollow", Name="MASKED DESERT", Tier=7, Fragment="HOLLOW BONE", Kind="story"},
+    {Key="death", Name="SKULL CITY", Tier=8, Fragment="MADNESS SOUL", Kind="story"},
+    {Key="namek", Name="GREEN PLANET", Tier=9, Fragment="BATTLE ARMOR", Kind="story"},
+
+    -- Shared.Equip.Maps / BossSets
+    {Key="raid", Name="RAID BOSS", Tier=10, Boss=true, Kind="boss"},
+    {Key="secret", Name="SECRET BOSS", Tier=11, Boss=true, Kind="boss"},
+    {Key="void", Name="VOID", Tier=10, Boss=true, Limited=true, Kind="boss"},
+    {Key="skull", Name="SKELETON KNIGHT", Tier=10, Boss=true, Limited=true, Kind="boss"},
+    {Key="guild", Name="SPIRAL NEMESIS", Tier=10, Boss=true, Kind="boss"},
+    {Key="reaper", Name="REAPER", Tier=10, Boss=true, Kind="boss"},
+    {Key="er_fire", Name="IFRIT", Tier=11, Boss=true, Element="er_ifrit", Kind="boss"},
+    {Key="er_water", Name="RIME BEAST", Tier=11, Boss=true, Element="er_puck", Kind="boss"},
+    {Key="er_light", Name="ADAM", Tier=11, Boss=true, Element="er_adam", Kind="boss"},
+    {Key="er_nature", Name="GUANYIN", Tier=11, Boss=true, Element="er_guanyin", Kind="boss"},
+    {Key="er_dark", Name="STATUE OF GOD", Tier=11, Boss=true, Element="er_statue", Kind="boss"},
+    {Key="twin", Name="TWIN DEVILS", Tier=10, Boss=true, Kind="boss"},
+    {Key="frost", Name="FROST", Tier=10, Boss=true, Kind="boss"},
+    {Key="golem", Name="SIEGE GOLEM", Tier=10, Boss=true, Kind="boss"},
+    {Key="owl", Name="OWL EMPRESS", Tier=10, Boss=true, Kind="boss"},
+    {Key="wboss", Name="ABYSSAL DEVIL", Tier=11, Boss=true, Kind="boss"},
+
+    -- Shared.Equip.Maps / World2Sets
+    {Key="w2sky", Name="SKY DUNGEON", Tier=11, World=2, Mythic=0.845, Kind="world2"},
+    {Key="w2station", Name="CURSED STATION", Tier=11, World=2, Mythic=0.845, Kind="world2"},
+    {Key="w2village", Name="MONSTER VILLAGE", Tier=11, World=2, Mythic=0.845, Kind="world2"},
+    {Key="w2nest", Name="ANT NEST", Tier=11, World=2, Mythic=0.845, Kind="world2"},
+}
+
 local function findMapData(key)
     for _, item in ipairs(MAP_DATA) do
         if item.Key == key then
@@ -1625,7 +1663,7 @@ local function renderMapGuide()
             AutoButtonColor = false,
             BackgroundColor3 = selected and Theme.Accent or Theme.SurfaceRaised,
             BorderSizePixel = 0,
-            Size = UDim2.new(0.5, -4, 1, 0),
+            Size = UDim2.new(1 / 3, -6, 1, 0),
             Text = label,
             TextColor3 = Theme.Text,
             TextSize = 10,
@@ -1641,7 +1679,8 @@ local function renderMapGuide()
     end
 
     makeModeButton(isThai and "พื้นที่แผนที่" or "MAP AREAS", "areas", 1)
-    makeModeButton(isThai and "เนื้อเรื่อง / ด่าน" or "STORY CHAPTERS", "story", 2)
+    makeModeButton(isThai and "เนื้อเรื่อง" or "STORY", "story", 2)
+    makeModeButton(isThai and "คลังแผนที่" or "CATALOG", "catalog", 3)
 
     if mode == "areas" then
         local mapData = findMapData(State.MapGuide.SelectedMap)
@@ -1887,7 +1926,7 @@ local function renderMapGuide()
             LayoutOrder = 7,
             TextWrapped = true,
         })
-    else
+    elseif mode == "story" then
         local chapterHeight = 48 + math.ceil(#STORY_CHAPTERS / 2) * 39
         local chapterCard = makeCard(page, chapterHeight, 3)
         addText(chapterCard, isThai and "เลือกบทเนื้อเรื่อง" or "SELECT STORY CHAPTER", 9, Theme.AccentBright, Enum.Font.GothamBold, {
@@ -1999,6 +2038,117 @@ local function renderMapGuide()
             or "The dump contains Story map IDs and stage descriptions, but no 3D world-space coordinates for these 13 Story maps; this view therefore shows the verified stage sequence.", 8, Theme.Warning, Enum.Font.Gotham, {
             Size = UDim2.new(1, 0, 0, 34),
             LayoutOrder = 7,
+            TextWrapped = true,
+        })
+    else
+        local filter = State.MapGuide.CatalogFilter or "all"
+        local visible = {}
+        for _, item in ipairs(EQUIP_MAP_CATALOG) do
+            if filter == "all"
+                or (filter == "story" and item.Kind == "story")
+                or (filter == "boss" and item.Kind == "boss")
+                or (filter == "world2" and item.Kind == "world2") then
+                table.insert(visible, item)
+            end
+        end
+
+        local filterCard = makeCard(page, 94, 3)
+        addText(filterCard, isThai and "ตัวกรองคลังแผนที่" or "MAP CATALOG FILTER", 9, Theme.AccentBright, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(14, 8),
+            Size = UDim2.new(1, -28, 0, 16),
+        })
+        local filterHolder = create("Frame", filterCard, {
+            BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(12, 31),
+            Size = UDim2.new(1, -24, 0, 48),
+        })
+        create("UIGridLayout", filterHolder, {
+            CellSize = UDim2.new(0.25, -6, 0, 31),
+            CellPadding = UDim2.fromOffset(7, 5),
+            FillDirectionMaxCells = 4,
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+        local filters = {
+            {Key="all", Label=isThai and "ทั้งหมด" or "ALL"},
+            {Key="story", Label="STORY"},
+            {Key="boss", Label=isThai and "บอส" or "BOSSES"},
+            {Key="world2", Label=isThai and "โลก 2" or "WORLD 2"},
+        }
+        for index, filterItem in ipairs(filters) do
+            local selected = filter == filterItem.Key
+            local button = create("TextButton", filterHolder, {
+                Name = "CatalogFilter_" .. filterItem.Key,
+                AutoButtonColor = false,
+                BackgroundColor3 = selected and Theme.SurfaceHover or Theme.SurfaceRaised,
+                BorderSizePixel = 0,
+                Text = filterItem.Label,
+                TextColor3 = selected and Theme.AccentBright or Theme.Muted,
+                TextSize = 8,
+                Font = Enum.Font.GothamBold,
+                LayoutOrder = index,
+            })
+            addCorner(button, 8)
+            addStroke(button, selected and Theme.AccentBright or Theme.Border, 0.45)
+            button.Activated:Connect(function()
+                State.MapGuide.CatalogFilter = filterItem.Key
+                renderTab("Map Guide")
+            end)
+        end
+
+        local catalogHeight = 48 + math.ceil(#visible / 2) * 42
+        local catalogCard = makeCard(page, catalogHeight, 4)
+        addText(catalogCard, (isThai and "แผนที่และชุดบอส  ·  " or "MAP / BOSS SETS  ·  ") .. tostring(#visible), 9, Theme.AccentBright, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(14, 8),
+            Size = UDim2.new(1, -28, 0, 16),
+        })
+        local catalogHolder = create("Frame", catalogCard, {
+            BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(12, 30),
+            Size = UDim2.new(1, -24, 1, -38),
+        })
+        create("UIGridLayout", catalogHolder, {
+            CellSize = UDim2.new(0.5, -5, 0, 36),
+            CellPadding = UDim2.fromOffset(8, 5),
+            FillDirectionMaxCells = 2,
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+        for index, item in ipairs(visible) do
+            local card = create("Frame", catalogHolder, {
+                Name = "Catalog_" .. item.Key,
+                BackgroundColor3 = Theme.SurfaceRaised,
+                BorderSizePixel = 0,
+                LayoutOrder = index,
+            })
+            addCorner(card, 8)
+            addStroke(card, Theme.Border, 0.5)
+            addText(card, card, item.Name, 8, Theme.Text, Enum.Font.GothamBold, {
+                Position = UDim2.fromOffset(8, 2),
+                Size = UDim2.new(1, -16, 0, 15),
+                TextTruncate = Enum.TextTruncate.AtEnd,
+            })
+            local meta = "TIER " .. tostring(item.Tier)
+            if item.Fragment then
+                meta = meta .. "  ·  " .. item.Fragment
+            elseif item.Boss then
+                meta = meta .. (item.Limited and "  ·  LIMITED BOSS" or "  ·  BOSS")
+            elseif item.World == 2 then
+                meta = meta .. "  ·  MYTHIC " .. tostring(item.Mythic)
+            end
+            if item.Element then
+                meta = meta .. "  ·  " .. string.upper(item.Element)
+            end
+            addText(card, meta, 7, item.Limited and Theme.Warning or Theme.AccentBright, Enum.Font.GothamSemibold, {
+                Position = UDim2.fromOffset(8, 18),
+                Size = UDim2.new(1, -16, 0, 14),
+                TextTruncate = Enum.TextTruncate.AtEnd,
+            })
+        end
+
+        addText(page, isThai
+            and "อ้างอิง Shared.Equip.Maps: MapOrder 9 พื้นที่เนื้อเรื่อง · BossSets 16 ชุด · World2Sets 4 พื้นที่ · LimitedSets 2 รายการ"
+            or "Shared.Equip.Maps reference: MapOrder 9 story areas · BossSets 16 entries · World2Sets 4 areas · LimitedSets 2 entries.", 8, Theme.Muted, Enum.Font.Gotham, {
+            Size = UDim2.new(1, 0, 0, 30),
+            LayoutOrder = 5,
             TextWrapped = true,
         })
     end
