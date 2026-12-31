@@ -17,7 +17,7 @@ local TweenService = game:GetService("TweenService")
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-local VERSION = "3.0.1"
+local VERSION = "3.1.0"
 local REMOTE_NAME = "AoiHubAdminEvent"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 
@@ -197,6 +197,19 @@ local LogoImage = create("ImageLabel", Logo, {
     ScaleType = Enum.ScaleType.Fit,
 })
 corner(LogoImage, 9)
+local LogoFallback = create("TextLabel", Logo, {
+    Name = "LogoFallback",
+    BackgroundTransparency = 1,
+    Size = UDim2.fromScale(1, 1),
+    Font = Enum.Font.GothamBlack,
+    Text = "A",
+    TextColor3 = Theme.Bright,
+    TextSize = 22,
+    ZIndex = LogoImage.ZIndex + 1,
+})
+LogoImage.ImageLoaded:Connect(function()
+    LogoFallback.Visible = false
+end)
 
 label(Header, "AOI HUB", 17, Theme.Text, UDim2.fromOffset(68, 10), UDim2.fromOffset(130, 22), Enum.Font.GothamBlack)
 label(Header, "SAFE HAVEN  ·  v" .. VERSION, 8, Theme.Bright, UDim2.fromOffset(69, 34), UDim2.fromOffset(210, 16), Enum.Font.GothamBold)
@@ -291,7 +304,7 @@ local refreshToggleButtons
 local StatusCard = card("FeatureStatus", 88, 1)
 label(StatusCard, "SYSTEM STATUS", 9, Theme.Bright, UDim2.fromOffset(14, 10), UDim2.new(1, -28, 0, 17), Enum.Font.GothamBold)
 local StatusTitle = label(StatusCard, "กำลังเชื่อมต่อกับระบบเกม...", 11, Theme.Warning, UDim2.fromOffset(14, 31), UDim2.new(1, -28, 0, 19), Enum.Font.GothamSemibold)
-local StatusDetail = label(StatusCard, "เมื่อเกมติดตั้งระบบ Safe Haven แล้ว ผู้เล่นในเซิร์ฟเวอร์จะกดใช้ฟีเจอร์ได้ทันที", 9, Theme.Muted, UDim2.fromOffset(14, 55), UDim2.new(1, -28, 0, 22))
+local StatusDetail = label(StatusCard, "ติดตั้ง ServerScript ใน ServerScriptService เพื่อเปิดใช้งานและกำหนดผู้มีสิทธิ์ใช้ฟีเจอร์", 9, Theme.Muted, UDim2.fromOffset(14, 55), UDim2.new(1, -28, 0, 22))
 StatusDetail.TextWrapped = true
 
 local MovementCard = card("MovementControls", 164, 2)
@@ -611,7 +624,7 @@ local function refreshStatus()
         StatusTitle.TextColor3 = Theme.Green
         StatusDetail.Text = State.Notice ~= ""
             and State.Notice
-            or "ผู้เล่นทุกคนในเซิร์ฟเวอร์นี้สามารถใช้ Safe Haven ได้"
+            or "บัญชีนี้ได้รับอนุญาตให้ใช้เครื่องมือใน Experience นี้"
     else
         StatusTitle.Text = "ไม่พบการเปิดใช้งาน Safe Haven"
         StatusTitle.TextColor3 = Theme.Warning
@@ -636,6 +649,19 @@ local FloatingButton = create("ImageButton", ScreenGui, {
 })
 corner(FloatingButton, 14)
 stroke(FloatingButton, Theme.Bright, 0.12)
+local FloatingFallback = create("TextLabel", FloatingButton, {
+    Name = "LogoFallback",
+    BackgroundTransparency = 1,
+    Size = UDim2.fromScale(1, 1),
+    Font = Enum.Font.GothamBlack,
+    Text = "A",
+    TextColor3 = Theme.Text,
+    TextSize = 23,
+    ZIndex = FloatingButton.ZIndex + 1,
+})
+FloatingButton.ImageLoaded:Connect(function()
+    FloatingFallback.Visible = false
+end)
 
 local function setOpen(open)
     if open then
