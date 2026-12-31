@@ -1,15 +1,14 @@
 --[[
-    AOI HUB — SAFE HAVEN ONLY
+    AOI HUB — STANDALONE LOCAL EDITION
     Roblox LocalScript
     Install: StarterPlayer > StarterPlayerScripts
 
-    This client works only with the matching server script installed by the
-    owner/developer of the experience. It does not bypass another game's
-    permissions or create missing server authority.
+    Single-file client-side tools for an experience you own or administer.
+    Client-side movement/teleport may be corrected by the server. For
+    authoritative multiplayer controls, use a server-validated implementation.
 ]]
 
 local Players = game:GetService("Players")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -18,7 +17,6 @@ local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
 local VERSION = "3.1.0"
-local REMOTE_NAME = "AoiHubAdminEvent"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 
 local Theme = {
@@ -39,8 +37,8 @@ local Theme = {
 }
 
 local State = {
-    Authorized = false,
-    Checked = false,
+    Authorized = true,
+    Checked = true,
     Flying = false,
     ESP = false,
     WalkSpeed = 32,
@@ -299,10 +297,115 @@ local function makeButton(parent, text, position, size, callback, color)
     return button
 end
 
-local AdminRemote = nil
-local ESPObjects = {}
 local updateESP
 local refreshToggleButtons
+local FlyAttachment = nil
+local FlyMover = nil
+local FlyRoot = nil
+local ESPObjects = {}
+
+local function getLocalCharacter()
+    local character = LocalPlayer.Character
+    if not character then return nil, nil, nil end
+
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    local root = character:FindFirstChild("HumanoidRootPart")
+    return character, humanoid, root
+end
+
+local function applyMovement()
+    local _, humanoid = getLocalCharacter()
+    if not humanoid then return false end
+
+    humanoid.UseJumpPower = true
+    humanoid.WalkSpeed = State.WalkSpeed
+    humanoid.JumpPower = State.JumpPower
+    return true
+end
+
+local function stopFlight()
+    if FlyMover then
+        FlyMover:Destroy()
+        FlyMover = nil
+    end
+    if FlyAttachment then
+        FlyAttachment:Destroy()
+        FlyAttachment = nil
+    end
+
+    FlyRoot = nil
+    State.Flying = false
+
+    local _, humanoid = getLocalCharacter()
+    if humanoid then
+        humanoid.PlatformStand = false
+        humanoid.AutoRotate = true
+        humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+    end
+
+    if refreshToggleButtons then
+        refreshToggleButtons()
+    end
+end
+
+local function startFlight()
+    local _, humanoid, root = getLocalCharacter()
+    if not humanoid or not root then
+        return false, "ไม่พบตัวละครหรือ HumanoidRootPart"
+    end
+
+    stopFlight()
+
+    local attachment = Instance.new("Attachment")
+    attachment.Name = "AoiHubLocalFlyAttachment"
+    attachment.Parent = root
+
+    local mover = Instance.new("LinearVelocity")
+    mover.Name = "AoiHubLocalFlyVelocity"
+    mover.Attachment0 = attachment
+    mover.RelativeTo = Enum.ActuatorRelativeTo.World
+    mover.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector
+    mover.ForceLimitsEnabled = false
+    mover.VectorVelocity = Vector3.zero
+    mover.Parent = root
+
+    FlyAttachment = attachment
+    FlyMover = mover
+    FlyRoot = root
+    State.Flying = true
+
+    humanoid.PlatformStand = false
+    humanoid.AutoRotate = false
+    humanoid:ChangeState(Enum.HumanoidStateType.Physics)
+
+    if refreshToggleButtons then
+        refreshToggleButtons()
+    end
+
+    return true
+end
+
+local function teleportNear(target)
+    if not target or target == LocalPlayer then
+        return false, "เลือกผู้เล่นไม่ถูกต้อง"
+    end
+
+    local _, _, myRoot = getLocalCharacter()
+    local targetCharacter = target.Character
+    local targetRoot = targetCharacter and targetCharacter:FindFirstChild("HumanoidRootPart")
+
+    if not myRoot or not targetRoot then
+        return false, "ตัวละครของผู้เล่นยังไม่พร้อม"
+    end
+
+    local destination = targetRoot.Position
+        + targetRoot.CFrame.RightVector * 4
+        + Vector3.new(0, 2.5, 0)
+
+    myRoot.CFrame = CFrame.lookAt(destination, targetRoot.Position)
+    return true
+end
+
 
 local StatusCard = card("FeatureStatus", 88, 1)
 label(StatusCard, "SYSTEM STATUS", 9, Theme.Bright, UDim2.fromOffset(14, 10), UDim2.new(1, -28, 0, 17), Enum.Font.GothamBold)
@@ -364,9 +467,10 @@ local ApplyButton = makeButton(
         State.WalkSpeed = math.floor(walk)
         State.JumpPower = math.floor(jump)
         State.FlySpeed = math.floor(fly)
-        if AdminRemote and State.Authorized then
-            AdminRemote:FireServer("SetMovement", State.WalkSpeed, State.JumpPower, State.FlySpeed)
-        end
+        applyMovement()
+        StatusDetail.Text = "ตั้งค่าเรียบร้อย · Walk " .. State.WalkSpeed
+            .. " · Jump " .. State.JumpPower .. " · Fly " .. State.FlySpeed
+        StatusDetail.TextColor3 = Theme.Green
     end
 )
 
@@ -376,11 +480,16 @@ local FlyButton = makeButton(
     UDim2.fromOffset(14, 105),
     UDim2.fromOffset(142, 32),
     function()
-        if not State.Authorized or not AdminRemote then
-            StatusDetail.Text = "ระบบ Safe Haven ยังไม่พร้อมใช้งานใน Experience นี้"
-            return
+        if State.Flying then
+            stopFlight()
+        else
+            local ok, reason = startFlight()
+            if not ok then
+                StatusDetail.Text = reason
+                StatusDetail.TextColor3 = Theme.Warning
+            end
         end
-        AdminRemote:FireServer("SetFly", not State.Flying)
+        refreshToggleButtons()
     end
 )
 
@@ -398,7 +507,7 @@ local VisualCard = card("VisualTools", 94, 3)
 label(VisualCard, "PLAYER ESP", 10, Theme.Text, UDim2.fromOffset(14, 10), UDim2.new(1, -28, 0, 18), Enum.Font.GothamBold)
 local ESPHint = label(
     VisualCard,
-    "กรอบไฮไลต์ ชื่อ และระยะผู้เล่น มองเห็นผ่านสิ่งกีดขวางได้เมื่อเจ้าของเกมเปิดใช้งานฟีเจอร์นี้",
+    "กรอบ Highlight ชื่อผู้เล่น และระยะห่าง · แสดงผ่านสิ่งกีดขวางในมุมมองของ Client",
     9,
     Theme.Muted,
     UDim2.fromOffset(14, 33),
@@ -606,35 +715,19 @@ local function renderPlayerList()
         })
         corner(teleport, 7)
         teleport.Activated:Connect(function()
-            if not State.Authorized or not AdminRemote then
-                StatusDetail.Text = "ระบบ Safe Haven ยังไม่พร้อมใช้งานใน Experience นี้"
-                return
-            end
-            AdminRemote:FireServer("TeleportTo", target.UserId)
+            local ok, reason = teleportNear(target)
+            StatusDetail.Text = ok
+                and ("วาร์ปไปใกล้ " .. target.DisplayName .. " แล้ว")
+                or (reason or "วาร์ปไม่สำเร็จ")
+            StatusDetail.TextColor3 = ok and Theme.Green or Theme.Warning
         end)
     end
 end
 
 local function refreshStatus()
-    if not State.Checked then
-        StatusTitle.Text = "กำลังเชื่อมต่อระบบเกม..."
-        StatusTitle.TextColor3 = Theme.Warning
-        return
-    end
-
-    if State.Authorized then
-        StatusTitle.Text = "ระบบพร้อมใช้งาน · ALL PLAYERS"
-        StatusTitle.TextColor3 = Theme.Green
-        StatusDetail.Text = State.Notice ~= ""
-            and State.Notice
-            or "บัญชีนี้ได้รับอนุญาตให้ใช้เครื่องมือใน Experience นี้"
-    else
-        StatusTitle.Text = "ไม่พบการเปิดใช้งาน Safe Haven"
-        StatusTitle.TextColor3 = Theme.Warning
-        StatusDetail.Text = State.Notice ~= ""
-            and State.Notice
-            or "เกมนี้ยังไม่ได้ติดตั้ง ServerScript สำหรับ Safe Haven"
-    end
+    StatusTitle.Text = "ระบบพร้อมใช้งาน · LOCAL MODE"
+    StatusTitle.TextColor3 = Theme.Green
+    StatusDetail.Text = "Standalone Client · ทำงานใน Experience ที่คุณเป็นเจ้าของ"
 end
 
 local FloatingButton = create("ImageButton", ScreenGui, {
@@ -697,15 +790,17 @@ end)
 local lastFlyUpdate = 0
 local lastESPUpdate = 0
 RunService.Heartbeat:Connect(function(deltaTime)
-    if State.Authorized and State.Flying and AdminRemote then
+    if State.Flying and FlyMover and FlyRoot and FlyRoot.Parent then
         lastFlyUpdate += deltaTime
-        if lastFlyUpdate >= 0.075 then
+        if lastFlyUpdate >= 0.03 then
             lastFlyUpdate = 0
             local camera = workspace.CurrentCamera
-            if camera then
-                local direction = Vector3.zero
+            local direction = Vector3.zero
+
+            if camera and not UserInputService:GetFocusedTextBox() then
                 local look = camera.CFrame.LookVector
                 local right = camera.CFrame.RightVector
+
                 if UserInputService:IsKeyDown(Enum.KeyCode.W) then direction += look end
                 if UserInputService:IsKeyDown(Enum.KeyCode.S) then direction -= look end
                 if UserInputService:IsKeyDown(Enum.KeyCode.D) then direction += right end
@@ -715,12 +810,16 @@ RunService.Heartbeat:Connect(function(deltaTime)
                     or UserInputService:IsKeyDown(Enum.KeyCode.RightControl) then
                     direction -= Vector3.yAxis
                 end
-                if direction.Magnitude > 1 then
-                    direction = direction.Unit
-                end
-                AdminRemote:FireServer("FlyMove", direction)
             end
+
+            if direction.Magnitude > 1 then
+                direction = direction.Unit
+            end
+
+            FlyMover.VectorVelocity = direction * State.FlySpeed
         end
+    elseif State.Flying then
+        stopFlight()
     end
 
     lastESPUpdate += deltaTime
@@ -745,50 +844,20 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 
-task.spawn(function()
-    local remote = ReplicatedStorage:WaitForChild(REMOTE_NAME, 20)
-    if not remote or not remote:IsA("RemoteEvent") then
-        State.Checked = true
-        State.Authorized = false
-        State.Notice = "ไม่พบ AoiHubAdminEvent — เกมนี้ยังไม่ได้ติดตั้งระบบ Safe Haven"
-        refreshStatus()
-        return
-    end
-
-    AdminRemote = remote
-    AdminRemote.OnClientEvent:Connect(function(eventName, value, extra1, extra2)
-        if eventName == "Access" then
-            State.Checked = true
-            State.Authorized = value == true
-            if not State.Authorized then
-                State.Flying = false
-                State.ESP = false
-                clearESP()
-            end
-            refreshStatus()
-            refreshToggleButtons()
-        elseif eventName == "Notice" then
-            State.Notice = tostring(value or "")
-            refreshStatus()
-        elseif eventName == "FlyState" then
-            State.Flying = value == true
-            refreshToggleButtons()
-        elseif eventName == "Movement" then
-            State.WalkSpeed = tonumber(value) or State.WalkSpeed
-            State.JumpPower = tonumber(extra1) or State.JumpPower
-            State.FlySpeed = tonumber(extra2) or State.FlySpeed
-            WalkInput.Text = tostring(State.WalkSpeed)
-            JumpInput.Text = tostring(State.JumpPower)
-            FlyInput.Text = tostring(State.FlySpeed)
-        end
-    end)
-
-    AdminRemote:FireServer("RequestAccess")
+LocalPlayer.CharacterAdded:Connect(function()
+    stopFlight()
+    task.wait(0.25)
+    applyMovement()
 end)
+
+if LocalPlayer.Character then
+    task.defer(applyMovement)
+end
+
 
 renderPlayerList()
 refreshStatus()
 refreshToggleButtons()
 setOpen(true)
 
-print("[Aoi Hub] Safe Haven v" .. VERSION .. " loaded.")
+print("[Aoi Hub] Standalone Local Edition v" .. VERSION .. " loaded.")
