@@ -12,6 +12,7 @@
 ]]
 
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
@@ -20,7 +21,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local GUI_NAME = "AoiHubUI"
-local SCRIPT_VERSION = "2.8.1"
+local SCRIPT_VERSION = "2.9.0"
 
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
@@ -89,6 +90,16 @@ local State = {
         SelectedChapter = 1,
         CatalogFilter = "all",
     },
+    Admin = {
+        Access = false,
+        Checked = false,
+        FlyEnabled = false,
+        ESPEnabled = false,
+        WalkSpeed = 32,
+        JumpPower = 70,
+        FlySpeed = 60,
+        Notice = "",
+    },
 }
 
 local function create(className, parent, properties)
@@ -130,6 +141,7 @@ local UI_TH = {
     ["Smart Guide"] = "คู่มืออัจฉริยะ",
     ["My Toolkit"] = "ชุดเครื่องมือของฉัน",
     ["Map Guide"] = "แผนที่เกม",
+    ["Safe Haven"] = "จุดพักใจ",
     ["Team Builder"] = "วางแผนทีม",
     ["TEAM BUILDER"] = "วางแผนทีม",
     ["CODE TRACKER"] = "ติดตามโค้ด",
@@ -505,7 +517,7 @@ addText(Sidebar, "WORKSPACE", 9, Theme.Muted, Enum.Font.GothamBold, {
 local NavHolder = create("Frame", Sidebar, {
     BackgroundTransparency = 1,
     Position = UDim2.fromOffset(10, 50),
-    Size = UDim2.new(1, -20, 0, 174),
+    Size = UDim2.new(1, -20, 0, 222),
 })
 create("UIListLayout", NavHolder, {
     Padding = UDim.new(0, 7),
@@ -598,6 +610,7 @@ makeNavButton("Dashboard", 1)
 makeNavButton("Smart Guide", 2)
 makeNavButton("My Toolkit", 3)
 makeNavButton("Map Guide", 4)
+makeNavButton("Safe Haven", 5)
 
 local function clearContent()
     for _, child in ipairs(Content:GetChildren()) do
@@ -682,6 +695,168 @@ local function makeActionButton(parent, title, callback, width)
     return button
 end
 
+
+-- Safe Haven client helpers. All server-side actions require the server whitelist.
+local AdminRemote = nil
+
+local function sendAdminAction(actionName, ...)
+    if not State.Admin.Access then
+        State.Admin.Notice = State.Language == "th"
+            and "บัญชีนี้ไม่มีสิทธิ์ Admin ในเกมนี้"
+            or "This account is not authorized for this experience."
+        return false
+    end
+    if not AdminRemote then
+        State.Admin.Notice = State.Language == "th"
+            and "ไม่พบ AoiHubAdminEvent — ติดตั้ง ServerScript ก่อน"
+            or "AoiHubAdminEvent not found — install the server script first."
+        return false
+    end
+    AdminRemote:FireServer(actionName, ...)
+    return true
+end
+
+local AdminESP = {}
+
+local function removeAdminESP(target)
+    local visual = AdminESP[target]
+    if visual then
+        if visual.Highlight then visual.Highlight:Destroy() end
+        if visual.Billboard then visual.Billboard:Destroy() end
+        AdminESP[target] = nil
+    end
+end
+
+local function clearAdminESP()
+    for target in pairs(AdminESP) do
+        removeAdminESP(target)
+    end
+end
+
+local function ensureAdminESP(target)
+    if target == player then return end
+    local character = target.Character
+    if not character then
+        removeAdminESP(target)
+        return
+    end
+
+    local existing = AdminESP[target]
+    if existing and existing.Character == character then
+        return
+    end
+    removeAdminESP(target)
+
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "AoiAdminESP"
+    highlight.Adornee = character
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.FillColor = Theme.AccentBright
+    highlight.OutlineColor = Theme.Pink
+    highlight.FillTransparency = 0.78
+    highlight.OutlineTransparency = 0.08
+    highlight.Parent = workspace
+
+    local head = character:FindFirstChild("Head") or character:FindFirstChild("HumanoidRootPart")
+    local billboard = Instance.new("BillboardGui")
+    billboard.Name = "AoiAdminPlayerTag"
+    billboard.Adornee = head
+    billboard.Size = UDim2.fromOffset(190, 34)
+    billboard.StudsOffset = Vector3.new(0, 3, 0)
+    billboard.AlwaysOnTop = true
+    billboard.MaxDistance = 1500
+    billboard.Parent = playerGui
+
+    local label = Instance.new("TextLabel")
+    label.Name = "PlayerInfo"
+    label.BackgroundColor3 = Theme.Background
+    label.BackgroundTransparency = 0.12
+    label.BorderSizePixel = 0
+    label.Size = UDim2.fromScale(1, 1)
+    label.Font = Enum.Font.GothamBold
+    label.TextColor3 = Theme.Text
+    label.TextStrokeTransparency = 0.7
+    label.TextSize = 11
+    label.Text = target.DisplayName .. "  @" .. target.Name
+    label.Parent = billboard
+
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(0, 8)
+    corner.Parent = label
+    local stroke = Instance.new("UIStroke")
+    stroke.Color = Theme.AccentBright
+    stroke.Transparency = 0.25
+    stroke.Thickness = 1
+    stroke.Parent = label
+
+    AdminESP[target] = {
+        Character = character,
+        Highlight = highlight,
+        Billboard = billboard,
+        Label = label,
+    }
+end
+
+local function updateAdminESP()
+    if not State.Admin.Access or not State.Admin.ESPEnabled then
+        clearAdminESP()
+        return
+    end
+
+    local myRoot = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    for _, target in ipairs(Players:GetPlayers()) do
+        if target ~= player then
+            ensureAdminESP(target)
+            local visual = AdminESP[target]
+            local targetRoot = target.Character and target.Character:FindFirstChild("HumanoidRootPart")
+            if visual and targetRoot and myRoot then
+                local distance = math.floor((targetRoot.Position - myRoot.Position).Magnitude + 0.5)
+                visual.Label.Text = target.DisplayName .. "  @" .. target.Name .. "  ·  " .. tostring(distance) .. " studs"
+                local head = target.Character:FindFirstChild("Head") or targetRoot
+                visual.Billboard.Adornee = head
+            end
+        end
+    end
+end
+
+local flyUpdateClock = 0
+local espUpdateClock = 0
+RunService.Heartbeat:Connect(function(deltaTime)
+    if State.Admin.Access and State.Admin.FlyEnabled and AdminRemote then
+        flyUpdateClock += deltaTime
+        if flyUpdateClock >= 0.075 then
+            flyUpdateClock = 0
+            local camera = workspace.CurrentCamera
+            if camera then
+                local look = Vector3.new(camera.CFrame.LookVector.X, 0, camera.CFrame.LookVector.Z)
+                local right = Vector3.new(camera.CFrame.RightVector.X, 0, camera.CFrame.RightVector.Z)
+                if look.Magnitude > 0.001 then look = look.Unit end
+                if right.Magnitude > 0.001 then right = right.Unit end
+
+                local direction = Vector3.zero
+                if UserInputService:IsKeyDown(Enum.KeyCode.W) then direction += look end
+                if UserInputService:IsKeyDown(Enum.KeyCode.S) then direction -= look end
+                if UserInputService:IsKeyDown(Enum.KeyCode.D) then direction += right end
+                if UserInputService:IsKeyDown(Enum.KeyCode.A) then direction -= right end
+                if UserInputService:IsKeyDown(Enum.KeyCode.Space) then direction += Vector3.yAxis end
+                if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl)
+                    or UserInputService:IsKeyDown(Enum.KeyCode.RightControl) then
+                    direction -= Vector3.yAxis
+                end
+                if direction.Magnitude > 1 then direction = direction.Unit end
+                AdminRemote:FireServer("FlyMove", direction)
+            end
+        end
+    end
+
+    espUpdateClock += deltaTime
+    if espUpdateClock >= 0.5 then
+        espUpdateClock = 0
+        updateAdminESP()
+    end
+end)
+
+Players.PlayerRemoving:Connect(removeAdminESP)
 
 
 local function renderDashboard()
@@ -2250,6 +2425,193 @@ local function renderMapGuide()
 end
 
 
+
+local function renderSafeHaven()
+    local isThai = State.Language == "th"
+    local title = isThai and "จุดพักใจ" or "Safe Haven"
+    local subtitle = isThai
+        and "เครื่องมือ Admin / Debug สำหรับ Experience ที่คุณมีสิทธิ์ดูแลเท่านั้น"
+        or "Admin / Debug utilities for an experience you are authorized to manage."
+    local page = makePage(title, subtitle)
+
+    local statusCard = makeCard(page, 88, 2)
+    addText(statusCard, isThai and "ADMIN ACCESS" or "ADMIN ACCESS", 10, Theme.AccentBright, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 10),
+        Size = UDim2.new(1, -32, 0, 17),
+    })
+    local accessText
+    if not State.Admin.Checked then
+        accessText = isThai and "กำลังตรวจสอบสิทธิ์จาก Server..." or "Checking server-side permissions..."
+    elseif State.Admin.Access then
+        accessText = isThai and "ได้รับอนุญาต · ใช้งานเครื่องมือได้" or "Authorized · admin tools available"
+    else
+        accessText = isThai and "ไม่มีสิทธิ์ · เฉพาะเจ้าของเกม / Admin ที่กำหนดเท่านั้น" or "Access denied · creator / configured admins only"
+    end
+    addText(statusCard, accessText, 11, State.Admin.Access and Theme.Success or Theme.Warning, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(16, 31),
+        Size = UDim2.new(1, -32, 0, 19),
+    })
+    addText(statusCard, State.Admin.Notice ~= "" and State.Admin.Notice
+        or (isThai and "สิทธิ์จะถูกตรวจสอบซ้ำทุกครั้งที่ส่งคำสั่ง" or "Permission is checked again for every server action."), 9, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(16, 55),
+        Size = UDim2.new(1, -32, 0, 22),
+        TextWrapped = true,
+    })
+
+    local movementCard = makeCard(page, 166, 3)
+    addText(movementCard, isThai and "MOVEMENT CONTROL" or "MOVEMENT CONTROL", 10, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 10),
+        Size = UDim2.new(1, -32, 0, 18),
+    })
+
+    local function makeAdminField(parent, labelText, value, x, width)
+        addText(parent, labelText, 9, Theme.Muted, Enum.Font.GothamMedium, {
+            Position = UDim2.fromOffset(x, 38),
+            Size = UDim2.fromOffset(width, 17),
+        })
+        local box = create("TextBox", parent, {
+            BackgroundColor3 = Theme.SurfaceRaised,
+            BorderSizePixel = 0,
+            Position = UDim2.fromOffset(x, 57),
+            Size = UDim2.fromOffset(width, 32),
+            ClearTextOnFocus = false,
+            Text = tostring(value),
+            PlaceholderText = labelText,
+            TextColor3 = Theme.Text,
+            PlaceholderColor3 = Theme.Muted,
+            TextSize = 12,
+            Font = Enum.Font.GothamSemibold,
+            TextXAlignment = Enum.TextXAlignment.Center,
+            TextYAlignment = Enum.TextYAlignment.Center,
+        })
+        addCorner(box, 9)
+        addStroke(box, Theme.Border, 0.28)
+        return box
+    end
+
+    local speedBox = makeAdminField(movementCard, isThai and "ความเร็ว 16–100" or "WALK SPEED", State.Admin.WalkSpeed, 16, 92)
+    local jumpBox = makeAdminField(movementCard, isThai and "กระโดด 50–150" or "JUMP POWER", State.Admin.JumpPower, 120, 92)
+    local flySpeedBox = makeAdminField(movementCard, isThai and "บิน 20–120" or "FLY SPEED", State.Admin.FlySpeed, 224, 92)
+
+    local applyButton = makeActionButton(movementCard, isThai and "บันทึกค่า" or "Apply values", function()
+        local speed = tonumber(speedBox.Text)
+        local jump = tonumber(jumpBox.Text)
+        local flySpeed = tonumber(flySpeedBox.Text)
+        if not speed or not jump or not flySpeed
+            or speed ~= speed or jump ~= jump or flySpeed ~= flySpeed
+            or math.abs(speed) == math.huge or math.abs(jump) == math.huge or math.abs(flySpeed) == math.huge
+            or speed < 16 or speed > 100 or jump < 50 or jump > 150 or flySpeed < 20 or flySpeed > 120 then
+            State.Admin.Notice = isThai
+                and "ค่าที่อนุญาต: ความเร็ว 16–100, กระโดด 50–150, บิน 20–120"
+                or "Allowed: walk 16–100, jump 50–150, fly 20–120."
+            renderTab("Safe Haven")
+            return
+        end
+        State.Admin.WalkSpeed = math.floor(speed)
+        State.Admin.JumpPower = math.floor(jump)
+        State.Admin.FlySpeed = math.floor(flySpeed)
+        sendAdminAction("SetMovement", State.Admin.WalkSpeed, State.Admin.JumpPower, State.Admin.FlySpeed)
+    end, 116)
+    applyButton.Position = UDim2.fromOffset(342, 57)
+
+    local flyButton = makeActionButton(movementCard,
+        State.Admin.FlyEnabled and (isThai and "ปิดการบิน" or "Disable Fly")
+            or (isThai and "เปิดการบิน" or "Enable Fly"),
+        function()
+            local nextState = not State.Admin.FlyEnabled
+            if sendAdminAction("SetFly", nextState) then
+                State.Admin.FlyEnabled = nextState
+                renderTab("Safe Haven")
+            end
+        end, 138)
+    flyButton.Position = UDim2.fromOffset(16, 108)
+    flyButton.BackgroundColor3 = State.Admin.FlyEnabled and Theme.Danger or Theme.Accent
+    addText(movementCard, isThai and "บิน: WASD · Space ขึ้น · Ctrl ลง" or "Fly: WASD · Space up · Ctrl down", 9, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(168, 111),
+        Size = UDim2.new(1, -184, 0, 24),
+        TextWrapped = true,
+    })
+
+    local visualCard = makeCard(page, 96, 4)
+    addText(visualCard, "PLAYER ESP", 10, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 10),
+        Size = UDim2.new(1, -32, 0, 18),
+    })
+    addText(visualCard, isThai
+        and "แสดงกรอบ ชื่อ และระยะห่างผู้เล่นในหน้าจอ Admin ของคุณเท่านั้น"
+        or "Shows player outlines, names and distance on this admin client only.", 9, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(16, 32),
+        Size = UDim2.new(1, -190, 0, 38),
+        TextWrapped = true,
+        TextYAlignment = Enum.TextYAlignment.Top,
+    })
+    local espButton = makeActionButton(visualCard,
+        State.Admin.ESPEnabled and (isThai and "ปิด ESP" or "Disable ESP")
+            or (isThai and "เปิด ESP" or "Enable ESP"),
+        function()
+            if not State.Admin.Access then
+                State.Admin.Notice = isThai and "ต้องมีสิทธิ์ Admin ก่อน" or "Admin permission is required."
+                renderTab("Safe Haven")
+                return
+            end
+            State.Admin.ESPEnabled = not State.Admin.ESPEnabled
+            if not State.Admin.ESPEnabled then clearAdminESP() end
+            renderTab("Safe Haven")
+        end, 130)
+    espButton.AnchorPoint = Vector2.new(1, 0.5)
+    espButton.Position = UDim2.new(1, -16, 0.5, 0)
+    espButton.BackgroundColor3 = State.Admin.ESPEnabled and Theme.Danger or Theme.Accent
+
+    local others = {}
+    for _, target in ipairs(Players:GetPlayers()) do
+        if target ~= player then table.insert(others, target) end
+    end
+    table.sort(others, function(a, b)
+        return string.lower(a.Name) < string.lower(b.Name)
+    end)
+
+    local playerCard = makeCard(page, 54 + math.max(1, #others) * 43, 5)
+    addText(playerCard, isThai and "PLAYER LOCATOR" or "PLAYER LOCATOR", 10, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 10),
+        Size = UDim2.new(1, -32, 0, 18),
+    })
+    if #others == 0 then
+        addText(playerCard, isThai and "ยังไม่มีผู้เล่นคนอื่นในเซิร์ฟเวอร์นี้" or "No other players are currently in this server.", 10, Theme.Muted, Enum.Font.Gotham, {
+            Position = UDim2.fromOffset(16, 32),
+            Size = UDim2.new(1, -32, 0, 18),
+        })
+    else
+        for index, target in ipairs(others) do
+            local row = create("Frame", playerCard, {
+                BackgroundColor3 = Theme.SurfaceRaised,
+                BorderSizePixel = 0,
+                Position = UDim2.fromOffset(12, 34 + (index - 1) * 43),
+                Size = UDim2.new(1, -24, 0, 37),
+            })
+            addCorner(row, 9)
+            addText(row, target.DisplayName .. "  @" .. target.Name, 10, Theme.Text, Enum.Font.GothamSemibold, {
+                Position = UDim2.fromOffset(10, 0),
+                Size = UDim2.new(1, -135, 1, 0),
+                TextTruncate = Enum.TextTruncate.AtEnd,
+            })
+            local teleportButton = makeActionButton(row, isThai and "วาร์ปไปหา" or "Teleport to", function()
+                sendAdminAction("TeleportTo", target.UserId)
+            end, 112)
+            teleportButton.AnchorPoint = Vector2.new(1, 0.5)
+            teleportButton.Position = UDim2.new(1, -5, 0.5, 0)
+        end
+    end
+
+    addText(page, isThai
+        and "ทำงานได้เฉพาะใน Experience ที่ติดตั้ง ServerScript นี้ และอนุญาตบัญชีของคุณจากฝั่ง Server เท่านั้น"
+        or "Works only in an experience that installs this server script and authorizes your account server-side.", 9, Theme.Muted, Enum.Font.Gotham, {
+        Size = UDim2.new(1, 0, 0, 28),
+        LayoutOrder = 6,
+        TextWrapped = true,
+    })
+end
+
+
 renderTab = function(name)
     State.ActiveTab = name
     for tabName, elements in pairs(NavButtons) do
@@ -2270,8 +2632,58 @@ renderTab = function(name)
         renderMyToolkit()
     elseif name == "Map Guide" then
         renderMapGuide()
+    elseif name == "Safe Haven" then
+        renderSafeHaven()
     end
 end
+
+
+-- Connect to the server-authorized admin channel. No local permission flag is trusted.
+task.spawn(function()
+    local remote = ReplicatedStorage:WaitForChild("AoiHubAdminEvent", 20)
+    if not remote or not remote:IsA("RemoteEvent") then
+        State.Admin.Checked = true
+        State.Admin.Notice = State.Language == "th"
+            and "ไม่พบ ServerScriptService/AoiHubAdmin.server.lua"
+            or "AoiHubAdmin.server.lua is not installed in ServerScriptService."
+        return
+    end
+
+    AdminRemote = remote
+    AdminRemote.OnClientEvent:Connect(function(eventName, value, extra1, extra2)
+        if eventName == "Access" then
+            State.Admin.Checked = true
+            State.Admin.Access = value == true
+            if not State.Admin.Access then
+                State.Admin.FlyEnabled = false
+                State.Admin.ESPEnabled = false
+                clearAdminESP()
+            end
+        elseif eventName == "Notice" then
+            State.Admin.Notice = tostring(value or "")
+        elseif eventName == "FlyState" then
+            State.Admin.FlyEnabled = value == true
+        elseif eventName == "Movement" then
+            State.Admin.WalkSpeed = tonumber(value) or State.Admin.WalkSpeed
+            State.Admin.JumpPower = tonumber(extra1) or State.Admin.JumpPower
+            State.Admin.FlySpeed = tonumber(extra2) or State.Admin.FlySpeed
+        end
+
+        if State.ActiveTab == "Safe Haven" then
+            renderTab("Safe Haven")
+        end
+    end)
+
+    AdminRemote:FireServer("RequestAccess")
+end)
+
+Players.PlayerAdded:Connect(function()
+    if State.ActiveTab == "Safe Haven" then
+        task.delay(0.25, function()
+            if State.ActiveTab == "Safe Haven" then renderTab("Safe Haven") end
+        end)
+    end
+end)
 
 LanguageButton.Activated:Connect(function()
     State.Language = State.Language == "th" and "en" or "th"
