@@ -9,7 +9,6 @@
 
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
-local GuiService = game:GetService("GuiService")
 local TweenService = game:GetService("TweenService")
 local ContentProvider = game:GetService("ContentProvider")
 
@@ -28,7 +27,7 @@ end
 
 keepCursorFree()
 
-local VERSION = "3.3.5"
+local VERSION = "3.3.6"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local GUI_NAME = "AoiHubUI"
 
@@ -114,16 +113,15 @@ local function animate(object, duration, properties, style)
     return tween
 end
 
--- ScreenGui.IgnoreGuiInset is true. Mouse coordinates from GetMouseLocation
--- already match this GUI coordinate space. Touch InputObject.Position is
--- inset-adjusted, so add the top-left GUI inset before positioning UI objects.
+-- ScreenInsets.None gives this ScreenGui a full-screen origin.
+-- Mouse uses the current screen pointer; touch uses its current input position.
+-- No code here changes or warps the physical pointer.
 local function getPointerPosition(input, inputMode)
     if inputMode == "Mouse" then
         return UserInputService:GetMouseLocation()
     end
 
-    local topLeftInset = GuiService:GetGuiInset()
-    return Vector2.new(input.Position.X, input.Position.Y) + topLeftInset
+    return Vector2.new(input.Position.X, input.Position.Y)
 end
 
 local function makePill(parent, text, x, y, width, accent)
@@ -152,36 +150,16 @@ end
 local ScreenGui = create("ScreenGui", PlayerGui, {
     Name = GUI_NAME,
     ResetOnSpawn = false,
-    IgnoreGuiInset = true,
+    ScreenInsets = Enum.ScreenInsets.None,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
     DisplayOrder = 80,
 })
 
--- Some experiences continuously lock the mouse for camera control.
--- While Aoi Hub is active, keep a normal visible cursor so the floating icon
--- and the regular UI can be interacted with freely.
-local mouseBehaviorConnection = UserInputService:GetPropertyChangedSignal("MouseBehavior"):Connect(function()
-    if ScreenGui.Parent and UserInputService.MouseBehavior ~= Enum.MouseBehavior.Default then
-        UserInputService.MouseBehavior = Enum.MouseBehavior.Default
-    end
-end)
-
-local mouseIconConnection = UserInputService:GetPropertyChangedSignal("MouseIconEnabled"):Connect(function()
-    if ScreenGui.Parent and not UserInputService.MouseIconEnabled then
-        UserInputService.MouseIconEnabled = true
-    end
-end)
-
-UserInputService.WindowFocused:Connect(keepCursorFree)
-
+-- Do not continuously override MouseBehavior: competing with a game's
+-- camera controller can make the pointer appear to jump or get pulled.
+-- Set a free cursor when Aoi Hub starts, and restore the original state
+-- when this UI is destroyed.
 ScreenGui.Destroying:Connect(function()
-    if mouseBehaviorConnection then
-        mouseBehaviorConnection:Disconnect()
-    end
-    if mouseIconConnection then
-        mouseIconConnection:Disconnect()
-    end
-
     pcall(function()
         UserInputService.MouseBehavior = savedMouseBehavior
         UserInputService.MouseIconEnabled = savedMouseIconEnabled
@@ -206,7 +184,7 @@ local Shadow = create("Frame", Overlay, {
     BackgroundTransparency = 0.22,
     BorderSizePixel = 0,
 })
-addCorner(Shadow, 22)
+addCorner(Shadow, 34)
 
 local Main = create("Frame", Overlay, {
     Name = "Main",
@@ -217,8 +195,8 @@ local Main = create("Frame", Overlay, {
     BorderSizePixel = 0,
     ClipsDescendants = true,
 })
-addCorner(Main, 20)
-addStroke(Main, Theme.Border, 0.08, 1)
+addCorner(Main, 32)
+addStroke(Main, Theme.Border, 0.16, 1.25)
 
 create("UIGradient", Main, {
     Color = ColorSequence.new({
@@ -404,7 +382,7 @@ local CloseButton = create("TextButton", Header, {
     TextSize = 19,
     Font = Enum.Font.GothamMedium,
 })
-addCorner(CloseButton, 10)
+addCorner(CloseButton, 12)
 addStroke(CloseButton, Theme.Pink, 0.68)
 
 local CloseScale = create("UIScale", CloseButton, {Scale = 1})
@@ -434,7 +412,7 @@ local Hero = create("Frame", Content, {
     Position = UDim2.fromOffset(18, 17),
     Size = UDim2.new(1, -36, 0, 145),
 })
-addCorner(Hero, 16)
+addCorner(Hero, 22)
 addStroke(Hero, Theme.Bright, 0.58, 1)
 
 create("UIGradient", Hero, {
@@ -619,7 +597,7 @@ local function makeCard(name, position, size)
         Position = position,
         Size = size,
     })
-    addCorner(card, 14)
+    addCorner(card, 19)
     addStroke(card, Theme.Border, 0.35, 1)
 
     create("UIGradient", card, {
@@ -763,7 +741,7 @@ local Footer = create("Frame", Content, {
     Position = UDim2.fromOffset(18, 351),
     Size = UDim2.new(1, -36, 0, 54),
 })
-addCorner(Footer, 12)
+addCorner(Footer, 17)
 addStroke(Footer, Theme.Border, 0.5)
 
 local FooterDot = create("Frame", Footer, {
@@ -819,7 +797,7 @@ local OpenButton = create("ImageButton", ScreenGui, {
     Visible = false,
     AutoButtonColor = false,
 })
-addCorner(OpenButton, 15)
+addCorner(OpenButton, 17)
 addStroke(OpenButton, Theme.Bright, 0.08, 1.2)
 
 local OpenFallback = create("TextLabel", OpenButton, {
@@ -898,11 +876,11 @@ local floatingPressed = false
 local floatingMode = nil
 local floatingInput = nil
 local floatingStart = nil
+local floatingStartCenter = nil
 local floatingMoved = false
 local FLOATING_DRAG_THRESHOLD = 7
 
 OpenButton.InputBegan:Connect(function(input)
-    keepCursorFree()
     local inputType = input.UserInputType
     if inputType ~= Enum.UserInputType.MouseButton1
         and inputType ~= Enum.UserInputType.Touch then
@@ -913,11 +891,15 @@ OpenButton.InputBegan:Connect(function(input)
     floatingMode = inputType == Enum.UserInputType.Touch and "Touch" or "Mouse"
     floatingInput = inputType == Enum.UserInputType.Touch and input or nil
     floatingStart = getPointerPosition(input, floatingMode)
+    floatingStartCenter = Vector2.new(
+        OpenButton.AbsolutePosition.X + OpenButton.AbsoluteSize.X / 2,
+        OpenButton.AbsolutePosition.Y + OpenButton.AbsoluteSize.Y / 2
+    )
     floatingMoved = false
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-    if not floatingPressed or not floatingStart then
+    if not floatingPressed or not floatingStart or not floatingStartCenter then
         return
     end
 
@@ -950,10 +932,10 @@ UserInputService.InputChanged:Connect(function(input)
     local minY = math.min(halfHeight + 6, viewport.Y - halfHeight - 6)
     local maxY = math.max(halfHeight + 6, viewport.Y - halfHeight - 6)
 
-    -- Snap the icon center directly to the actual pointer position.
-    -- Mouse and touch are converted into the ScreenGui's coordinate space.
-    local centerX = math.clamp(pointerPosition.X, minX, maxX)
-    local centerY = math.clamp(pointerPosition.Y, minY, maxY)
+    -- Preserve the exact point where the user grabbed the icon.
+    -- The pointer is never repositioned; only the icon's UI position changes.
+    local centerX = math.clamp(floatingStartCenter.X + delta.X, minX, maxX)
+    local centerY = math.clamp(floatingStartCenter.Y + delta.Y, minY, maxY)
     OpenButton.Position = UDim2.fromOffset(centerX, centerY)
 end)
 
@@ -975,6 +957,7 @@ UserInputService.InputEnded:Connect(function(input)
     floatingMode = nil
     floatingInput = nil
     floatingStart = nil
+    floatingStartCenter = nil
     floatingMoved = false
 
     if shouldOpen and not isOpen then
@@ -1009,7 +992,6 @@ local function endDrag(input)
 end
 
 Header.InputBegan:Connect(function(input)
-    keepCursorFree()
     local inputType = input.UserInputType
     if inputType ~= Enum.UserInputType.MouseButton1
         and inputType ~= Enum.UserInputType.Touch then
