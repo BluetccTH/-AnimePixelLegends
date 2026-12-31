@@ -51,7 +51,7 @@ local Theme = {
     AccentSoft = Color3.fromRGB(157, 176, 255),
     Success = Color3.fromRGB(48, 209, 88),
     Warning = Color3.fromRGB(255, 189, 46),
-    Danger = Color3.fromRGB(255, 95, 86),
+    Minimize = Color3.fromRGB(255, 189, 46),
 }
 
 local State = {
@@ -262,7 +262,7 @@ addText(Header, "ANIME PIXEL LEGENDS", 9, Theme.Muted, Enum.Font.GothamMedium, {
 local HeaderStatus = create("Frame", Header, {
     BackgroundColor3 = Color3.fromRGB(20, 48, 43),
     BorderSizePixel = 0,
-    Position = UDim2.new(1, -181, 0, 17),
+    Position = UDim2.new(1, -119, 0, 17),
     Size = UDim2.fromOffset(78, 24),
 })
 addCorner(HeaderStatus, 8)
@@ -277,33 +277,26 @@ addText(HeaderStatus, "READY", 10, Theme.Success, Enum.Font.GothamBold, {
     Size = UDim2.fromOffset(48, 24),
 })
 
-local function makeTrafficLight(name, color, xOffset)
-    local button = create("TextButton", Header, {
-        Name = name,
-        AutoButtonColor = false,
-        BackgroundColor3 = color,
-        BorderSizePixel = 0,
-        Position = UDim2.new(1, xOffset, 0, 22),
-        Size = UDim2.fromOffset(12, 12),
-        Text = "",
-    })
-    addCorner(button, 8)
-    local stroke = addStroke(button, Color3.fromRGB(255, 255, 255), 0.72)
-    stroke.Thickness = 0.7
-    button.MouseEnter:Connect(function()
-        tween(button, 0.12, { Size = UDim2.fromOffset(13, 13) })
-    end)
-    button.MouseLeave:Connect(function()
-        tween(button, 0.12, { Size = UDim2.fromOffset(12, 12) })
-    end)
-    return button
-end
-
--- Familiar macOS window controls: close, minimize and expand.
-local CloseButton = makeTrafficLight("CloseWindow", Color3.fromRGB(255, 95, 86), -26)
-local MinimizeButton = makeTrafficLight("MinimizeWindow", Color3.fromRGB(255, 189, 46), -48)
-local ExpandButton = makeTrafficLight("ExpandWindow", Color3.fromRGB(39, 201, 63), -70)
-local WindowExpanded = false
+-- One macOS-inspired amber minimize control.
+-- It hides the window without destroying the interface or resetting its state.
+local MinimizeButton = create("TextButton", Header, {
+    Name = "MinimizeWindow",
+    AutoButtonColor = false,
+    BackgroundColor3 = Theme.Minimize,
+    BorderSizePixel = 0,
+    Position = UDim2.new(1, -28, 0, 22),
+    Size = UDim2.fromOffset(12, 12),
+    Text = "",
+})
+addCorner(MinimizeButton, 8)
+local MinimizeStroke = addStroke(MinimizeButton, Color3.fromRGB(255, 255, 255), 0.72)
+MinimizeStroke.Thickness = 0.7
+MinimizeButton.MouseEnter:Connect(function()
+    tween(MinimizeButton, 0.12, { Size = UDim2.fromOffset(14, 14) })
+end)
+MinimizeButton.MouseLeave:Connect(function()
+    tween(MinimizeButton, 0.12, { Size = UDim2.fromOffset(12, 12) })
+end)
 
 local Sidebar = create("Frame", Main, {
     Name = "Sidebar",
@@ -762,11 +755,11 @@ local function renderAbout()
         Position = UDim2.fromOffset(16, 16),
         Size = UDim2.new(1, -32, 0, 24),
     })
-    addText(card, "Version 1.4.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
+    addText(card, "Version 1.5.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
         Position = UDim2.fromOffset(16, 43),
         Size = UDim2.new(1, -32, 0, 18),
     })
-    addText(card, "Mac-style glass window, traffic-light controls, expandable Dynamic Island, draggable launcher, responsive sizing and session logs.", 11, Theme.Muted, Enum.Font.Gotham, {
+    addText(card, "Balanced macOS-inspired glass window, single minimize control, smooth transitions, draggable launcher, responsive sizing and session logs.", 11, Theme.Muted, Enum.Font.Gotham, {
         Position = UDim2.fromOffset(16, 70),
         Size = UDim2.new(1, -32, 0, 60),
         TextWrapped = true,
@@ -805,9 +798,7 @@ end
 
 local transitionId = 0
 local NORMAL_WINDOW_SIZE = UDim2.fromOffset(760, 490)
-local EXPANDED_WINDOW_SIZE = UDim2.fromOffset(900, 620)
 local NORMAL_SHADOW_SIZE = UDim2.fromOffset(774, 504)
-local EXPANDED_SHADOW_SIZE = UDim2.fromOffset(914, 634)
 
 local function setOpen(isOpen)
     if State.IsOpen == isOpen then
@@ -845,20 +836,20 @@ local function setOpen(isOpen)
         Overlay.Visible = true
         Overlay.BackgroundTransparency = 1
         Main.Position = UDim2.new(0.5, 0, 0.5, 12)
-        Main.Size = WindowExpanded and UDim2.fromOffset(870, 590) or UDim2.fromOffset(732, 462)
+        Main.Size = UDim2.fromOffset(732, 462)
         MainShadow.Position = UDim2.new(0.5, 0, 0.5, 20)
-        MainShadow.Size = WindowExpanded and UDim2.fromOffset(884, 604) or UDim2.fromOffset(746, 476)
+        MainShadow.Size = UDim2.fromOffset(746, 476)
         MainShadow.BackgroundTransparency = 0.68
 
         tween(Overlay, 0.22, { BackgroundTransparency = 0.42 })
         tween(MainShadow, 0.26, {
             Position = UDim2.new(0.5, 0, 0.5, 9),
-            Size = WindowExpanded and EXPANDED_SHADOW_SIZE or NORMAL_SHADOW_SIZE,
+            Size = NORMAL_SHADOW_SIZE,
             BackgroundTransparency = 0.42,
         })
         local openTween = tween(Main, 0.28, {
             Position = UDim2.fromScale(0.5, 0.5),
-            Size = WindowExpanded and EXPANDED_WINDOW_SIZE or NORMAL_WINDOW_SIZE,
+            Size = NORMAL_WINDOW_SIZE,
         })
         openTween.Completed:Wait()
         if thisTransition == transitionId then
@@ -893,22 +884,16 @@ local function setOpen(isOpen)
             Overlay.Visible = false
             Overlay.BackgroundTransparency = 0.42
             Main.Position = UDim2.fromScale(0.5, 0.5)
-            Main.Size = WindowExpanded and EXPANDED_WINDOW_SIZE or NORMAL_WINDOW_SIZE
+            Main.Size = NORMAL_WINDOW_SIZE
             MainShadow.Position = UDim2.new(0.5, 0, 0.5, 9)
-            MainShadow.Size = WindowExpanded and EXPANDED_SHADOW_SIZE or NORMAL_SHADOW_SIZE
+            MainShadow.Size = NORMAL_SHADOW_SIZE
             MainShadow.BackgroundTransparency = 0.42
         end
     end
 end
 
-CloseButton.Activated:Connect(function() setOpen(false) end)
-MinimizeButton.Activated:Connect(function() setOpen(false) end)
-ExpandButton.Activated:Connect(function()
-    WindowExpanded = not WindowExpanded
-    local targetSize = WindowExpanded and EXPANDED_WINDOW_SIZE or NORMAL_WINDOW_SIZE
-    local targetShadow = WindowExpanded and EXPANDED_SHADOW_SIZE or NORMAL_SHADOW_SIZE
-    tween(Main, 0.22, { Size = targetSize })
-    tween(MainShadow, 0.22, { Size = targetShadow })
+MinimizeButton.Activated:Connect(function()
+    setOpen(false)
 end)
 
 -- Floating logo clicks are handled by the drag/release controller below.
@@ -1109,4 +1094,4 @@ do
 end
 
 setOpen(true) -- Show the hub and keep the top-center logo visible from startup.
-print("[Aoi Hub] v1.4.0 loaded for " .. player.Name .. ". macOS glass UI with animated open/close and launcher pop. No persistent Dynamic Island.")
+print("[Aoi Hub] v1.5.0 loaded for " .. player.Name .. ". macOS glass UI with one minimize control, animated transitions and launcher pop. No close/destroy button or Dynamic Island.")
