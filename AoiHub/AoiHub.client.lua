@@ -1734,7 +1734,7 @@ local function renderMapGuide()
             end)
         end
 
-        local mapCard = makeCard(page, 338, 4)
+        local mapCard = makeCard(page, 450, 4)
         addText(mapCard, (isThai and "แผนผัง  ·  " or "AREA MAP  ·  ") .. mapData.Name, 10, Theme.Text, Enum.Font.GothamBold, {
             Position = UDim2.fromOffset(14, 9),
             Size = UDim2.new(1, -170, 0, 18),
@@ -1751,7 +1751,7 @@ local function renderMapGuide()
             BackgroundColor3 = Theme.Background,
             BorderSizePixel = 0,
             Position = UDim2.fromOffset(10, 34),
-            Size = UDim2.new(1, -20, 0, 292),
+            Size = UDim2.new(1, -20, 0, 405),
             ClipsDescendants = true,
         })
         addCorner(mapCanvas, 10)
