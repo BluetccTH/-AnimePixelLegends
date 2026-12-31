@@ -32,9 +32,18 @@ local Theme = {
     Danger = Color3.fromRGB(132, 43, 68),
 }
 
-local oldGui = PlayerGui:FindFirstChild(GUI_NAME)
-if oldGui then
-    oldGui:Destroy()
+for _, oldName in ipairs({
+    GUI_NAME,
+    "AoiSafeHaven",
+    "AoiHub",
+    "Aoi Hub",
+    "BlueCoreUI",
+    "BlueCore",
+}) do
+    local oldGui = PlayerGui:FindFirstChild(oldName)
+    if oldGui then
+        oldGui:Destroy()
+    end
 end
 
 local function create(className, parent, properties)
@@ -142,17 +151,25 @@ local function updateScale()
     local viewport = camera.ViewportSize
     local scaleX = (viewport.X - 24) / 756
     local scaleY = (viewport.Y - 24) / 526
-    local scale = math.clamp(math.min(scaleX, scaleY, 1), 0.48, 1)
 
+    -- Allow the window to fit narrow phones and short viewports.
+    local scale = math.clamp(math.min(scaleX, scaleY, 1), 0.25, 1)
     MainScale.Scale = scale
     ShadowScale.Scale = scale
 end
 
+local viewportConnection
+
 local function bindCamera(camera)
-    if not camera then
-        return
+    if viewportConnection then
+        viewportConnection:Disconnect()
+        viewportConnection = nil
     end
-    camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+
+    if camera then
+        viewportConnection = camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+    end
+
     updateScale()
 end
 
@@ -252,6 +269,16 @@ local CloseButton = create("TextButton", Header, {
 })
 addCorner(CloseButton, 9)
 addStroke(CloseButton, Theme.Pink, 0.72)
+
+local CloseScale = create("UIScale", CloseButton, {Scale = 1})
+CloseButton.MouseEnter:Connect(function()
+    animate(CloseButton, 0.12, {BackgroundTransparency = 0})
+    animate(CloseScale, 0.12, {Scale = 1.06})
+end)
+CloseButton.MouseLeave:Connect(function()
+    animate(CloseButton, 0.14, {BackgroundTransparency = 0.18})
+    animate(CloseScale, 0.14, {Scale = 1})
+end)
 
 local Content = create("Frame", Main, {
     Name = "Content",
@@ -361,10 +388,24 @@ task.spawn(function()
     end
 end)
 
+local OpenScale = create("UIScale", OpenButton, {Scale = 1})
+OpenButton.MouseEnter:Connect(function()
+    animate(OpenScale, 0.12, {Scale = 1.08})
+    animate(OpenButton, 0.12, {BackgroundColor3 = Theme.Bright})
+end)
+OpenButton.MouseLeave:Connect(function()
+    animate(OpenScale, 0.14, {Scale = 1})
+    animate(OpenButton, 0.14, {BackgroundColor3 = Theme.Accent})
+end)
+
 local isOpen = false
 local transitionId = 0
 
 local function setOpen(open)
+    if open == isOpen then
+        return
+    end
+
     transitionId += 1
     local thisTransition = transitionId
     isOpen = open
@@ -407,58 +448,96 @@ OpenButton.Activated:Connect(function()
     setOpen(true)
 end)
 
--- Drag the window from the header (mouse and touch).
+-- Drag from the header. Movement is tracked globally so the pointer can
+-- leave the header while the mouse button or touch is still held.
 local dragging = false
+local dragMode = nil
 local dragInput = nil
 local dragStart = nil
 local startPosition = nil
 
+local function endDrag(input)
+    if not dragging then
+        return
+    end
+
+    if dragMode == "Mouse" and input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    elseif dragMode == "Touch" and input == dragInput then
+        dragging = false
+    end
+
+    if not dragging then
+        dragMode = nil
+        dragInput = nil
+        dragStart = nil
+        startPosition = nil
+    end
+end
+
 Header.InputBegan:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseButton1
-        or input.UserInputType == Enum.UserInputType.Touch then
-        dragging = true
-        dragStart = input.Position
-        startPosition = Main.Position
-
-        input.Changed:Connect(function()
-            if input.UserInputState == Enum.UserInputState.End then
-                dragging = false
-                dragInput = nil
-            end
-        end)
+    local inputType = input.UserInputType
+    if inputType ~= Enum.UserInputType.MouseButton1
+        and inputType ~= Enum.UserInputType.Touch then
+        return
     end
-end)
 
-Header.InputChanged:Connect(function(input)
-    if input.UserInputType == Enum.UserInputType.MouseMovement
-        or input.UserInputType == Enum.UserInputType.Touch then
-        dragInput = input
+    -- Do not start dragging when the close button is pressed.
+    if inputType == Enum.UserInputType.MouseButton1 then
+        local closePosition = CloseButton.AbsolutePosition
+        local closeSize = CloseButton.AbsoluteSize
+        local pointer = input.Position
+        local insideClose = pointer.X >= closePosition.X
+            and pointer.X <= closePosition.X + closeSize.X
+            and pointer.Y >= closePosition.Y
+            and pointer.Y <= closePosition.Y + closeSize.Y
+        if insideClose then
+            return
+        end
     end
+
+    dragging = true
+    dragMode = inputType == Enum.UserInputType.Touch and "Touch" or "Mouse"
+    dragInput = inputType == Enum.UserInputType.Touch and input or nil
+    dragStart = input.Position
+    startPosition = Main.Position
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-    if not dragging or input ~= dragInput or not dragStart or not startPosition then
+    if not dragging or not dragStart or not startPosition then
+        return
+    end
+
+    local isMouseMove = dragMode == "Mouse"
+        and input.UserInputType == Enum.UserInputType.MouseMovement
+    local isTouchMove = dragMode == "Touch"
+        and input.UserInputType == Enum.UserInputType.Touch
+        and input == dragInput
+
+    if not isMouseMove and not isTouchMove then
         return
     end
 
     local delta = input.Position - dragStart
-    local newX = startPosition.X.Offset + delta.X
-    local newY = startPosition.Y.Offset + delta.Y
+    local camera = workspace.CurrentCamera
+    local viewport = camera and camera.ViewportSize or Vector2.new(1024, 768)
+    local halfWidth = Main.AbsoluteSize.X / 2
+    local halfHeight = Main.AbsoluteSize.Y / 2
 
-    Main.Position = UDim2.new(
-        startPosition.X.Scale,
-        newX,
-        startPosition.Y.Scale,
-        newY
-    )
+    -- Clamp the window so it cannot be dragged completely off-screen.
+    local minX = halfWidth + 8 - viewport.X / 2
+    local maxX = viewport.X / 2 - halfWidth - 8
+    local minY = halfHeight + 8 - viewport.Y / 2
+    local maxY = viewport.Y / 2 - halfHeight - 8
 
-    Shadow.Position = UDim2.new(
-        startPosition.X.Scale,
-        newX,
-        startPosition.Y.Scale,
-        newY + 8
-    )
+    local newX = math.clamp(startPosition.X.Offset + delta.X, minX, maxX)
+    local newY = math.clamp(startPosition.Y.Offset + delta.Y, minY, maxY)
+
+    Main.Position = UDim2.new(0.5, newX, 0.5, newY)
+    Shadow.Position = UDim2.new(0.5, newX, 0.5, newY + 8)
 end)
+
+UserInputService.InputEnded:Connect(endDrag)
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then
