@@ -1,6 +1,12 @@
-# Aoi Hub v2.4.0
+# Aoi Hub v2.5.0
 
-Aoi Hub now includes a one-click light / dark appearance switch while keeping its Thai / English interface and local Smart Guide calculations.
+Aoi Hub keeps its original UI and Smart Guide, adds a compact My Toolkit page, and retains the light / dark appearance switch.
+
+## What's new in v2.5.0
+
+- **My Toolkit:** added a manual Team Builder with six fighter-name slots and a Code Tracker with six code entries and redeemed / not redeemed status.
+- **Session memory:** team names and code status remain while switching tabs during the current LocalScript session.
+- These are manual organizers only. They do not read live inventory, redeem codes, claim rewards, invoke remotes or automate gameplay.
 
 ## What's new in v2.4.0
 
@@ -52,6 +58,12 @@ Edit a value and Aoi recalculates immediately. There are no separate Calculate b
 
 The Auto-Salvage warning remains a safety note. Aoi Hub does not control the game's Auto-Salvage setting.
 
+## My Toolkit
+
+- **Team Builder:** enter up to six fighter names manually and track the filled slots. The tool does not inspect the live team or inventory.
+- **Code Tracker:** keep up to six code strings and mark each as redeemed or not redeemed. It does not fetch current codes, copy to the clipboard, redeem them, or claim rewards.
+- Team and code data are stored in memory for the current LocalScript session only.
+
 ## Automation boundaries
 
 Aoi Hub automates only local calculations, input validation and recommendations. It does **not** automate gameplay actions such as farming, combat, raid / quest progression, teleporting or clicking gameplay controls. It does not read live inventory or player data, change game settings, invoke remotes or load external code.
@@ -69,7 +81,9 @@ Calculations use player-entered values plus static formulas from the checked-in 
 - Thai / English UI switch
 - One-click light / dark theme switch
 - High-contrast typography for both themes
-- Minimal Dashboard and Smart Guide navigation
+- Dashboard, Smart Guide and My Toolkit navigation
+- Manual six-slot Team Builder
+- Manual six-entry Code Tracker
 - Three live planners in one scrollable page
 - Running LocalScript version indicator
 - Session-only Smart Guide input memory and language selection
