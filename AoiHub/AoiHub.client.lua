@@ -20,7 +20,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local GUI_NAME = "AoiHubUI"
-local SCRIPT_VERSION = "2.7.0"
+local SCRIPT_VERSION = "2.8.0"
 
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
@@ -2121,7 +2121,7 @@ local function renderMapGuide()
             })
             addCorner(card, 8)
             addStroke(card, Theme.Border, 0.5)
-            addText(card, card, item.Name, 8, Theme.Text, Enum.Font.GothamBold, {
+            addText(card, item.Name, 8, Theme.Text, Enum.Font.GothamBold, {
                 Position = UDim2.fromOffset(8, 2),
                 Size = UDim2.new(1, -16, 0, 15),
                 TextTruncate = Enum.TextTruncate.AtEnd,
