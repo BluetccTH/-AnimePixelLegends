@@ -7,7 +7,7 @@ Provided loader: https://raw.githubusercontent.com/ummarxfarooq/mystrix-hub/refs
 
 ## Decision
 
-**No third-party code was imported or executed.** The public repository files inspected are protected / obfuscated, so their actual feature behavior cannot be verified safely from the delivered source. Rebuilding a feature into Aoi Hub without knowing what it does would be guesswork, not a reliable port.
+**No third-party code was imported, copied into the running LocalScript, or executed.** The public repository files inspected are protected / obfuscated, so their actual feature behavior cannot be verified safely from the delivered source. Rebuilding a feature into Aoi Hub without knowing what it does would be guesswork, not a reliable port. The original loader remains available at the upstream URL above and was not modified.
 
 This does not establish that the source is malicious. It means its behavior is not independently auditable from these files.
 
@@ -15,7 +15,8 @@ This does not establish that the source is malicious. It means its behavior is n
 
 | Repository item | Observed format | Review result |
 |---|---|---|
-| `loader` | About 50 KB, two physical lines; header identifies a WeAreDevs obfuscator | Not readable enough to enumerate or validate the loader's behavior |
+| `loader` | About 50 KB, two physical lines; header identifies a WeAreDevs obfuscator | Not readable enough to enumerate or validate the loader's behavior; not copied into Aoi Hub |
+| Repository license metadata | GitHub repository metadata returned `license: null` | No explicit repository license was identified; the loader was not redistributed |
 | `key.lua` | About 96.7 KB, two physical lines; header identifies MoonSec V3 | Protected / obfuscated; not imported |
 | `test` | About 90 KB, two physical lines; encoded / minified structure | No reliable feature-level review possible |
 | Game-specific files | Most listed files are about 271 KB and four physical lines; sampled file headers identify Luraph Obfuscator v15.1 | Not readable enough to extract verified feature modules |
@@ -24,17 +25,18 @@ The repository tree contains game-specific entries (for example, `BeASoccerLegen
 
 ## Aoi Hub status
 
-The existing Aoi Hub build was left unchanged:
+The Aoi Hub build now includes its own native appearance controls; the Mystrix source remains separate:
 
-- Version: **2.3.0**
+- Version: **2.4.0**
 - Thai / English interface
-- Higher-contrast pastel typography
+- One-click light / dark theme switch
+- Higher-contrast typography for both themes
 - Story, Gear and Skill Tree local calculators
 - Session-only planner input memory
 - Running-script version label
 - Draggable launcher and compact window controls
 
-No Mystrix module, remote call, executor API, external code loader, or gameplay automation was added.
+No Mystrix module, remote call, executor API, external code loader, or gameplay automation was added. The theme system is implemented locally in Aoi Hub and does not depend on the Mystrix loader.
 
 ## Rebuild & Integrate plan
 
