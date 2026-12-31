@@ -39,18 +39,19 @@ for _, child in ipairs(playerGui:GetChildren()) do
 end
 
 local Theme = {
-    Background = Color3.fromRGB(10, 12, 22),
-    Surface = Color3.fromRGB(17, 21, 36),
-    SurfaceRaised = Color3.fromRGB(23, 29, 49),
-    SurfaceHover = Color3.fromRGB(31, 39, 65),
-    Border = Color3.fromRGB(48, 59, 91),
-    Text = Color3.fromRGB(240, 244, 255),
-    Muted = Color3.fromRGB(143, 155, 184),
-    Accent = Color3.fromRGB(75, 105, 255),
-    AccentSoft = Color3.fromRGB(111, 133, 255),
-    Success = Color3.fromRGB(69, 211, 153),
-    Warning = Color3.fromRGB(255, 190, 87),
-    Danger = Color3.fromRGB(255, 103, 125),
+    -- macOS-inspired graphite glass with a cool blue Aoi accent.
+    Background = Color3.fromRGB(20, 22, 29),
+    Surface = Color3.fromRGB(28, 31, 40),
+    SurfaceRaised = Color3.fromRGB(39, 43, 54),
+    SurfaceHover = Color3.fromRGB(51, 56, 69),
+    Border = Color3.fromRGB(76, 82, 98),
+    Text = Color3.fromRGB(247, 248, 252),
+    Muted = Color3.fromRGB(164, 170, 184),
+    Accent = Color3.fromRGB(103, 132, 255),
+    AccentSoft = Color3.fromRGB(157, 176, 255),
+    Success = Color3.fromRGB(48, 209, 88),
+    Warning = Color3.fromRGB(255, 189, 46),
+    Danger = Color3.fromRGB(255, 95, 86),
 }
 
 local State = {
@@ -140,6 +141,17 @@ local Overlay = create("Frame", ScreenGui, {
     Visible = true,
 })
 
+local MainShadow = create("Frame", Overlay, {
+    Name = "WindowShadow",
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.new(0.5, 0, 0.5, 9),
+    Size = UDim2.fromOffset(774, 504),
+    BackgroundColor3 = Color3.fromRGB(0, 0, 0),
+    BackgroundTransparency = 0.42,
+    BorderSizePixel = 0,
+})
+addCorner(MainShadow, 22)
+
 local Main = create("Frame", Overlay, {
     Name = "Main",
     AnchorPoint = Vector2.new(0.5, 0.5),
@@ -147,15 +159,24 @@ local Main = create("Frame", Overlay, {
     Size = UDim2.fromOffset(760, 490),
     BackgroundColor3 = Theme.Background,
     BorderSizePixel = 0,
+    ClipsDescendants = true,
 })
-addCorner(Main, 16)
-addStroke(Main, Theme.Border, 0.12)
+addCorner(Main, 21)
+addStroke(Main, Theme.Border, 0.18)
+create("UIGradient", Main, {
+    Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(31, 34, 45)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(17, 19, 26)),
+    }),
+    Rotation = 90,
+})
 
 local mainConstraint = create("UISizeConstraint", Main, {
     MinSize = Vector2.new(330, 300),
     MaxSize = Vector2.new(900, 620),
 })
 local mainScale = create("UIScale", Main, { Scale = 1 })
+local shadowScale = create("UIScale", MainShadow, { Scale = 1 })
 
 local function updateScale()
     local camera = workspace.CurrentCamera
@@ -163,7 +184,9 @@ local function updateScale()
     local viewport = camera.ViewportSize
     local widthScale = (viewport.X - 28) / 760
     local heightScale = (viewport.Y - 28) / 490
-    mainScale.Scale = math.clamp(math.min(widthScale, heightScale, 1), 0.48, 1)
+    local scale = math.clamp(math.min(widthScale, heightScale, 1), 0.48, 1)
+    mainScale.Scale = scale
+    shadowScale.Scale = scale
 end
 
 if workspace.CurrentCamera then
@@ -177,7 +200,14 @@ local Header = create("Frame", Main, {
     BorderSizePixel = 0,
     Size = UDim2.new(1, 0, 0, 58),
 })
-addCorner(Header, 16)
+addCorner(Header, 20)
+create("UIGradient", Header, {
+    Color = ColorSequence.new(
+        Color3.fromRGB(42, 46, 59),
+        Color3.fromRGB(28, 31, 40)
+    ),
+    Rotation = 90,
+})
 create("Frame", Header, {
     BackgroundColor3 = Theme.Surface,
     BorderSizePixel = 0,
@@ -232,7 +262,7 @@ addText(Header, "ANIME PIXEL LEGENDS", 9, Theme.Muted, Enum.Font.GothamMedium, {
 local HeaderStatus = create("Frame", Header, {
     BackgroundColor3 = Color3.fromRGB(20, 48, 43),
     BorderSizePixel = 0,
-    Position = UDim2.new(1, -126, 0, 17),
+    Position = UDim2.new(1, -181, 0, 17),
     Size = UDim2.fromOffset(78, 24),
 })
 addCorner(HeaderStatus, 8)
@@ -247,21 +277,33 @@ addText(HeaderStatus, "READY", 10, Theme.Success, Enum.Font.GothamBold, {
     Size = UDim2.fromOffset(48, 24),
 })
 
-local MinimizeButton = create("TextButton", Header, {
-    Name = "Minimize",
-    AutoButtonColor = false,
-    BackgroundColor3 = Theme.SurfaceRaised,
-    BorderSizePixel = 0,
-    Position = UDim2.new(1, -39, 0, 14),
-    Size = UDim2.fromOffset(25, 27),
-    Text = "—",
-    TextColor3 = Theme.Muted,
-    TextSize = 16,
-    Font = Enum.Font.GothamBold,
-})
-addCorner(MinimizeButton, 7)
-MinimizeButton.MouseEnter:Connect(function() tween(MinimizeButton, 0.12, { BackgroundColor3 = Theme.SurfaceHover }) end)
-MinimizeButton.MouseLeave:Connect(function() tween(MinimizeButton, 0.12, { BackgroundColor3 = Theme.SurfaceRaised }) end)
+local function makeTrafficLight(name, color, xOffset)
+    local button = create("TextButton", Header, {
+        Name = name,
+        AutoButtonColor = false,
+        BackgroundColor3 = color,
+        BorderSizePixel = 0,
+        Position = UDim2.new(1, xOffset, 0, 22),
+        Size = UDim2.fromOffset(12, 12),
+        Text = "",
+    })
+    addCorner(button, 8)
+    local stroke = addStroke(button, Color3.fromRGB(255, 255, 255), 0.72)
+    stroke.Thickness = 0.7
+    button.MouseEnter:Connect(function()
+        tween(button, 0.12, { Size = UDim2.fromOffset(13, 13) })
+    end)
+    button.MouseLeave:Connect(function()
+        tween(button, 0.12, { Size = UDim2.fromOffset(12, 12) })
+    end)
+    return button
+end
+
+-- Familiar macOS window controls: close, minimize and expand.
+local CloseButton = makeTrafficLight("CloseWindow", Color3.fromRGB(255, 95, 86), -26)
+local MinimizeButton = makeTrafficLight("MinimizeWindow", Color3.fromRGB(255, 189, 46), -48)
+local ExpandButton = makeTrafficLight("ExpandWindow", Color3.fromRGB(39, 201, 63), -70)
+local WindowExpanded = false
 
 local Sidebar = create("Frame", Main, {
     Name = "Sidebar",
@@ -269,6 +311,13 @@ local Sidebar = create("Frame", Main, {
     BorderSizePixel = 0,
     Position = UDim2.fromOffset(0, 58),
     Size = UDim2.new(0, 174, 1, -58),
+})
+create("UIGradient", Sidebar, {
+    Color = ColorSequence.new(
+        Color3.fromRGB(31, 34, 44),
+        Color3.fromRGB(25, 28, 36)
+    ),
+    Rotation = 90,
 })
 create("Frame", Sidebar, {
     BackgroundColor3 = Theme.Border,
@@ -333,6 +382,91 @@ local FloatingButton = create("ImageButton", ScreenGui, {
 })
 addCorner(FloatingButton, 14)
 addStroke(FloatingButton, Theme.AccentSoft, 0.15)
+
+-- Aoi Dynamic Island: a small, expandable status capsule at the top-center.
+local DynamicIsland = create("Frame", ScreenGui, {
+    Name = "AoiDynamicIsland",
+    AnchorPoint = Vector2.new(0.5, 0),
+    Position = UDim2.new(0.5, 0, 0, 12),
+    Size = UDim2.fromOffset(236, 46),
+    BackgroundColor3 = Color3.fromRGB(5, 6, 9),
+    BorderSizePixel = 0,
+    ZIndex = 200,
+})
+addCorner(DynamicIsland, 24)
+addStroke(DynamicIsland, Color3.fromRGB(90, 98, 119), 0.58)
+create("UIGradient", DynamicIsland, {
+    Color = ColorSequence.new(
+        Color3.fromRGB(17, 19, 25),
+        Color3.fromRGB(4, 5, 8)
+    ),
+    Rotation = 90,
+})
+
+local IslandLogo = create("ImageLabel", DynamicIsland, {
+    Name = "IslandLogo",
+    BackgroundColor3 = Color3.fromRGB(27, 30, 40),
+    BackgroundTransparency = 0,
+    Position = UDim2.fromOffset(10, 10),
+    Size = UDim2.fromOffset(26, 26),
+    Image = LOGO_IMAGE,
+    ScaleType = Enum.ScaleType.Crop,
+    ZIndex = 201,
+})
+addCorner(IslandLogo, 13)
+
+local IslandTitle = addText(DynamicIsland, "AOI HUB", 10, Theme.Text, Enum.Font.GothamBold, {
+    Position = UDim2.fromOffset(45, 7),
+    Size = UDim2.fromOffset(105, 15),
+    ZIndex = 201,
+})
+local IslandStatus = addText(DynamicIsland, "INTERFACE READY", 8, Theme.Muted, Enum.Font.GothamMedium, {
+    Position = UDim2.fromOffset(45, 22),
+    Size = UDim2.fromOffset(142, 13),
+    ZIndex = 201,
+})
+local IslandDot = create("Frame", DynamicIsland, {
+    Name = "StatusDot",
+    BackgroundColor3 = Theme.Success,
+    BorderSizePixel = 0,
+    Position = UDim2.new(1, -22, 0, 18),
+    Size = UDim2.fromOffset(7, 7),
+    ZIndex = 202,
+})
+addCorner(IslandDot, 5)
+
+local IslandDivider = create("Frame", DynamicIsland, {
+    BackgroundColor3 = Color3.fromRGB(73, 78, 91),
+    BackgroundTransparency = 0.55,
+    BorderSizePixel = 0,
+    Position = UDim2.fromOffset(14, 48),
+    Size = UDim2.new(1, -28, 0, 1),
+    Visible = false,
+    ZIndex = 201,
+})
+local IslandDetail = addText(DynamicIsland, "Aoi workspace  •  Press RightShift to toggle", 9, Theme.Muted, Enum.Font.Gotham, {
+    Position = UDim2.fromOffset(15, 56),
+    Size = UDim2.new(1, -30, 0, 18),
+    Visible = false,
+    ZIndex = 201,
+})
+local IslandButton = create("TextButton", DynamicIsland, {
+    Name = "IslandExpandButton",
+    BackgroundTransparency = 1,
+    BorderSizePixel = 0,
+    Size = UDim2.fromScale(1, 1),
+    Text = "",
+    AutoButtonColor = false,
+    ZIndex = 210,
+})
+local IslandExpanded = false
+IslandButton.Activated:Connect(function()
+    IslandExpanded = not IslandExpanded
+    local targetSize = IslandExpanded and UDim2.fromOffset(300, 84) or UDim2.fromOffset(236, 46)
+    tween(DynamicIsland, 0.22, { Size = targetSize })
+    IslandDivider.Visible = IslandExpanded
+    IslandDetail.Visible = IslandExpanded
+end)
 
 local function addLog(message, kind)
     local entry = {
@@ -756,13 +890,28 @@ end
 local function setOpen(isOpen)
     State.IsOpen = isOpen
     Overlay.Visible = isOpen
+    FloatingButton.Visible = not isOpen
 
-    -- Never hide the floating logo. It remains available above the game UI
-    -- while the hub window is both open and closed.
-    FloatingButton.Visible = true
+    -- Keep the Dynamic Island as a lightweight status HUD in both states.
+    IslandStatus.Text = isOpen and "WORKSPACE OPEN" or "READY  •  TAP LOGO TO OPEN"
+    IslandDot.BackgroundColor3 = isOpen and Theme.Success or Theme.AccentSoft
 end
 
+CloseButton.Activated:Connect(function() setOpen(false) end)
 MinimizeButton.Activated:Connect(function() setOpen(false) end)
+ExpandButton.Activated:Connect(function()
+    WindowExpanded = not WindowExpanded
+    local targetSize = WindowExpanded and UDim2.fromOffset(900, 620) or UDim2.fromOffset(760, 490)
+    tween(Main, 0.22, { Size = targetSize })
+    tween(MainShadow, 0.22, {
+        Size = WindowExpanded and UDim2.fromOffset(914, 634) or UDim2.fromOffset(774, 504)
+    })
+end)
+
+-- Opening from the floating image brings the app forward and hides the launcher.
+FloatingButton.Activated:Connect(function()
+    setOpen(true)
+end)
 
 -- Floating logo: click to toggle, drag to move.
 -- Mouse position is sampled every frame because the MouseButton1 InputObject
@@ -959,4 +1108,4 @@ do
 end
 
 setOpen(true) -- Show the hub and keep the top-center logo visible from startup.
-print("[Aoi Hub] v1.2.2 loaded for " .. player.Name .. ". Logo stays visible and starts at top-center; it remains draggable. Press RightShift to toggle.")
+print("[Aoi Hub] v1.3.0 loaded for " .. player.Name .. ". macOS glass window + Dynamic Island. Closing shows the launcher; opening hides it.")
