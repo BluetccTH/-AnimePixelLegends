@@ -756,7 +756,9 @@ end
 local function setOpen(isOpen)
     State.IsOpen = isOpen
     Overlay.Visible = isOpen
-    -- Keep the floating logo available so it can reopen OR close the hub.
+
+    -- Never hide the floating logo. It remains available above the game UI
+    -- while the hub window is both open and closed.
     FloatingButton.Visible = true
 end
 
@@ -940,5 +942,21 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 renderTab("Dashboard")
-setOpen(true) -- Show the draggable floating logo from the first frame.
-print("[Aoi Hub] v1.2.1 loaded for " .. player.Name .. ". Floating logo starts at top-center and remains draggable. Press RightShift to toggle.")
+
+-- Always reset the draggable logo to the top-center when this LocalScript starts.
+-- The user can still drag it elsewhere during the current session.
+do
+    local camera = workspace.CurrentCamera
+    local viewport = camera and camera.ViewportSize
+    if viewport then
+        local half = FloatingButton.AbsoluteSize / 2
+        local x = viewport.X / 2
+        local y = math.max(half.Y + 12, 66)
+        y = math.min(y, math.max(half.Y, viewport.Y - half.Y))
+        FloatingButton.AnchorPoint = Vector2.new(0.5, 0.5)
+        FloatingButton.Position = UDim2.fromOffset(x, y)
+    end
+end
+
+setOpen(true) -- Show the hub and keep the top-center logo visible from startup.
+print("[Aoi Hub] v1.2.2 loaded for " .. player.Name .. ". Logo stays visible and starts at top-center; it remains draggable. Press RightShift to toggle.")
