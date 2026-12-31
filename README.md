@@ -14,8 +14,8 @@ A standalone Roblox LocalScript with a polished dark-blue interface.
 - Close button and floating reopen button.
 - RightShift shortcut to show or hide the UI.
 - Draggable main window and floating logo (mouse and touch).
-- Pointer coordinates are converted to the full-screen ScreenGui coordinate space before dragging.
-- Cursor remains visible and free while the UI or floating reopen icon is active; original cursor settings are restored if the UI is destroyed.
+- Mouse/touch coordinates are normalized for the full-screen ScreenGui before dragging.
+- A normal visible cursor is enforced while Aoi Hub and its floating icon are active. The prior cursor settings are restored when the ScreenGui is destroyed.
 - Responsive scaling and open/close/hover animations.
 
 ## Install
