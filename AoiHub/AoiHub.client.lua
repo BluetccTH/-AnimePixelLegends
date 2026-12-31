@@ -24,9 +24,18 @@ local GUI_NAME = "AoiHubUI"
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
-local oldGui = playerGui:FindFirstChild(GUI_NAME)
-if oldGui then
-    oldGui:Destroy()
+local STALE_GUI_NAMES = {
+    [GUI_NAME] = true,
+    ["AoiHub"] = true,
+    ["Aoi Hub"] = true,
+    ["BlueCoreUI"] = true,
+    ["BlueCore"] = true,
+}
+
+for _, child in ipairs(playerGui:GetChildren()) do
+    if child:IsA("ScreenGui") and STALE_GUI_NAMES[child.Name] then
+        child:Destroy()
+    end
 end
 
 local Theme = {
@@ -116,7 +125,8 @@ end
 local ScreenGui = create("ScreenGui", playerGui, {
     Name = GUI_NAME,
     ResetOnSpawn = false,
-    IgnoreGuiInset = true,
+    IgnoreGuiInset = false,
+    ScreenInsets = Enum.ScreenInsets.None,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
     DisplayOrder = 50,
 })
@@ -307,32 +317,21 @@ addText(Footer, player.DisplayName, 11, Theme.Text, Enum.Font.GothamMedium, {
     TextTruncate = Enum.TextTruncate.AtEnd,
 })
 
-local FloatingButton = create("TextButton", ScreenGui, {
+local FloatingButton = create("ImageButton", ScreenGui, {
     Name = "OpenAoiHub",
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.new(0, 46, 0.5, 0),
     Size = UDim2.fromOffset(56, 56),
     BackgroundColor3 = Theme.Accent,
     BorderSizePixel = 0,
-    Text = "",
+    Image = LOGO_IMAGE,
+    ScaleType = Enum.ScaleType.Crop,
+    ImageColor3 = Color3.new(1, 1, 1),
     Visible = false,
     AutoButtonColor = false,
 })
 addCorner(FloatingButton, 14)
 addStroke(FloatingButton, Theme.AccentSoft, 0.15)
-
-local FloatingLogo = create("ImageLabel", FloatingButton, {
-    Name = "LogoImage",
-    BackgroundTransparency = 1,
-    Size = UDim2.new(1, -10, 1, -10),
-    Position = UDim2.fromOffset(5, 5),
-    Image = LOGO_IMAGE,
-    ScaleType = Enum.ScaleType.Crop,
-    Visible = true,
-    ZIndex = FloatingButton.ZIndex + 1,
-})
-addCorner(FloatingLogo, 11)
-FloatingButton.Text = ""
 
 local function addLog(message, kind)
     local entry = {
@@ -776,8 +775,6 @@ local LOGO_DRAG_SIZE = 68
 FloatingButton.Active = true
 FloatingButton.Selectable = true
 FloatingButton.ZIndex = 100
-FloatingLogo.ZIndex = 101
-FloatingLogo.Active = false
 
 local function getPointerPosition()
     if logoPressInput and logoPressInput.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -943,4 +940,4 @@ end)
 
 renderTab("Dashboard")
 setOpen(true) -- Show the draggable floating logo from the first frame.
-print("[Aoi Hub] UI initialized for " .. player.Name .. ". Press RightShift to toggle.")
+print("[Aoi Hub] v1.2.0 loaded for " .. player.Name .. ". Logo drag: cursor-centered, inset-free coordinates. Press RightShift to toggle.")
