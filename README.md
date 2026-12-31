@@ -1,22 +1,25 @@
-# Aoi Hub — UI Only
+# Aoi Hub — Premium UI Only
 
-A standalone Roblox LocalScript containing only the Aoi Hub interface shell.
+A standalone Roblox LocalScript with a polished dark-blue interface.
 
-## Included UI
+## UI Features
 
-- Dark blue / black theme with the existing Aoi Hub logo.
-- Centered window with subtle gradient, borders and rounded corners.
-- Close button and floating reopen button.
-- RightShift keyboard toggle.
-- Draggable window (mouse and touch).
-- Responsive scaling based on the current viewport.
-- Logo fallback letter when the image does not load.
+- Premium midnight-blue dashboard with cyan and cobalt accents.
+- Existing Aoi Hub logo with fallback letter if the image fails to load.
+- Hero banner, visual identity palette, and window-control guide cards.
+- Ready status indicator with a subtle pulse effect.
+- Close and floating reopen button.
+- RightShift shortcut to show or hide the UI.
+- Draggable main window (mouse and touch).
+- Draggable floating logo (mouse and touch); tap to reopen.
+- Responsive scaling for narrow and short viewports.
+- Open/close and hover animations.
 
-## Installation
+## Install
 
-1. Open your Roblox experience in Roblox Studio.
+1. Open the experience in Roblox Studio.
 2. Insert a **LocalScript** into `StarterPlayer > StarterPlayerScripts`.
-3. Paste the contents of `AoiHub/AoiHub.client.lua`.
+3. Paste `AoiHub/AoiHub.client.lua`.
 4. Press Play.
 
-This UI-only build does not include Fly, movement modification, ESP, player scanning, teleportation, RemoteEvents, or server scripts.
+This UI-only build does not include gameplay features, character controls, ESP, player scanning, teleportation, RemoteEvents, or server scripts.
