@@ -1,6 +1,6 @@
 --[[
     AOI HUB — UI ONLY
-    Version: 3.3.0
+    Version: 3.3.4
     Install: StarterPlayer > StarterPlayerScripts as a LocalScript
 
     UI shell only: no gameplay controls or character features are included.
@@ -16,7 +16,19 @@ local ContentProvider = game:GetService("ContentProvider")
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-local VERSION = "3.3.3"
+local savedMouseBehavior = UserInputService.MouseBehavior
+local savedMouseIconEnabled = UserInputService.MouseIconEnabled
+
+local function keepCursorFree()
+    if UserInputService.MouseBehavior ~= Enum.MouseBehavior.Default then
+        UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+    end
+    UserInputService.MouseIconEnabled = true
+end
+
+keepCursorFree()
+
+local VERSION = "3.3.4"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local GUI_NAME = "AoiHubUI"
 
@@ -144,6 +156,15 @@ local ScreenGui = create("ScreenGui", PlayerGui, {
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
     DisplayOrder = 80,
 })
+
+ScreenGui.Destroying:Connect(function()
+    pcall(function()
+        UserInputService.MouseBehavior = savedMouseBehavior
+        UserInputService.MouseIconEnabled = savedMouseIconEnabled
+    end)
+end)
+
+UserInputService.WindowFocused:Connect(keepCursorFree)
 
 local Overlay = create("Frame", ScreenGui, {
     Name = "Overlay",
@@ -817,6 +838,7 @@ local function setOpen(open)
         return
     end
 
+    keepCursorFree()
     transitionId += 1
     local thisTransition = transitionId
     isOpen = open
@@ -972,7 +994,10 @@ Header.InputBegan:Connect(function(input)
 
     local closePosition = CloseButton.AbsolutePosition
     local closeSize = CloseButton.AbsoluteSize
-    local pointer = input.Position
+    local pointer = getPointerPosition(
+        input,
+        inputType == Enum.UserInputType.Touch and "Touch" or "Mouse"
+    )
     local insideClose = pointer.X >= closePosition.X
         and pointer.X <= closePosition.X + closeSize.X
         and pointer.Y >= closePosition.Y
