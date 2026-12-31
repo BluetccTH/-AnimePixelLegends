@@ -797,12 +797,18 @@ local function renderSmartGuide()
         TextWrapped = true,
     })
 
-    local chapterNames = {
+    local chapterNames = State.Language == "th" and {
+        "ศาลเจ้าวิสทีเรีย", "ประตูดันเจี้ยน", "หมู่บ้านนินจา", "เมืองปีศาจ",
+        "มหาวิหารสุริยัน", "ป้อมปราการนาวิกโยธิน", "ทะเลทรายหน้ากาก", "นครกะโหลก",
+        "ดาวเคราะห์สีเขียว", "ดันเจี้ยนท้องฟ้า", "สถานีต้องสาป", "หมู่บ้านมอนสเตอร์", "รังมด",
+    } or {
         "Wisteria Shrine", "Dungeon Gate", "Ninja Village", "Devil City",
         "Sun Cathedral", "Marine Fortress", "Masked Desert", "Skull City",
         "Green Planet", "Sky Dungeon", "Cursed Station", "Monster Village", "Ant Nest",
     }
-    local diffNames = {"Normal", "Hard", "Nightmare", "Abyss"}
+    local diffNames = State.Language == "th"
+        and {"ปกติ", "ยาก", "ฝันร้าย", "Abyss"}
+        or {"Normal", "Hard", "Nightmare", "Abyss"}
 
     local function updateStory()
         local chapter = readWholeNumber(chapterInput)
@@ -812,9 +818,9 @@ local function renderSmartGuide()
         if not chapter or chapter < 1 or chapter > 13
             or not difficulty or difficulty < 1 or difficulty > 4
             or not playerLevel or playerLevel < 0 then
-            storyResult.Text = "Enter chapter 1–13, difficulty 1–4 and a valid player level."
+            storyResult.Text = State.Language == "th" and "กรุณากรอกบทที่ 1–13 ระดับความยาก 1–4 และเลเวลผู้เล่นให้ถูกต้อง" or "Enter chapter 1–13, difficulty 1–4 and a valid player level."
             storyResult.TextColor3 = Theme.Warning
-            storyAdvice.Text = "Story: enter valid chapter, difficulty and level values."
+            storyAdvice.Text = State.Language == "th" and "Story: กรุณาตรวจสอบบท ระดับความยาก และเลเวลผู้เล่น" or "Story: enter valid chapter, difficulty and level values."
             storyAdvice.TextColor3 = Theme.Warning
             return
         end
@@ -828,9 +834,9 @@ local function renderSmartGuide()
             elseif difficulty == 3 then
                 referenceLevel = math.floor(100 + (114 - 100) * (chapter - 1) / 8 + 0.5)
             else
-                storyResult.Text = "Abyss is listed as World 2 only in this dump."
+                storyResult.Text = State.Language == "th" and "ตามข้อมูลดัมป์ ระดับ Abyss ใช้ได้เฉพาะ World 2" or "Abyss is listed as World 2 only in this dump."
                 storyResult.TextColor3 = Theme.Warning
-                storyAdvice.Text = "Story: Abyss is listed for World 2 chapters only."
+                storyAdvice.Text = State.Language == "th" and "Story: ระดับ Abyss มีเฉพาะ Chapter ของ World 2" or "Story: Abyss is listed for World 2 chapters only."
                 storyAdvice.TextColor3 = Theme.Warning
                 return
             end
@@ -842,20 +848,21 @@ local function renderSmartGuide()
 
         local levelCheck
         if playerLevel < referenceLevel then
-            levelCheck = "input level is " .. tostring(referenceLevel - playerLevel) .. " below"
+            levelCheck = State.Language == "th" and ("เลเวลของคุณต่ำกว่า " .. tostring(referenceLevel - playerLevel) .. " ระดับ") or ("input level is " .. tostring(referenceLevel - playerLevel) .. " below")
         else
-            levelCheck = "input level meets / exceeds"
+            levelCheck = State.Language == "th" and "เลเวลถึงเกณฑ์อ้างอิงแล้ว" or "input level meets / exceeds"
         end
+        local mapLevelLabel = State.Language == "th" and "เลเวลแผนที่ " or "Map Lv."
         storyResult.Text = chapterNames[chapter] .. " · " .. diffNames[difficulty]
-            .. " · Map Lv." .. tostring(referenceLevel)
-            .. " · " .. levelCheck .. " map reference"
+            .. " · " .. mapLevelLabel .. tostring(referenceLevel)
+            .. " · " .. levelCheck
         storyResult.TextColor3 = Theme.Success
 
         if playerLevel < referenceLevel then
-            storyAdvice.Text = "Story: " .. tostring(referenceLevel - playerLevel) .. " levels below the map reference."
+            storyAdvice.Text = State.Language == "th" and ("Story: เลเวลยังขาดอีก " .. tostring(referenceLevel - playerLevel) .. " ระดับจากค่าอ้างอิงของแผนที่") or ("Story: " .. tostring(referenceLevel - playerLevel) .. " levels below the map reference.")
             storyAdvice.TextColor3 = Theme.Warning
         else
-            storyAdvice.Text = "Story: at / above the map's level reference."
+            storyAdvice.Text = State.Language == "th" and "Story: เลเวลของคุณถึงหรือสูงกว่าค่าอ้างอิงของแผนที่แล้ว" or "Story: at / above the map's level reference."
             storyAdvice.TextColor3 = Theme.Success
         end
     end
@@ -878,7 +885,7 @@ local function renderSmartGuide()
         TextWrapped = true,
     })
 
-    local rarityNames = {"Common", "Rare", "Epic", "Legendary", "Mythic", "Limited", "Secret", "Divine"}
+    local rarityNames = State.Language == "th" and {"ทั่วไป", "หายาก", "เอพิก", "ตำนาน", "มายทิก", "ลิมิเต็ด", "ลับ", "ศักดิ์สิทธิ์"} or {"Common", "Rare", "Epic", "Legendary", "Mythic", "Limited", "Secret", "Divine"}
     local upgradeFactors = {1, 1.6, 2.5, 4, 6, 6, 8, 12}
     local salvageValues = {10, 25, 60, 150, 500, 500, 1500, 5000}
     local oreValues = {1, 3, 8, 25, 100, 100}
@@ -887,9 +894,9 @@ local function renderSmartGuide()
         local rarity = readWholeNumber(gearRarityInput)
         local level = readWholeNumber(gearLevelInput)
         if not rarity or rarity < 1 or rarity > 8 or not level or level < 0 or level > 10 then
-            gearResult.Text = "Enter a rarity from 1–8 and gear level from 0–10."
+            gearResult.Text = State.Language == "th" and "กรุณากรอกระดับความหายาก 1–8 และเลเวลอุปกรณ์ 0–10" or "Enter a rarity from 1–8 and gear level from 0–10."
             gearResult.TextColor3 = Theme.Warning
-            gearAdvice.Text = "Gear: enter a valid rarity and gear level."
+            gearAdvice.Text = State.Language == "th" and "Gear: กรุณากรอกระดับความหายากและเลเวลอุปกรณ์ให้ถูกต้อง" or "Gear: enter a valid rarity and gear level."
             gearAdvice.TextColor3 = Theme.Warning
             return
         end
@@ -901,11 +908,17 @@ local function renderSmartGuide()
         end
         local gems = math.floor(salvageValues[rarity] * (1 + 0.5 * level))
         local ore = math.floor((oreValues[rarity] or 1) * (1 + 0.5 * level))
-        local upgradeText = upgradeCost and (tostring(upgradeCost) .. " gems to next level") or "max level"
-        gearResult.Text = rarityNames[rarity] .. " · " .. upgradeText
-            .. " · Salvage estimate " .. tostring(gems) .. " gems / " .. tostring(ore) .. " ore"
+        if State.Language == "th" then
+            local upgradeText = upgradeCost and ("ใช้อีก " .. tostring(upgradeCost) .. " Gems เพื่ออัปเกรด") or "ถึงเลเวลสูงสุดแล้ว"
+            gearResult.Text = rarityNames[rarity] .. " · " .. upgradeText
+                .. " · แลกคืนได้ประมาณ " .. tostring(gems) .. " Gems / " .. tostring(ore) .. " Ore"
+        else
+            local upgradeText = upgradeCost and (tostring(upgradeCost) .. " gems to next level") or "max level"
+            gearResult.Text = rarityNames[rarity] .. " · " .. upgradeText
+                .. " · Salvage estimate " .. tostring(gems) .. " gems / " .. tostring(ore) .. " ore"
+        end
         gearResult.TextColor3 = Theme.Success
-        gearAdvice.Text = "Gear: " .. (upgradeCost and (tostring(upgradeCost) .. " gems estimated for next upgrade.") or "maximum gear level reached.")
+        gearAdvice.Text = State.Language == "th" and ("Gear: " .. (upgradeCost and ("เตรียมประมาณ " .. tostring(upgradeCost) .. " Gems สำหรับอัปเกรดครั้งถัดไป") or "อุปกรณ์ถึงเลเวลสูงสุดแล้ว")) or ("Gear: " .. (upgradeCost and (tostring(upgradeCost) .. " gems estimated for next upgrade.") or "maximum gear level reached."))
         gearAdvice.TextColor3 = Theme.Success
     end
 
@@ -934,9 +947,9 @@ local function renderSmartGuide()
         local xp = readWholeNumber(skillXpInput)
         local level = readWholeNumber(playerLevelInput)
         if not xp or xp < 0 or not level or level < 0 then
-            skillResult.Text = "Enter non-negative Skill XP and player level values."
+            skillResult.Text = State.Language == "th" and "กรุณากรอกค่า Skill XP และเลเวลผู้เล่นเป็นเลขศูนย์ขึ้นไป" or "Enter non-negative Skill XP and player level values."
             skillResult.TextColor3 = Theme.Warning
-            skillAdvice.Text = "Skill Tree: enter valid XP and player-level values."
+            skillAdvice.Text = State.Language == "th" and "Skill Tree: กรุณาตรวจสอบค่า XP และเลเวลผู้เล่น" or "Skill Tree: enter valid XP and player-level values."
             skillAdvice.TextColor3 = Theme.Warning
             return
         end
@@ -951,23 +964,26 @@ local function renderSmartGuide()
         end
         local progressText
         if points >= 12 then
-            progressText = "12 / 12 points · maximum reached"
+            progressText = State.Language == "th" and "12 / 12 แต้ม · ได้ครบสูงสุดแล้ว" or "12 / 12 points · maximum reached"
         else
-            progressText = tostring(points) .. " / 12 points · "
-                .. tostring(skillNeed(points + 1) - xp) .. " XP to next point"
+            progressText = State.Language == "th"
+                and (tostring(points) .. " / 12 แต้ม · อีก " .. tostring(skillNeed(points + 1) - xp) .. " XP เพื่อรับแต้มถัดไป")
+                or (tostring(points) .. " / 12 points · " .. tostring(skillNeed(points + 1) - xp) .. " XP to next point")
         end
 
         if level < 80 then
-            skillResult.Text = "Locked until Lv.80 · XP progress: " .. progressText
+            skillResult.Text = State.Language == "th" and ("ล็อกอยู่ · ปลดล็อกที่เลเวล 80 · ความคืบหน้า XP: " .. progressText) or ("Locked until Lv.80 · XP progress: " .. progressText)
             skillResult.TextColor3 = Theme.Warning
-            skillAdvice.Text = "Skill Tree: unlock at Lv.80; " .. tostring(points) .. " XP points currently earned."
+            skillAdvice.Text = State.Language == "th" and ("Skill Tree: ปลดล็อกเมื่อเลเวล 80 · ตอนนี้คำนวณได้ " .. tostring(points) .. " แต้ม") or ("Skill Tree: unlock at Lv.80; " .. tostring(points) .. " XP points currently earned.")
             skillAdvice.TextColor3 = Theme.Warning
         else
-            skillResult.Text = "Unlocked · " .. progressText
+            skillResult.Text = State.Language == "th" and ("ปลดล็อกแล้ว · " .. progressText) or ("Unlocked · " .. progressText)
             skillResult.TextColor3 = Theme.Success
             skillAdvice.Text = points >= 12
-                and "Skill Tree: all 12 XP-based points reached."
-                or ("Skill Tree: " .. tostring(skillNeed(points + 1) - xp) .. " XP to the next point.")
+                and (State.Language == "th" and "Skill Tree: คุณได้รับครบทั้ง 12 แต้มแล้ว" or "Skill Tree: all 12 XP-based points reached.")
+                or (State.Language == "th"
+                    and ("Skill Tree: อีก " .. tostring(skillNeed(points + 1) - xp) .. " XP เพื่อรับแต้มถัดไป")
+                    or ("Skill Tree: " .. tostring(skillNeed(points + 1) - xp) .. " XP to the next point."))
             skillAdvice.TextColor3 = Theme.Success
         end
     end
