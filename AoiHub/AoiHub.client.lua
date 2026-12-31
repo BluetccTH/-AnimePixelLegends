@@ -273,6 +273,11 @@ local function makeButton(parent, text, position, size, callback, color)
     return button
 end
 
+local AdminRemote = nil
+local ESPObjects = {}
+local updateESP
+local refreshToggleButtons
+
 local StatusCard = card("ConnectionStatus", 88, 1)
 label(StatusCard, "CONNECTION STATUS", 9, Theme.Bright, UDim2.fromOffset(14, 10), UDim2.new(1, -28, 0, 17), Enum.Font.GothamBold)
 local StatusTitle = label(StatusCard, "กำลังตรวจสอบการเชื่อมต่อกับ Server...", 11, Theme.Warning, UDim2.fromOffset(14, 31), UDim2.new(1, -28, 0, 19), Enum.Font.GothamSemibold)
@@ -421,7 +426,6 @@ PlayerListLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(functio
     PlayerList.CanvasSize = UDim2.fromOffset(0, PlayerListLayout.AbsoluteContentSize.Y + 8)
 end)
 
-local ESPObjects = {}
 local function removeESP(target)
     local visual = ESPObjects[target]
     if not visual then return end
@@ -489,7 +493,7 @@ local function addESP(target)
     }
 end
 
-function updateESP()
+updateESP = function()
     if not State.Authorized or not State.ESP then
         clearESP()
         return
@@ -512,7 +516,7 @@ function updateESP()
     end
 end
 
-local function refreshToggleButtons()
+refreshToggleButtons = function()
     FlyButton.Text = State.Flying and "ปิดการบิน" or "เปิดการบิน"
     FlyButton.BackgroundColor3 = State.Flying and Theme.Danger or Theme.Accent
     ESPButton.Text = State.ESP and "ปิด ESP" or "เปิด ESP"
@@ -584,8 +588,6 @@ local function renderPlayerList()
         end)
     end
 end
-
-local AdminRemote = nil
 
 local function refreshStatus()
     if not State.Checked then
