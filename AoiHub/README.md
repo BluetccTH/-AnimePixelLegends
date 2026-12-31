@@ -1,6 +1,6 @@
-# Aoi Hub v1.6.0
+# Aoi Hub v1.7.0
 
-A macOS-inspired glass UI with familiar Windows-style title-bar controls for Roblox experiences you own or are authorized to develop.
+A macOS-inspired glass UI with familiar Windows-style title-bar controls and offline reference tools for Roblox experiences you own or are authorized to develop.
 
 ## Install in Roblox Studio
 
@@ -21,17 +21,28 @@ The supplied logo is `logo.jpg`. The script references Roblox asset ID `11490892
 - **Floating logo:** restores the window and hides itself while the window is open. Drag it to reposition it.
 - **RightShift:** toggles between the window and floating launcher.
 
+## Offline Game Tools
+
+The **Game Tools** tab contains reference-only calculators based on the checked-in AnimePixelLegends dump:
+
+- **Gear Calculator:** estimates next upgrade cost and salvage gems / ore from rarity and current level.
+- **Skill Tree XP Planner:** estimates earned skill points and XP remaining to the next point.
+- **Story Level Guide:** looks up reference map level by chapter and difficulty.
+- **Auto-Salvage Safety Guide:** explains grade thresholds and destructive behavior without controlling the game's setting.
+
+These tools use manual inputs and local calculations. They do not read player inventory, change game data, fire remotes, or automate gameplay. The dump is a snapshot and may not match later game updates.
+
 ## Appearance and motion
 
 - Graphite glass / macOS-inspired visual style
-- Familiar Windows-style title bar with minimize and close buttons
-- Red close-button hover state; neutral minimize-button hover state
+- Familiar Windows-style title bar with minimize and safe close buttons
 - Smooth fade, scale and spring-like launcher transitions
+- Hover feedback on title-bar buttons
 - No Dynamic Island or persistent status capsule
 
 ## Included
 
-- Dashboard, Modules, Settings, Logs and About tabs
+- Dashboard, Modules, Settings, Logs, About and Game Tools tabs
 - Draggable floating launcher
 - Session activity log and example local toggles
 - Responsive window sizing
