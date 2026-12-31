@@ -20,7 +20,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local GUI_NAME = "AoiHubUI"
-local SCRIPT_VERSION = "2.6.0"
+local SCRIPT_VERSION = "2.6.1"
 
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
@@ -50,11 +50,13 @@ local Theme = {
     Text = Color3.fromRGB(242, 247, 255),
     Muted = Color3.fromRGB(173, 198, 229),
     Accent = Color3.fromRGB(29, 91, 182),
-    AccentSoft = Color3.fromRGB(35, 112, 218),
+    AccentSoft = Color3.fromRGB(29, 98, 197),
+    AccentBright = Color3.fromRGB(117, 185, 255),
     Pink = Color3.fromRGB(255, 125, 198),
     Success = Color3.fromRGB(91, 224, 166),
+    SuccessSurface = Color3.fromRGB(17, 78, 59),
     Warning = Color3.fromRGB(255, 205, 112),
-    Danger = Color3.fromRGB(255, 112, 143),
+    Danger = Color3.fromRGB(132, 43, 68),
 }
 
 
@@ -329,7 +331,7 @@ addText(Header, "AOI", 18, Theme.Text, Enum.Font.GothamBold, {
     Position = UDim2.fromOffset(63, 8),
     Size = UDim2.fromOffset(43, 20),
 })
-addText(Header, "HUB", 18, Theme.AccentSoft, Enum.Font.GothamBold, {
+addText(Header, "HUB", 18, Theme.AccentBright, Enum.Font.GothamBold, {
     Position = UDim2.fromOffset(106, 8),
     Size = UDim2.fromOffset(43, 20),
 })
@@ -369,7 +371,7 @@ end
 
 addHeaderSparkle("✦", 278, 13, Theme.Accent, 1.55, 0.05, 15)
 addHeaderSparkle("♡", 319, 25, Theme.Pink, 1.85, 0.28, 16)
-addHeaderSparkle("✧", 361, 12, Theme.AccentSoft, 1.7, 0.52, 17)
+addHeaderSparkle("✧", 361, 12, Theme.AccentBright, 1.7, 0.52, 17)
 
 local VersionPill = create("Frame", Header, {
     Name = "RunningVersion",
@@ -686,7 +688,7 @@ local function renderDashboard()
         )
     end
 
-    addText(hero, "AOI'S LITTLE ASSISTANT  ♡", 9, Theme.Accent, Enum.Font.GothamBold, {
+    addText(hero, "AOI'S LITTLE ASSISTANT  ♡", 9, Theme.AccentBright, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(18, 17),
         Size = UDim2.new(1, -36, 0, 17),
     })
@@ -785,7 +787,7 @@ local function renderSmartGuide()
 
     local summaryCard = makeCard(page, 112, 2)
     summaryCard.BackgroundColor3 = Theme.SurfaceRaised
-    addText(summaryCard, "SMART SUGGESTIONS", 10, Theme.AccentSoft, Enum.Font.GothamBold, {
+    addText(summaryCard, "SMART SUGGESTIONS", 10, Theme.AccentBright, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(16, 10),
         Size = UDim2.new(1, -32, 0, 18),
     })
@@ -1176,7 +1178,7 @@ local function renderMyToolkit()
         local statusButton = create("TextButton", codeCard, {
             Name = "CodeStatus" .. tostring(index),
             AutoButtonColor = false,
-            BackgroundColor3 = entry.Redeemed and Theme.Success or Theme.SurfaceHover,
+            BackgroundColor3 = entry.Redeemed and Theme.SuccessSurface or Theme.SurfaceHover,
             BorderSizePixel = 0,
             Position = UDim2.fromOffset(346, y),
             Size = UDim2.fromOffset(176, 29),
@@ -1194,7 +1196,7 @@ local function renderMyToolkit()
             statusButton.Text = entry.Redeemed
                 and (State.Language == "th" and "✓ ใช้แล้ว" or "✓ Redeemed")
                 or (State.Language == "th" and "ยังไม่ได้ใช้" or "Not Redeemed")
-            statusButton.BackgroundColor3 = entry.Redeemed and Theme.Success or Theme.SurfaceHover
+            statusButton.BackgroundColor3 = entry.Redeemed and Theme.SuccessSurface or Theme.SurfaceHover
             updateCodeSummary()
         end)
     end
