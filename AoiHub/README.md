@@ -1,13 +1,14 @@
-# Aoi Hub v2.2.0
+# Aoi Hub v2.3.0
 
-Aoi Hub uses a cute anime-inspired pastel style: airy blue, soft lavender and sakura-pink details, gentle sparkles and subtle hover motion. The interface keeps only two destinations: **Dashboard** and **Smart Guide**.
+Aoi Hub keeps its cute anime-inspired pastel look while improving readability and adding a Thai / English language switch.
 
-## Running version
+## What's new in v2.3.0
 
-- The title bar shows the exact **running LocalScript build**, for example `RUNNING · v2.2.0`.
-- The version label and startup output use the same `SCRIPT_VERSION` constant.
-- This is an embedded build label, **not a live GitHub check**. A LocalScript running in another experience cannot safely verify the repository release by itself. Compare the displayed build with the version at the top of this README / the current repository file.
-- A genuine online update check would require a server-side endpoint in an experience you own, with the server retrieving the release version and passing that result to the client.
+- **Higher text contrast:** body text, secondary labels, accent headings, success messages and warnings use darker, clearer colors against the pale surfaces.
+- **Thai / English switch:** use the `✓ TH / EN` button in the title bar to switch the entire interface. Thai is the default; switch back to English at any time.
+- **Translated live results:** Story map names and difficulty labels, validation messages, Gear estimates, Skill Tree progress and recommendations all follow the selected language.
+- **Session preference:** selected language and Smart Guide input values remain in memory while switching between Dashboard and Smart Guide during the current session.
+- The running-version pill shows the LocalScript build currently embedded in the script.
 
 ## Install in Roblox Studio
 
@@ -17,13 +18,20 @@ Aoi Hub uses a cute anime-inspired pastel style: airy blue, soft lavender and sa
 4. Copy the complete contents of [AoiHub.client.lua](./AoiHub.client.lua) into that LocalScript.
 5. Press **Stop**, then **Play** to start the updated build.
 
+## Language support
+
+- **ไทย:** เมนู คำอธิบาย ป้ายช่องกรอก คำแนะนำ และผลคำนวณหลักจะแสดงเป็นภาษาไทย
+- **English:** switches the same interface and live calculation results back to English.
+- The selected language is stored for the current play session only; restarting the LocalScript returns to Thai by default.
+
+Some familiar in-game terms such as Story, Gear, Skill Tree, Gems, Ore and rarity names are retained or transliterated where that makes the UI easier to recognize.
+
 ## Look and window controls
 
-- Pastel blue / lavender / sakura-pink palette, rounded cards and softer contrast.
-- Small stars and a heart shimmer in the title bar; the Dashboard has one tiny pulsing star.
-- Buttons and the floating logo have subtle scale / color hover transitions.
+- Pastel blue / lavender / sakura-pink palette, rounded cards and gentle sparkles.
+- Stronger dark text and clearer contrast on white / pastel cards.
 - The floating logo remains **42×42**, grows slightly to **46×46** while dragging, and can be repositioned.
-- **Minimize (—)** and **Close (×)** both hide the window and return to the floating launcher. They do not destroy the ScreenGui or stop the LocalScript.
+- **Minimize (—)** and **Close (×)** both hide the window and return to the floating launcher.
 - **RightShift** toggles the window.
 
 ## Smart Guide — live calculations
@@ -31,33 +39,25 @@ Aoi Hub uses a cute anime-inspired pastel style: airy blue, soft lavender and sa
 Edit a value and Aoi recalculates immediately. There are no separate Calculate buttons.
 
 - **Story Progress:** chapter (1–13), difficulty (1–4) and player level; shows the dump's map-level reference and the level gap. This is informational, not a combat-power recommendation. Abyss is listed as World 2 only.
-- **Gear Planner:** rarity (1–8) and gear level (0–10); estimates next upgrade cost and salvage gems / ore.
+- **Gear Planner:** rarity (1–8) and gear level (0–10); estimates next upgrade cost and salvage Gems / Ore.
 - **Skill Tree Planner:** total Skill XP; estimates earned points (up to 12) and XP to the next point. Player level is shared with Story Progress; the dump lists level 80 as the unlock level.
-- Values entered in the Smart Guide are remembered while switching between Dashboard and Smart Guide during the current session.
 
-The Auto-Salvage warning remains as a safety note. Aoi Hub does not control the game's Auto-Salvage setting.
+The Auto-Salvage warning remains a safety note. Aoi Hub does not control the game's Auto-Salvage setting.
 
 ## Automation boundaries
 
-Aoi Hub automates only local calculations, validation and recommendations. It does **not** automate gameplay actions such as farming, combat, raid/quest progression, teleporting or clicking gameplay controls. It does not read live inventory or player data, change game settings, invoke remotes, or load external code.
-
-## What was removed
-
-- Placeholder Modules page and unused demo toggles
-- Duplicate Settings page and repeated player footer
-- Separate Logs and About pages
-- Manual Calculate buttons
+Aoi Hub automates only local calculations, input validation and recommendations. It does **not** automate gameplay actions such as farming, combat, raid / quest progression, teleporting or clicking gameplay controls. It does not read live inventory or player data, change game settings, invoke remotes or load external code.
 
 ## Data limits
 
-Calculations use player-entered values plus static formulas from the checked-in AnimePixelLegends dump. The dump is a snapshot and may differ from later game updates.
+Calculations use player-entered values plus static formulas from the checked-in AnimePixelLegends dump. The dump is a snapshot and may differ from later game updates. The displayed version is an embedded build label, not a live GitHub update check.
 
 ## Included
 
+- Thai / English UI switch
+- High-contrast pastel typography
 - Minimal Dashboard and Smart Guide navigation
 - Three live planners in one scrollable page
 - Running LocalScript version indicator
-- Session-only Smart Guide input memory
-- Draggable floating launcher and responsive window sizing
-- Compact Windows-style minimize and close controls
-- Local, non-invasive animations
+- Session-only Smart Guide input memory and language selection
+- Draggable floating launcher and compact Windows-style window controls
