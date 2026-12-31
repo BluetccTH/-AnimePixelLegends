@@ -20,7 +20,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local GUI_NAME = "AoiHubUI"
-local SCRIPT_VERSION = "2.4.0"
+local SCRIPT_VERSION = "2.5.0"
 
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
@@ -90,6 +90,15 @@ local State = {
         GearLevel = "0",
         SkillXP = "0",
     },
+    TeamSlots = {"", "", "", "", "", ""},
+    CodeEntries = {
+        {Code = "", Redeemed = false},
+        {Code = "", Redeemed = false},
+        {Code = "", Redeemed = false},
+        {Code = "", Redeemed = false},
+        {Code = "", Redeemed = false},
+        {Code = "", Redeemed = false},
+    },
 }
 
 local function create(className, parent, properties)
@@ -129,6 +138,22 @@ local UI_TH = {
     ["WORKSPACE"] = "เมนูหลัก",
     ["Dashboard"] = "หน้าหลัก",
     ["Smart Guide"] = "คู่มืออัจฉริยะ",
+    ["My Toolkit"] = "ชุดเครื่องมือของฉัน",
+    ["Team Builder"] = "วางแผนทีม",
+    ["Enter up to six fighter names manually."] = "กรอกชื่อนักสู้ได้สูงสุด 6 ช่องด้วยตนเอง",
+    ["TEAM SLOTS"] = "ช่องจัดทีม",
+    ["Filled slots: 0 / 6"] = "กรอกแล้ว: 0 / 6 ช่อง",
+    ["Clear Team"] = "ล้างทีม",
+    ["Code Tracker"] = "ติดตามโค้ด",
+    ["Enter codes you want to keep track of."] = "บันทึกโค้ดที่ต้องการติดตามด้วยตนเอง",
+    ["CODE"] = "โค้ด",
+    ["Not Redeemed"] = "ยังไม่ได้ใช้",
+    ["Redeemed"] = "ใช้แล้ว",
+    ["Codes saved: 0 / 6 · Redeemed: 0"] = "บันทึกแล้ว: 0 / 6 · ใช้แล้ว: 0",
+    ["Clear Codes"] = "ล้างโค้ด",
+    ["Manual tools only. Aoi does not read live inventory, claim rewards, or activate game remotes."] = "เครื่องมือบันทึกด้วยตนเองเท่านั้น Aoi ไม่อ่านคลังไอเทม ไม่กดรับรางวัล และไม่เรียก Remote ของเกม",
+    ["Open My Toolkit"] = "เปิดชุดเครื่องมือ",
+
     ["A little helper for your Anime Pixel Legends journey."] = "ผู้ช่วยตัวน้อยสำหรับการผจญภัยใน Anime Pixel Legends",
     ["AOI'S LITTLE ASSISTANT  ♡"] = "ผู้ช่วยตัวน้อยของ AOI  ♡",
     ["Let's make your next step easy!"] = "มาทำให้ขั้นตอนต่อไปง่ายขึ้นกัน!",
@@ -511,7 +536,7 @@ addText(Sidebar, "WORKSPACE", 9, Theme.Muted, Enum.Font.GothamBold, {
 local NavHolder = create("Frame", Sidebar, {
     BackgroundTransparency = 1,
     Position = UDim2.fromOffset(10, 50),
-    Size = UDim2.new(1, -20, 0, 88),
+    Size = UDim2.new(1, -20, 0, 132),
 })
 create("UIListLayout", NavHolder, {
     Padding = UDim.new(0, 7),
@@ -602,6 +627,7 @@ end
 
 makeNavButton("Dashboard", 1)
 makeNavButton("Smart Guide", 2)
+makeNavButton("My Toolkit", 3)
 
 local function clearContent()
     for _, child in ipairs(Content:GetChildren()) do
@@ -1054,6 +1080,187 @@ end
 
 
 
+
+local function renderMyToolkit()
+    local page = makePage("My Toolkit", "Team Builder and Code Tracker · manual tools")
+    
+    local teamCard = makeCard(page, 210, 2)
+    addText(teamCard, "TEAM BUILDER", 11, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 10),
+        Size = UDim2.new(1, -32, 0, 20),
+    })
+    addText(teamCard, "Enter up to six fighter names manually.", 9, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(16, 29),
+        Size = UDim2.new(1, -32, 0, 16),
+    })
+
+    local teamCount = addText(teamCard, "Filled slots: 0 / 6", 9, Theme.Success, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(16, 178),
+        Size = UDim2.new(1, -170, 0, 20),
+    })
+
+    local teamInputs = {}
+    local teamPlaceholder = State.Language == "th" and "นักสู้" or "Fighter"
+
+    local function updateTeamCount()
+        local filled = 0
+        for _, value in ipairs(State.TeamSlots) do
+            if string.match(value, "%S") then
+                filled += 1
+            end
+        end
+        teamCount.Text = State.Language == "th"
+            and ("กรอกแล้ว: " .. tostring(filled) .. " / 6 ช่อง")
+            or ("Filled slots: " .. tostring(filled) .. " / 6")
+    end
+
+    for index = 1, 6 do
+        local column = (index - 1) % 2
+        local row = math.floor((index - 1) / 2)
+        local x = 16 + column * 260
+        local y = 51 + row * 40
+
+        local box = create("TextBox", teamCard, {
+            Name = "TeamSlot" .. tostring(index),
+            BackgroundColor3 = Theme.SurfaceRaised,
+            BorderSizePixel = 0,
+            Position = UDim2.fromOffset(x, y),
+            Size = UDim2.fromOffset(244, 32),
+            ClearTextOnFocus = false,
+            Text = State.TeamSlots[index] or "",
+            PlaceholderText = teamPlaceholder .. " " .. tostring(index),
+            TextColor3 = Theme.Text,
+            PlaceholderColor3 = Theme.Muted,
+            TextSize = 11,
+            Font = Enum.Font.GothamSemibold,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextYAlignment = Enum.TextYAlignment.Center,
+        })
+        addCorner(box, 9)
+        addStroke(box, Theme.Border, 0.28)
+        addPadding(box, 10, 8, 0, 0)
+        teamInputs[index] = box
+
+        box:GetPropertyChangedSignal("Text"):Connect(function()
+            State.TeamSlots[index] = box.Text
+            updateTeamCount()
+        end)
+    end
+
+    local clearTeam = makeActionButton(teamCard, "Clear Team", function()
+        for index, box in ipairs(teamInputs) do
+            box.Text = ""
+            State.TeamSlots[index] = ""
+        end
+        updateTeamCount()
+    end, 132)
+    clearTeam.AnchorPoint = Vector2.new(1, 0)
+    clearTeam.Position = UDim2.new(1, -16, 0, 172)
+    updateTeamCount()
+
+    local codeCard = makeCard(page, 286, 3)
+    addText(codeCard, "CODE TRACKER", 11, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 10),
+        Size = UDim2.new(1, -32, 0, 20),
+    })
+    addText(codeCard, "Enter codes you want to keep track of.", 9, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(16, 29),
+        Size = UDim2.new(1, -32, 0, 16),
+    })
+
+    local codeSummary = addText(codeCard, "Codes saved: 0 / 6 · Redeemed: 0", 9, Theme.Success, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(16, 258),
+        Size = UDim2.new(1, -170, 0, 18),
+    })
+
+    local function updateCodeSummary()
+        local saved = 0
+        local redeemed = 0
+        for _, entry in ipairs(State.CodeEntries) do
+            if string.match(entry.Code or "", "%S") then
+                saved += 1
+            end
+            if entry.Redeemed then
+                redeemed += 1
+            end
+        end
+        codeSummary.Text = State.Language == "th"
+            and ("บันทึกแล้ว: " .. tostring(saved) .. " / 6 · ใช้แล้ว: " .. tostring(redeemed))
+            or ("Codes saved: " .. tostring(saved) .. " / 6 · Redeemed: " .. tostring(redeemed))
+    end
+
+    for index = 1, 6 do
+        local entry = State.CodeEntries[index]
+        local y = 51 + (index - 1) * 34
+
+        local codeInput = create("TextBox", codeCard, {
+            Name = "CodeEntry" .. tostring(index),
+            BackgroundColor3 = Theme.SurfaceRaised,
+            BorderSizePixel = 0,
+            Position = UDim2.fromOffset(16, y),
+            Size = UDim2.fromOffset(320, 29),
+            ClearTextOnFocus = false,
+            Text = entry.Code or "",
+            PlaceholderText = (State.Language == "th" and "โค้ด " or "Code ") .. tostring(index),
+            TextColor3 = Theme.Text,
+            PlaceholderColor3 = Theme.Muted,
+            TextSize = 11,
+            Font = Enum.Font.GothamSemibold,
+            TextXAlignment = Enum.TextXAlignment.Left,
+            TextYAlignment = Enum.TextYAlignment.Center,
+        })
+        addCorner(codeInput, 8)
+        addStroke(codeInput, Theme.Border, 0.28)
+        addPadding(codeInput, 9, 8, 0, 0)
+        codeInput:GetPropertyChangedSignal("Text"):Connect(function()
+            entry.Code = codeInput.Text
+            updateCodeSummary()
+        end)
+
+        local statusButton = create("TextButton", codeCard, {
+            Name = "CodeStatus" .. tostring(index),
+            AutoButtonColor = false,
+            BackgroundColor3 = entry.Redeemed and Theme.Success or Theme.SurfaceHover,
+            BorderSizePixel = 0,
+            Position = UDim2.fromOffset(346, y),
+            Size = UDim2.fromOffset(176, 29),
+            Text = entry.Redeemed
+                and (State.Language == "th" and "✓ ใช้แล้ว" or "✓ Redeemed")
+                or (State.Language == "th" and "ยังไม่ได้ใช้" or "Not Redeemed"),
+            TextColor3 = Theme.Text,
+            TextSize = 10,
+            Font = Enum.Font.GothamSemibold,
+        })
+        addCorner(statusButton, 8)
+        addStroke(statusButton, Theme.Border, 0.28)
+        statusButton.Activated:Connect(function()
+            entry.Redeemed = not entry.Redeemed
+            statusButton.Text = entry.Redeemed
+                and (State.Language == "th" and "✓ ใช้แล้ว" or "✓ Redeemed")
+                or (State.Language == "th" and "ยังไม่ได้ใช้" or "Not Redeemed")
+            statusButton.BackgroundColor3 = entry.Redeemed and Theme.Success or Theme.SurfaceHover
+            updateCodeSummary()
+        end)
+    end
+
+    local clearCodes = makeActionButton(codeCard, "Clear Codes", function()
+        for _, entry in ipairs(State.CodeEntries) do
+            entry.Code = ""
+            entry.Redeemed = false
+        end
+        renderTab("My Toolkit")
+    end, 132)
+    clearCodes.AnchorPoint = Vector2.new(1, 0)
+    clearCodes.Position = UDim2.new(1, -16, 0, 252)
+    updateCodeSummary()
+
+    addText(page, "Manual tools only. Aoi does not read live inventory, claim rewards, or activate game remotes.", 9, Theme.Muted, Enum.Font.Gotham, {
+        Size = UDim2.new(1, 0, 0, 30),
+        LayoutOrder = 4,
+        TextWrapped = true,
+    })
+end
+
 renderTab = function(name)
     State.ActiveTab = name
     for tabName, elements in pairs(NavButtons) do
@@ -1070,6 +1277,8 @@ renderTab = function(name)
         renderDashboard()
     elseif name == "Smart Guide" then
         renderSmartGuide()
+    elseif name == "My Toolkit" then
+        renderMyToolkit()
     end
 end
 
