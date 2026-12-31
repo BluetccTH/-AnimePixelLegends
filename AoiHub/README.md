@@ -1,6 +1,6 @@
-# Aoi Hub v1.8.0
+# Aoi Hub v2.0.0
 
-A macOS-inspired glass UI with familiar Windows-style title-bar controls and offline reference tools for Roblox experiences you own or are authorized to develop.
+A graphite-glass Roblox Studio LocalScript with a focused Smart Guide. The interface is simplified to **Dashboard**, **Smart Guide** and **About**; example modules, duplicate preference toggles and the separate activity-log page have been removed.
 
 ## Install in Roblox Studio
 
@@ -10,43 +10,33 @@ A macOS-inspired glass UI with familiar Windows-style title-bar controls and off
 4. Copy the complete contents of [AoiHub.client.lua](./AoiHub.client.lua) into that LocalScript.
 5. Press **Stop**, then **Play** to start the latest version.
 
-## Logo
+## Logo and window controls
 
-The supplied logo is `logo.jpg`. The script references Roblox asset ID `114908928388682` using a Roblox thumbnail URI. The experience must be allowed to display that image asset.
+- The script references Roblox image asset ID `114908928388682`.
+- **Minimize (—)** hides the window and shows the floating logo.
+- **Close (×)** also hides the visible window; it does not destroy the ScreenGui, stop the LocalScript, or reset the UI state.
+- The floating launcher is **42×42**, grows slightly to **46×46** while dragging, and can be repositioned.
+- **RightShift** toggles the window.
+- The graphite / blue styling, fade and spring-like transitions are retained.
 
-## Window controls
+## Smart Guide — live calculations
 
-- **Minimize (—):** smoothly tucks the window away and shows the floating logo.
-- **Close (×):** hides the visible window and returns to the floating logo. It does **not** destroy the ScreenGui, stop the LocalScript, or reset UI state.
-- **Floating logo:** a compact 42×42 square launcher that restores the window and hides itself while the window is open. Drag it to reposition it; it only grows slightly to 46×46 while dragging.
-- **RightShift:** toggles between the window and floating launcher.
+The Smart Guide recalculates as soon as a value is edited. There are no separate Calculate buttons.
 
-## Offline Game Tools
+- **Story Progress:** enter chapter (1–13), difficulty (1–4) and player level. Aoi shows the map-level reference from the dump and whether the entered level is below or at/above that reference. The comparison is informational, not a combat-power guarantee. Abyss is listed as World 2 only.
+- **Gear Planner:** enter rarity (1–8) and current gear level (0–10). Aoi estimates the next upgrade cost and salvage gems / ore using the dump formulas.
+- **Skill Tree Planner:** enter total Skill XP. Aoi estimates earned points (up to 12) and XP remaining to the next point. The player level is shared with Story Progress; the dump lists level 80 as the unlock level.
 
-The **Game Tools** tab contains reference-only calculators based on the checked-in AnimePixelLegends dump:
+A compact safety note is retained: the dump's Auto-Salvage warning says Limited / Secret, crafted items, gifts and perfect X-grade gear are protected. Aoi Hub does not control Auto-Salvage.
 
-- **Gear Calculator:** estimates next upgrade cost and salvage gems / ore from rarity and current level.
-- **Skill Tree XP Planner:** estimates earned skill points and XP remaining to the next point.
-- **Story Level Guide:** looks up reference map level by chapter and difficulty.
-- **Auto-Salvage Safety Guide:** explains grade thresholds and destructive behavior without controlling the game's setting.
+## Data and limits
 
-These tools use manual inputs and local calculations. They do not read player inventory, change game data, fire remotes, or automate gameplay. The dump is a snapshot and may not match later game updates.
-
-## Appearance and motion
-
-- Graphite glass / macOS-inspired visual style
-- Compact Windows-style title-bar controls: 32×28 rounded-rectangle minimize and close buttons, centered vertically
-- Compact 42×42 square launcher with subtle 46×46 drag feedback and smooth fade / spring-like transitions
-- Soft hover feedback on compact title-bar buttons
-- No Dynamic Island or persistent status capsule
+All calculations are local and use values entered by the player plus static formulas from the checked-in AnimePixelLegends dump. Aoi Hub does **not** read live inventory or player data, change game settings, invoke remotes, or automate combat, farming, quests, raids or teleporting. The dump is a snapshot and may differ from later game updates.
 
 ## Included
 
-- Dashboard, Modules, Settings, Logs, About and Game Tools tabs
-- Draggable floating launcher
-- Session activity log and example local toggles
-- Responsive window sizing
-
-## Important
-
-This is a Studio LocalScript source file, not a remote Executor loader. Use it in Roblox Studio, and connect gameplay features only to server-validated systems in your own experience.
+- Dashboard with a direct Smart Guide shortcut
+- Three live planners in one scrollable page
+- About / version information
+- Draggable floating launcher and responsive window sizing
+- Compact Windows-style minimize and close controls
