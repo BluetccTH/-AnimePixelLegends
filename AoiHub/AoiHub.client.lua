@@ -800,6 +800,7 @@ FloatingButton.Active = true
 FloatingButton.Selectable = true
 FloatingButton.ZIndex = 100
 FloatingLogo.ZIndex = 101
+FloatingLogoFallback.ZIndex = 102
 
 FloatingButton.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
