@@ -1,4 +1,4 @@
-# Aoi Hub — Safe Haven Only v3.0.0
+# Aoi Hub — Safe Haven Only v3.0.1
 
 Aoi Hub has been simplified to one focused page: **Safe Haven**. The previous Dashboard, Smart Guide, My Toolkit, Map Guide, Story catalog, code tracker and team planner have been removed from this build.
 
@@ -10,6 +10,8 @@ Aoi Hub has been simplified to one focused page: **Safe Haven**. The previous Da
 - **Fly Speed:** configurable from 20 to 120.
 - **Player ESP:** local player outline, display name and distance label. The highlight can be seen through walls.
 - **Player Locator:** list players in the current server and teleport near the selected player.
+- **Original Aoi Hub logo:** restored in the window header and floating launcher.
+- **No admin login prompt:** with `ACCESS_MODE = "ALL_PLAYERS"`, all players in the experience see the system as ready and can use the menu directly. The short client/server ready handshake is an internal game connection, not an owner approval prompt.
 - **Midnight Blue UI:** compact dark blue / black interface with high-contrast labels and controls.
 - **RightShift:** show or hide the menu.
 
