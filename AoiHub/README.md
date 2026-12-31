@@ -1,6 +1,6 @@
 # Aoi Hub v1.6.0
 
-A macOS-inspired glass UI with familiar Windows-style window controls for Roblox experiences you own or are authorized to develop.
+A macOS-inspired glass UI with familiar Windows-style title-bar controls for Roblox experiences you own or are authorized to develop.
 
 ## Install in Roblox Studio
 
@@ -19,14 +19,14 @@ The supplied logo is `logo.jpg`. The script references Roblox asset ID `11490892
 - **Minimize (—):** smoothly tucks the window away and shows the floating logo.
 - **Close (×):** hides the visible window and returns to the floating logo. It does **not** destroy the ScreenGui, stop the LocalScript, or reset UI state.
 - **Floating logo:** restores the window and hides itself while the window is open. Drag it to reposition it.
-- **RightShift:** toggles between the window and the floating launcher.
+- **RightShift:** toggles between the window and floating launcher.
 
 ## Appearance and motion
 
 - Graphite glass / macOS-inspired visual style
 - Familiar Windows-style title bar with minimize and close buttons
+- Red close-button hover state; neutral minimize-button hover state
 - Smooth fade, scale and spring-like launcher transitions
-- Hover feedback on the title-bar buttons
 - No Dynamic Island or persistent status capsule
 
 ## Included
