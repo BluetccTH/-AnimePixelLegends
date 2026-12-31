@@ -1,6 +1,6 @@
-# Aoi Hub v2.0.0
+# Aoi Hub v2.1.0
 
-A graphite-glass Roblox Studio LocalScript with a focused Smart Guide. The interface is simplified to **Dashboard**, **Smart Guide** and **About**; example modules, duplicate preference toggles and the separate activity-log page have been removed.
+Aoi Hub now uses a cute anime-inspired pastel style: airy blue, soft lavender and sakura-pink details, with tiny animated sparkles and gentle hover motion. The interface keeps only two main destinations: **Dashboard** and **Smart Guide**.
 
 ## Install in Roblox Studio
 
@@ -10,24 +10,31 @@ A graphite-glass Roblox Studio LocalScript with a focused Smart Guide. The inter
 4. Copy the complete contents of [AoiHub.client.lua](./AoiHub.client.lua) into that LocalScript.
 5. Press **Stop**, then **Play** to start the latest version.
 
-## Logo and window controls
+## Look and window controls
 
-- The script references Roblox image asset ID `114908928388682`.
-- **Minimize (—)** hides the window and shows the floating logo.
-- **Close (×)** also hides the visible window; it does not destroy the ScreenGui, stop the LocalScript, or reset the UI state.
-- The floating launcher is **42×42**, grows slightly to **46×46** while dragging, and can be repositioned.
+- Pastel blue / lavender / sakura-pink palette, rounded cards and softer contrast.
+- Small stars and a heart shimmer gently in the title bar; the Dashboard has one tiny pulsing star.
+- Buttons and the floating logo have subtle scale / color hover transitions.
+- The floating logo remains **42×42**, grows slightly to **46×46** while dragging, and can be repositioned.
+- **Minimize (—)** and **Close (×)** both hide the window and return to the floating launcher. They do not destroy the ScreenGui or stop the LocalScript.
 - **RightShift** toggles the window.
-- The graphite / blue styling, fade and spring-like transitions are retained.
 
 ## Smart Guide — live calculations
 
-The Smart Guide recalculates as soon as a value is edited. There are no separate Calculate buttons.
+Edit a value and Aoi recalculates immediately. There are no separate Calculate buttons.
 
-- **Story Progress:** enter chapter (1–13), difficulty (1–4) and player level. Aoi shows the map-level reference from the dump and whether the entered level is below or at/above that reference. The comparison is informational, not a combat-power guarantee. Abyss is listed as World 2 only.
-- **Gear Planner:** enter rarity (1–8) and current gear level (0–10). Aoi estimates the next upgrade cost and salvage gems / ore using the dump formulas.
-- **Skill Tree Planner:** enter total Skill XP. Aoi estimates earned points (up to 12) and XP remaining to the next point. The player level is shared with Story Progress; the dump lists level 80 as the unlock level.
+- **Story Progress:** chapter (1–13), difficulty (1–4) and player level; shows the dump's map-level reference and the level gap. This is informational, not a combat-power recommendation. Abyss is listed as World 2 only.
+- **Gear Planner:** rarity (1–8) and gear level (0–10); estimates next upgrade cost and salvage gems / ore.
+- **Skill Tree Planner:** total Skill XP; estimates earned points (up to 12) and XP to the next point. Player level is shared with Story Progress; the dump lists level 80 as the unlock level.
 
-A compact safety note is retained: the dump's Auto-Salvage warning says Limited / Secret, crafted items, gifts and perfect X-grade gear are protected. Aoi Hub does not control Auto-Salvage.
+The Auto-Salvage warning remains as a safety note. Aoi Hub does not control the game's Auto-Salvage setting.
+
+## What was removed
+
+- Placeholder Modules page and unused demo toggles
+- Duplicate Settings page and repeated player footer
+- Separate Logs and About pages
+- Manual Calculate buttons
 
 ## Data and limits
 
@@ -35,8 +42,8 @@ All calculations are local and use values entered by the player plus static form
 
 ## Included
 
-- Dashboard with a direct Smart Guide shortcut
+- Minimal Dashboard and Smart Guide navigation
 - Three live planners in one scrollable page
-- About / version information
 - Draggable floating launcher and responsive window sizing
 - Compact Windows-style minimize and close controls
+- Local, non-invasive animations
