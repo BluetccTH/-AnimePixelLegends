@@ -14,6 +14,7 @@
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -204,26 +205,6 @@ local LogoImage = create("ImageLabel", LogoBadge, {
 })
 addCorner(LogoImage, 8)
 
-local function makeLogoFallback(parent, zIndex)
-    return addText(parent, "A", 19, Theme.AccentSoft, Enum.Font.GothamBold, {
-        Size = UDim2.fromScale(1, 1),
-        TextXAlignment = Enum.TextXAlignment.Center,
-        ZIndex = zIndex or 2,
-        Visible = true,
-    })
-end
-
-local function watchLogoImage(imageLabel, fallbackLabel)
-    local function refreshFallback()
-        fallbackLabel.Visible = not imageLabel.IsLoaded
-    end
-    imageLabel:GetPropertyChangedSignal("IsLoaded"):Connect(refreshFallback)
-    task.defer(refreshFallback)
-    task.delay(10, refreshFallback)
-end
-
-local HeaderLogoFallback = makeLogoFallback(LogoBadge, LogoImage.ZIndex + 1)
-watchLogoImage(LogoImage, HeaderLogoFallback)
 addText(Header, "AOI", 18, Theme.Text, Enum.Font.GothamBold, {
     Position = UDim2.fromOffset(63, 8),
     Size = UDim2.fromOffset(43, 20),
@@ -333,10 +314,7 @@ local FloatingButton = create("TextButton", ScreenGui, {
     Size = UDim2.fromOffset(56, 56),
     BackgroundColor3 = Theme.Accent,
     BorderSizePixel = 0,
-    Text = "A",
-    TextColor3 = Theme.Text,
-    TextSize = 20,
-    Font = Enum.Font.GothamBold,
+    Text = "",
     Visible = false,
     AutoButtonColor = false,
 })
@@ -355,9 +333,6 @@ local FloatingLogo = create("ImageLabel", FloatingButton, {
 })
 addCorner(FloatingLogo, 11)
 FloatingButton.Text = ""
-
-local FloatingLogoFallback = makeLogoFallback(FloatingButton, FloatingLogo.ZIndex + 1)
-watchLogoImage(FloatingLogo, FloatingLogoFallback)
 
 local function addLog(message, kind)
     local entry = {
@@ -787,12 +762,14 @@ end
 
 MinimizeButton.Activated:Connect(function() setOpen(false) end)
 
--- The floating Aoi logo toggles the hub and follows the pointer by its center while dragging.
+-- Floating logo: click to toggle, drag to move.
+-- Mouse position is sampled every frame because the MouseButton1 InputObject
+-- created by InputBegan does not continuously update Position in Roblox.
 local logoPressInput = nil
 local logoDragStart = nil
 local logoLastPointer = nil
 local logoMoved = false
-local DRAG_THRESHOLD = 7
+local DRAG_THRESHOLD = 5
 local LOGO_SIZE = 56
 local LOGO_DRAG_SIZE = 68
 
@@ -800,20 +777,30 @@ FloatingButton.Active = true
 FloatingButton.Selectable = true
 FloatingButton.ZIndex = 100
 FloatingLogo.ZIndex = 101
-FloatingLogoFallback.ZIndex = 102
 FloatingLogo.Active = false
-FloatingLogoFallback.Active = false
 
-local function placeLogoCenterAt(pointerPosition, size)
+local function getPointerPosition()
+    if logoPressInput and logoPressInput.UserInputType == Enum.UserInputType.MouseButton1 then
+        -- ScreenGui.IgnoreGuiInset is true, so screen coordinates match GUI coordinates.
+        return UserInputService:GetMouseLocation()
+    elseif logoPressInput and logoPressInput.UserInputType == Enum.UserInputType.Touch then
+        -- Touch InputObjects update Position while the touch is held.
+        return Vector2.new(logoPressInput.Position.X, logoPressInput.Position.Y)
+    end
+    return nil
+end
+
+local function placeLogoCenterAt(pointerPosition, width)
     local camera = workspace.CurrentCamera
     local viewport = camera and camera.ViewportSize
-    local half = (size or FloatingButton.AbsoluteSize) / 2
+    local size = width or FloatingButton.AbsoluteSize.X
+    local half = size / 2
     local x = pointerPosition.X
     local y = pointerPosition.Y
 
     if viewport then
-        x = math.clamp(x, half.X, math.max(half.X, viewport.X - half.X))
-        y = math.clamp(y, half.Y, math.max(half.Y, viewport.Y - half.Y))
+        x = math.clamp(x, half, math.max(half, viewport.X - half))
+        y = math.clamp(y, half, math.max(half, viewport.Y - half))
     end
 
     FloatingButton.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -824,39 +811,43 @@ FloatingButton.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1
         or input.UserInputType == Enum.UserInputType.Touch then
         logoPressInput = input
-        logoDragStart = input.Position
-        logoLastPointer = input.Position
+        local initialPointer
+        if input.UserInputType == Enum.UserInputType.MouseButton1 then
+            initialPointer = UserInputService:GetMouseLocation()
+        else
+            initialPointer = Vector2.new(input.Position.X, input.Position.Y)
+        end
+        logoDragStart = initialPointer
+        logoLastPointer = initialPointer
         logoMoved = false
     end
 end)
 
-UserInputService.InputChanged:Connect(function(input)
+-- Follow the actual cursor/touch on every rendered frame, not the stale
+-- MouseButton1 InputObject.Position captured at the start of the click.
+RunService.RenderStepped:Connect(function()
     if not logoPressInput or not logoDragStart then
         return
     end
 
-    local isMouseMove = logoPressInput.UserInputType == Enum.UserInputType.MouseButton1
-        and input.UserInputType == Enum.UserInputType.MouseMovement
-    local isTouchMove = logoPressInput.UserInputType == Enum.UserInputType.Touch
-        and input.UserInputType == Enum.UserInputType.Touch
-
-    if not isMouseMove and not isTouchMove then
+    local pointer = getPointerPosition()
+    if not pointer then
         return
     end
 
-    logoLastPointer = input.Position
-    local delta = input.Position - logoDragStart
+    logoLastPointer = pointer
+    local delta = pointer - logoDragStart
+
     if not logoMoved and delta.Magnitude >= DRAG_THRESHOLD then
         logoMoved = true
-        -- Enlarge the icon while it is being dragged.
-        tween(FloatingButton, 0.12, {
+        tween(FloatingButton, 0.10, {
             Size = UDim2.fromOffset(LOGO_DRAG_SIZE, LOGO_DRAG_SIZE),
         })
     end
 
     if logoMoved then
-        -- Keep the cursor at the exact center of the floating logo.
-        placeLogoCenterAt(input.Position, Vector2.new(LOGO_DRAG_SIZE, LOGO_DRAG_SIZE))
+        -- The cursor/touch point is the exact center of the enlarged icon.
+        placeLogoCenterAt(pointer, LOGO_DRAG_SIZE)
     end
 end)
 
@@ -865,27 +856,29 @@ UserInputService.InputEnded:Connect(function(input)
         return
     end
 
-    local isRelease = input == logoPressInput
-        or input.UserInputType == logoPressInput.UserInputType
+    local activeType = logoPressInput.UserInputType
+    local isRelease =
+        (activeType == Enum.UserInputType.MouseButton1 and input.UserInputType == Enum.UserInputType.MouseButton1)
+        or (activeType == Enum.UserInputType.Touch and input.UserInputType == Enum.UserInputType.Touch)
 
     if isRelease then
         local shouldToggle = not logoMoved
-        local releasePosition = logoLastPointer or input.Position
+        local releasePosition = logoLastPointer
 
         logoPressInput = nil
         logoDragStart = nil
         logoLastPointer = nil
         logoMoved = false
 
-        tween(FloatingButton, 0.12, {
+        tween(FloatingButton, 0.10, {
             Size = UDim2.fromOffset(LOGO_SIZE, LOGO_SIZE),
         })
 
         if shouldToggle then
             setOpen(not State.IsOpen)
-        else
-            -- Keep the logo centered under the pointer after resizing back down.
-            placeLogoCenterAt(releasePosition, Vector2.new(LOGO_SIZE, LOGO_SIZE))
+        elseif releasePosition then
+            -- After shrinking, keep the smaller icon centered at the release point.
+            placeLogoCenterAt(releasePosition, LOGO_SIZE)
         end
     end
 end)
