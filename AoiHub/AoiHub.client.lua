@@ -863,7 +863,7 @@ UserInputService.InputEnded:Connect(function(input)
 
     if isRelease then
         local shouldToggle = not logoMoved
-        local releasePosition = logoLastPointer
+        local releasePosition = getPointerPosition() or logoLastPointer
 
         logoPressInput = nil
         logoDragStart = nil
