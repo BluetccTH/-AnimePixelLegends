@@ -1,6 +1,11 @@
-# Aoi Hub v2.6.0
+# Aoi Hub v2.6.1
 
 Aoi Hub keeps the existing Dashboard, Smart Guide and My Toolkit layout, now using one consistent Midnight Blue / Blue-Black theme with brighter, clearer text and controls.
+
+## What's new in v2.6.1
+
+- **Sharper accent hierarchy:** bright sky-blue is now reserved for headings and decorative highlights; deeper blue is used for action buttons.
+- **Status readability:** redeemed and close-window states use darker colored surfaces so white labels remain clear.
 
 ## What's new in v2.6.0
 
