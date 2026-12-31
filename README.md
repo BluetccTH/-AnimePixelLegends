@@ -1,6 +1,15 @@
-# Aoi Hub v2.8.1
+# Aoi Hub v2.9.0
 
-Aoi Hub keeps the existing Dashboard, Smart Guide and My Toolkit layout, now using one consistent Midnight Blue / Blue-Black theme with brighter, clearer text and controls.
+Aoi Hub keeps the existing Dashboard, Smart Guide, My Toolkit and Map Guide while adding a server-authorized Safe Haven admin page. The interface remains Midnight Blue / Blue-Black with clear, high-contrast controls.
+
+## What's new in v2.9.0
+
+- **Safe Haven:** added an Admin / Debug page inside the existing Aoi Hub navigation.
+- **Movement controls:** authorized admins can set WalkSpeed (16–100), JumpPower (50–150) and FlySpeed (20–120), plus toggle flight with WASD, Space and Ctrl.
+- **Player ESP:** local admin-only outlines, display names and distance labels; no player visuals are broadcast to other clients.
+- **Player locator:** lists players in the current server and sends a server-validated teleport request to the selected player's position.
+- **Server authorization:** added `AoiHub/ServerScriptService/AoiHubAdmin.server.lua`. The server checks the experience creator or group owner (rank 255) by default, supports optional numeric UserId allowlisting, validates command arguments and rate-limits requests.
+- These controls are intended only for an experience you own or are authorized to administer. They are not an executor script and do not target other games.
 
 ## What's new in v2.8.1
 
@@ -64,6 +73,11 @@ Aoi Hub keeps the existing Dashboard, Smart Guide and My Toolkit layout, now usi
 3. Insert a **LocalScript** named `AoiHub`.
 4. Copy the complete contents of [AoiHub.client.lua](./AoiHub.client.lua) into that LocalScript.
 5. Press **Stop**, then **Play** to start the updated build.
+6. In **ServerScriptService**, insert a regular **Script** and paste the complete contents of `AoiHub/ServerScriptService/AoiHubAdmin.server.lua`.
+7. Start the experience. The server authorizes the experience creator automatically; group-owned experiences authorize group rank 255 by default.
+8. To add other trusted admins, edit `ADMIN_USER_IDS` in the server script and add their numeric Roblox UserIds, for example `[123456789] = true`.
+
+**Important:** the LocalScript alone does not grant permissions. Keep the server script in ServerScriptService and do not replace it with a LocalScript.
 
 ## Language support
 
@@ -136,9 +150,20 @@ The Story view contains all 13 chapters from `ReplicatedStorage.Shared.Story.Cha
 
 The dump states three waves per stage, five stages per chapter and `LevelPerMap = 10`. The Story map entries do not include verified 3D map positions, so this page shows the chapter/stage sequence rather than fabricated coordinates.
 
+## Safe Haven — Admin / Debug
+
+Open **จุดพักใจ / Safe Haven** from the sidebar. The page provides:
+
+- Walk speed, jump power and flight speed controls with server-side value limits.
+- Server-authorized flight (WASD to move, Space to rise, Ctrl to descend).
+- Client-only player outlines, names and distance labels for an authorized admin.
+- A current-server player list with a server-validated **Teleport to** action.
+
+The server script is the security boundary. It checks the caller's creator / group-rank / allowlist permission on every request, validates the target player and numeric ranges, and rate-limits movement updates. Never move the permission check into the LocalScript. The default configuration grants access only to the experience creator or group rank 255; additional UserIds must be explicitly added by the experience owner.
+
 ## Automation boundaries
 
-Aoi Hub automates only local calculations, input validation and recommendations. It does **not** automate gameplay actions such as farming, combat, raid / quest progression, teleporting or clicking gameplay controls. It does not read live inventory or player data, change game settings, invoke remotes or load external code.
+Aoi Hub does not include executor APIs, remote code loading, exploit-loader behavior, automated farming / combat / quests, or unauthorized actions against other experiences. Safe Haven controls are limited to an experience where the server script is installed and the user is authorized by the server. Map Guide remains a static data reference; it does not track live game position or invoke the game's gameplay remotes.
 
 ## Third-party source review
 
@@ -161,5 +186,6 @@ Calculations use player-entered values plus static formulas from the checked-in 
 - Thirteen Story chapters with 65 stage records
 - Complete 29-entry Equip map / boss catalog with filters
 - Running LocalScript version indicator
+- Safe Haven admin / debug page with server-authorized movement, flight, local ESP and player teleport controls
 - Session-only Smart Guide input memory and language selection
 - Draggable floating launcher and compact Windows-style window controls
