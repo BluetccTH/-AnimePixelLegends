@@ -454,7 +454,7 @@ local dragging = false
 local dragMode = nil
 local dragInput = nil
 local dragStart = nil
-local startPosition = nil
+local startCenter = nil
 
 local function endDrag(input)
     if not dragging then
@@ -471,7 +471,7 @@ local function endDrag(input)
         dragMode = nil
         dragInput = nil
         dragStart = nil
-        startPosition = nil
+        startCenter = nil
     end
 end
 
@@ -500,11 +500,14 @@ Header.InputBegan:Connect(function(input)
     dragMode = inputType == Enum.UserInputType.Touch and "Touch" or "Mouse"
     dragInput = inputType == Enum.UserInputType.Touch and input or nil
     dragStart = input.Position
-    startPosition = Main.Position
+    startCenter = Vector2.new(
+        Main.AbsolutePosition.X + Main.AbsoluteSize.X / 2,
+        Main.AbsolutePosition.Y + Main.AbsoluteSize.Y / 2
+    )
 end)
 
 UserInputService.InputChanged:Connect(function(input)
-    if not dragging or not dragStart or not startPosition then
+    if not dragging or not dragStart or not startCenter then
         return
     end
 
@@ -524,17 +527,19 @@ UserInputService.InputChanged:Connect(function(input)
     local halfWidth = Main.AbsoluteSize.X / 2
     local halfHeight = Main.AbsoluteSize.Y / 2
 
-    -- Clamp the window so it cannot be dragged completely off-screen.
-    local minX = halfWidth + 8 - viewport.X / 2
-    local maxX = viewport.X / 2 - halfWidth - 8
-    local minY = halfHeight + 8 - viewport.Y / 2
-    local maxY = viewport.Y / 2 - halfHeight - 8
+    -- Work in absolute screen coordinates so UIScale does not alter drag speed.
+    local minCenterX = math.min(halfWidth + 8, viewport.X - halfWidth - 8)
+    local maxCenterX = math.max(halfWidth + 8, viewport.X - halfWidth - 8)
+    local minCenterY = math.min(halfHeight + 8, viewport.Y - halfHeight - 8)
+    local maxCenterY = math.max(halfHeight + 8, viewport.Y - halfHeight - 8)
 
-    local newX = math.clamp(startPosition.X.Offset + delta.X, minX, maxX)
-    local newY = math.clamp(startPosition.Y.Offset + delta.Y, minY, maxY)
+    local centerX = math.clamp(startCenter.X + delta.X, minCenterX, maxCenterX)
+    local centerY = math.clamp(startCenter.Y + delta.Y, minCenterY, maxCenterY)
+    local offsetX = centerX - viewport.X / 2
+    local offsetY = centerY - viewport.Y / 2
 
-    Main.Position = UDim2.new(0.5, newX, 0.5, newY)
-    Shadow.Position = UDim2.new(0.5, newX, 0.5, newY + 8)
+    Main.Position = UDim2.new(0.5, offsetX, 0.5, offsetY)
+    Shadow.Position = UDim2.new(0.5, offsetX, 0.5, offsetY + 8)
 end)
 
 UserInputService.InputEnded:Connect(endDrag)
