@@ -770,7 +770,7 @@ local function renderSmartGuide()
         TextWrapped = true,
     })
     addText(skillCard, "Unlock level 80 · Maximum 12 points · Reset cost 25,000 gems (dump reference).", 9, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(16, 122),
+        Position = UDim2.fromOffset(16, 126),
         Size = UDim2.new(1, -32, 0, 15),
         TextWrapped = true,
     })
