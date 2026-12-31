@@ -16,7 +16,7 @@ local ContentProvider = game:GetService("ContentProvider")
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-local VERSION = "3.3.2"
+local VERSION = "3.3.3"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local GUI_NAME = "AoiHubUI"
 
@@ -434,7 +434,7 @@ addLabel(
 
 addLabel(
     Hero,
-    "A refined interface for your experience.",
+    "PLAYER SESSION  /  " .. LocalPlayer.DisplayName .. "  ·  @" .. LocalPlayer.Name,
     10,
     Theme.Muted,
     UDim2.fromOffset(35, 82),
@@ -477,7 +477,7 @@ local HeroLogo = create("ImageLabel", Hero, {
     Size = UDim2.fromOffset(106, 106),
     BackgroundColor3 = Theme.Raised,
     BorderSizePixel = 0,
-    Image = LOGO_IMAGE,
+    Image = "",
     ImageColor3 = Color3.new(1, 1, 1),
     ScaleType = Enum.ScaleType.Crop,
 })
@@ -489,19 +489,50 @@ local HeroLogoFallback = create("TextLabel", HeroLogo, {
     BackgroundTransparency = 1,
     Size = UDim2.fromScale(1, 1),
     Font = Enum.Font.GothamBlack,
-    Text = "",
+    Text = "✦",
     TextColor3 = Theme.Bright,
-    TextSize = 1,
-    Visible = false,
+    TextSize = 30,
+    Visible = true,
     ZIndex = HeroLogo.ZIndex + 1,
 })
 
+-- Local-only avatar: this request uses the current client's UserId.
+-- Every client loads its own avatar; no avatar is broadcast to other players.
 task.spawn(function()
-    pcall(function()
-        ContentProvider:PreloadAsync({HeroLogo})
-    end)
-    if HeroLogo.Parent then
-        HeroLogoFallback.Visible = not HeroLogo.IsLoaded
+    for attempt = 1, 10 do
+        if not HeroLogo.Parent then
+            return
+        end
+
+        local success, imageUrl, isReady = pcall(function()
+            return Players:GetUserThumbnailAsync(
+                LocalPlayer.UserId,
+                Enum.ThumbnailType.AvatarBust,
+                Enum.ThumbnailSize.Size420x420
+            )
+        end)
+
+        if success and imageUrl and imageUrl ~= "" then
+            HeroLogo.Image = imageUrl
+
+            pcall(function()
+                ContentProvider:PreloadAsync({HeroLogo})
+            end)
+
+            if HeroLogo.Parent and HeroLogo.IsLoaded then
+                HeroLogoFallback.Visible = false
+                return
+            end
+        end
+
+        if isReady then
+            break
+        end
+        task.wait(0.35)
+    end
+
+    if HeroLogo.Parent and not HeroLogo.IsLoaded then
+        HeroLogoFallback.Visible = true
     end
 end)
 
@@ -953,7 +984,7 @@ Header.InputBegan:Connect(function(input)
     dragging = true
     dragMode = inputType == Enum.UserInputType.Touch and "Touch" or "Mouse"
     dragInput = inputType == Enum.UserInputType.Touch and input or nil
-    dragStart = input.Position
+    dragStart = getPointerPosition(input, dragMode)
     startCenter = Vector2.new(
         Main.AbsolutePosition.X + Main.AbsoluteSize.X / 2,
         Main.AbsolutePosition.Y + Main.AbsoluteSize.Y / 2
@@ -975,7 +1006,8 @@ UserInputService.InputChanged:Connect(function(input)
         return
     end
 
-    local delta = input.Position - dragStart
+    local pointerPosition = getPointerPosition(input, dragMode)
+    local delta = pointerPosition - dragStart
     local camera = workspace.CurrentCamera
     local viewport = camera and camera.ViewportSize or Vector2.new(1024, 768)
     local halfWidth = Main.AbsoluteSize.X / 2
