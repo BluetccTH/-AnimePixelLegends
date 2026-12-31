@@ -840,17 +840,17 @@ local function renderLogs()
 end
 
 local function renderAbout()
-    local page = makePage("About", "A lightweight UI foundation for your own Roblox project.")
+    local page = makePage("About", "A polished macOS-inspired workspace for your Roblox project.")
     local card = makeCard(page, 180, 2)
     addText(card, "AOI HUB", 13, Theme.Text, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(16, 16),
         Size = UDim2.new(1, -32, 0, 24),
     })
-    addText(card, "Version 1.1.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
+    addText(card, "Version 1.3.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
         Position = UDim2.fromOffset(16, 43),
         Size = UDim2.new(1, -32, 0, 18),
     })
-    addText(card, "Built with Roblox Studio Luau. The starter includes navigation, responsive sizing, a draggable window, session logs, and example settings.", 11, Theme.Muted, Enum.Font.Gotham, {
+    addText(card, "Mac-style glass window, traffic-light controls, expandable Dynamic Island, draggable launcher, responsive sizing and session logs.", 11, Theme.Muted, Enum.Font.Gotham, {
         Position = UDim2.fromOffset(16, 70),
         Size = UDim2.new(1, -32, 0, 60),
         TextWrapped = true,
