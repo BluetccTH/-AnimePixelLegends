@@ -1,6 +1,11 @@
-# Aoi Hub v2.5.0
+# Aoi Hub v2.5.1
 
 Aoi Hub keeps its original UI and Smart Guide, adds a compact My Toolkit page, and retains the light / dark appearance switch.
+
+## What's new in v2.5.1
+
+- **Theme gradient fix:** existing cards and cards created after switching to Dark Mode now use theme-matched gradients.
+- **Thai labels:** completed translations for the new Toolkit headings and subtitle.
 
 ## What's new in v2.5.0
 
