@@ -20,6 +20,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local GUI_NAME = "AoiHubUI"
+local SCRIPT_VERSION = "2.2.0"
 
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
@@ -60,6 +61,14 @@ local Theme = {
 local State = {
     ActiveTab = "Dashboard",
     IsOpen = false,
+    GuideInputs = {
+        Chapter = "1",
+        Difficulty = "1",
+        PlayerLevel = "100",
+        GearRarity = "5",
+        GearLevel = "0",
+        SkillXP = "0",
+    },
 }
 
 local function create(className, parent, properties)
@@ -252,7 +261,7 @@ addText(Header, "HUB", 18, Theme.AccentSoft, Enum.Font.GothamBold, {
     Position = UDim2.fromOffset(106, 8),
     Size = UDim2.fromOffset(43, 20),
 })
-addText(Header, "ANIME PIXEL LEGENDS  ·  v2.1.0", 8, Theme.Muted, Enum.Font.GothamMedium, {
+addText(Header, "ANIME PIXEL LEGENDS", 8, Theme.Muted, Enum.Font.GothamMedium, {
     Position = UDim2.fromOffset(64, 30),
     Size = UDim2.fromOffset(190, 15),
     TextTransparency = 0.1,
@@ -284,12 +293,36 @@ local function addHeaderSparkle(symbol, x, y, color, duration, delayTime, size)
         }
     )
     shimmer:Play()
-    return sparkle
 end
 
 addHeaderSparkle("✦", 278, 13, Theme.Accent, 1.55, 0.05, 15)
 addHeaderSparkle("♡", 319, 25, Theme.Pink, 1.85, 0.28, 16)
 addHeaderSparkle("✧", 361, 12, Theme.AccentSoft, 1.7, 0.52, 17)
+
+local VersionPill = create("Frame", Header, {
+    Name = "RunningVersion",
+    BackgroundColor3 = Theme.SurfaceRaised,
+    BorderSizePixel = 0,
+    Position = UDim2.fromOffset(464, 14),
+    Size = UDim2.fromOffset(132, 30),
+    ZIndex = 4,
+})
+addCorner(VersionPill, 10)
+addStroke(VersionPill, Theme.Border, 0.32)
+local VersionDot = create("Frame", VersionPill, {
+    BackgroundColor3 = Theme.Success,
+    BorderSizePixel = 0,
+    Position = UDim2.fromOffset(9, 12),
+    Size = UDim2.fromOffset(6, 6),
+    ZIndex = 5,
+})
+addCorner(VersionDot, 3)
+addText(VersionPill, "RUNNING  ·  v" .. SCRIPT_VERSION, 8, Theme.Text, Enum.Font.GothamBold, {
+    Position = UDim2.fromOffset(20, 0),
+    Size = UDim2.new(1, -25, 1, 0),
+    TextXAlignment = Enum.TextXAlignment.Center,
+    ZIndex = 5,
+})
 
 
 -- Compact Windows-style title-bar controls, centered as small rounded rectangles.
@@ -613,7 +646,7 @@ end
 local function renderSmartGuide()
     local page = makePage("Smart Guide", "Edit a value and Aoi updates the estimates automatically.")
 
-    local function makeInput(parent, labelText, defaultText, x, width)
+    local function makeInput(parent, labelText, defaultText, x, width, stateKey)
         addText(parent, labelText, 9, Theme.Muted, Enum.Font.GothamMedium, {
             Position = UDim2.fromOffset(x, 39),
             Size = UDim2.fromOffset(width, 16),
@@ -624,7 +657,7 @@ local function renderSmartGuide()
             Position = UDim2.fromOffset(x, 58),
             Size = UDim2.fromOffset(width, 32),
             ClearTextOnFocus = false,
-            Text = tostring(defaultText),
+            Text = tostring((stateKey and State.GuideInputs[stateKey]) or defaultText),
             PlaceholderText = labelText,
             TextColor3 = Theme.Text,
             PlaceholderColor3 = Theme.Muted,
@@ -646,8 +679,13 @@ local function renderSmartGuide()
         return math.floor(value)
     end
 
-    local function bindLive(box, callback)
-        box:GetPropertyChangedSignal("Text"):Connect(callback)
+    local function bindLive(box, callback, stateKey)
+        box:GetPropertyChangedSignal("Text"):Connect(function()
+            if stateKey then
+                State.GuideInputs[stateKey] = box.Text
+            end
+            callback()
+        end)
         box.FocusLost:Connect(callback)
     end
 
@@ -678,9 +716,9 @@ local function renderSmartGuide()
         Position = UDim2.fromOffset(16, 10),
         Size = UDim2.new(1, -32, 0, 20),
     })
-    local chapterInput = makeInput(storyCard, "CHAPTER 1–13", "1", 16, 100)
-    local difficultyInput = makeInput(storyCard, "DIFFICULTY 1–4", "1", 128, 100)
-    local playerLevelInput = makeInput(storyCard, "PLAYER LEVEL", "100", 240, 112)
+    local chapterInput = makeInput(storyCard, "CHAPTER 1–13", "1", 16, 100, "Chapter")
+    local difficultyInput = makeInput(storyCard, "DIFFICULTY 1–4", "1", 128, 100, "Difficulty")
+    local playerLevelInput = makeInput(storyCard, "PLAYER LEVEL", "100", 240, 112, "PlayerLevel")
     local storyResult = addText(storyCard, "Calculating map reference…", 10, Theme.Success, Enum.Font.GothamSemibold, {
         Position = UDim2.fromOffset(16, 101),
         Size = UDim2.new(1, -32, 0, 24),
@@ -760,8 +798,8 @@ local function renderSmartGuide()
         Position = UDim2.fromOffset(16, 10),
         Size = UDim2.new(1, -32, 0, 20),
     })
-    local gearRarityInput = makeInput(gearCard, "RARITY 1–8", "5", 16, 112)
-    local gearLevelInput = makeInput(gearCard, "GEAR LEVEL 0–10", "0", 144, 140)
+    local gearRarityInput = makeInput(gearCard, "RARITY 1–8", "5", 16, 112, "GearRarity")
+    local gearLevelInput = makeInput(gearCard, "GEAR LEVEL 0–10", "0", 144, 140, "GearLevel")
     local gearResult = addText(gearCard, "Calculating upgrade and salvage estimate…", 10, Theme.Success, Enum.Font.GothamSemibold, {
         Position = UDim2.fromOffset(16, 101),
         Size = UDim2.new(1, -32, 0, 24),
@@ -809,7 +847,7 @@ local function renderSmartGuide()
         Position = UDim2.fromOffset(16, 10),
         Size = UDim2.new(1, -32, 0, 20),
     })
-    local skillXpInput = makeInput(skillCard, "TOTAL SKILL XP", "0", 16, 160)
+    local skillXpInput = makeInput(skillCard, "TOTAL SKILL XP", "0", 16, 160, "SkillXP")
     local skillResult = addText(skillCard, "Calculating Skill Tree progress…", 10, Theme.Success, Enum.Font.GothamSemibold, {
         Position = UDim2.fromOffset(16, 101),
         Size = UDim2.new(1, -32, 0, 23),
@@ -867,13 +905,13 @@ local function renderSmartGuide()
         end
     end
 
-    bindLive(chapterInput, updateStory)
-    bindLive(difficultyInput, updateStory)
-    bindLive(playerLevelInput, updateStory)
+    bindLive(chapterInput, updateStory, "Chapter")
+    bindLive(difficultyInput, updateStory, "Difficulty")
+    bindLive(playerLevelInput, updateStory, "PlayerLevel")
     bindLive(playerLevelInput, updateSkill)
-    bindLive(gearRarityInput, updateGear)
-    bindLive(gearLevelInput, updateGear)
-    bindLive(skillXpInput, updateSkill)
+    bindLive(gearRarityInput, updateGear, "GearRarity")
+    bindLive(gearLevelInput, updateGear, "GearLevel")
+    bindLive(skillXpInput, updateSkill, "SkillXP")
 
     updateStory()
     updateGear()
@@ -1209,4 +1247,4 @@ do
 end
 
 setOpen(true) -- Show the hub and keep the top-center logo visible from startup.
-print("[Aoi Hub] v2.1.0 loaded for " .. player.Name .. ". Live Smart Guide calculations. No remote calls or gameplay automation.")
+print("[Aoi Hub] v" .. SCRIPT_VERSION .. " loaded for " .. player.Name .. ". Running build is shown in the title bar. Live local calculations; no gameplay bot automation.")
