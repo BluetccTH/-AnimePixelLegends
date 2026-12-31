@@ -22,7 +22,7 @@ local GUI_NAME = "AoiHubUI"
 
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
-local LOGO_IMAGE = ""
+local LOGO_IMAGE = "rbxassetid://114908928388682"
 local oldGui = playerGui:FindFirstChild(GUI_NAME)
 if oldGui then
     oldGui:Destroy()
@@ -327,6 +327,17 @@ local FloatingButton = create("TextButton", ScreenGui, {
 })
 addCorner(FloatingButton, 14)
 addStroke(FloatingButton, Theme.AccentSoft, 0.15)
+
+local FloatingLogo = create("ImageLabel", FloatingButton, {
+    Name = "LogoImage",
+    BackgroundTransparency = 1,
+    Size = UDim2.new(1, -8, 1, -8),
+    Position = UDim2.fromOffset(4, 4),
+    Image = LOGO_IMAGE,
+    ScaleType = Enum.ScaleType.Crop,
+})
+addCorner(FloatingLogo, 11)
+FloatingButton.Text = ""
 
 local function addLog(message, kind)
     local entry = {
