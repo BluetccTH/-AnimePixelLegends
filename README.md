@@ -8,15 +8,13 @@ A standalone Roblox LocalScript with a polished dark-blue interface.
 - Aoi Hub logo in the header and floating reopen button.
 - The Hero medallion loads the current local player's Roblox HeadShot thumbnail.
 - Each client sees only its own avatar in its own PlayerGui.
-- Hero banner, visual identity palette, and window-control guide cards.
-- Ready status indicator with a subtle pulse effect.
+- Floating reopen icon is 62×62 pixels with rounded corners.
+- The floating icon has no text or symbol label over the logo image.
+- While dragging the floating icon, its center follows the mouse/touch pointer; the script never moves or warps the pointer.
 - Close button and floating reopen button.
 - RightShift shortcut to show or hide the UI.
 - Draggable main window and floating logo (mouse and touch).
-- Floating logo drag preserves the exact point grabbed.
-- One unified rounded outer window; the separate oversized shadow panel has been removed.
-- Rounded header corners and recessed header divider to follow the outer contour.
-- Rounded hero, cards, footer and controls.
+- One unified rounded outer window with rounded header, hero, cards and footer.
 - Responsive scaling and open/close/hover animations.
 
 ## Install
