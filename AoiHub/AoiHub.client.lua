@@ -16,7 +16,7 @@ local TweenService = game:GetService("TweenService")
 local LocalPlayer = Players.LocalPlayer
 local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
 
-local VERSION = "3.1.0"
+local VERSION = "3.1.1"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 
 local Theme = {
@@ -729,7 +729,7 @@ end
 local function refreshStatus()
     StatusTitle.Text = "ระบบพร้อมใช้งาน · LOCAL MODE"
     StatusTitle.TextColor3 = Theme.Green
-    StatusDetail.Text = "Standalone Client · ทำงานใน Experience ที่คุณเป็นเจ้าของ"
+    StatusDetail.Text = "Standalone LocalScript · Character controls run on this client"
 end
 
 local FloatingButton = create("ImageButton", ScreenGui, {
@@ -846,10 +846,14 @@ UserInputService.InputBegan:Connect(function(input, gameProcessed)
     end
 end)
 
-LocalPlayer.CharacterAdded:Connect(function()
+LocalPlayer.CharacterAdded:Connect(function(character)
     stopFlight()
-    task.wait(0.25)
-    applyMovement()
+
+    -- Wait for the new character's Humanoid instead of relying on a fixed delay.
+    local humanoid = character:WaitForChild("Humanoid", 10)
+    if humanoid and character == LocalPlayer.Character then
+        applyMovement()
+    end
 end)
 
 if LocalPlayer.Character then
