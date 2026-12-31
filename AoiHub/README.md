@@ -1,40 +1,38 @@
-# Aoi Hub v1.1.0
+# Aoi Hub v1.3.0
 
-A polished Luau LocalScript UI framework for Roblox experiences you own or are authorized to develop.
+A macOS-inspired Luau LocalScript UI framework for Roblox experiences you own or are authorized to develop.
 
 ## Install in Roblox Studio
 
 1. Open your Roblox experience in Roblox Studio.
 2. In Explorer, open **StarterPlayer → StarterPlayerScripts**.
 3. Insert a **LocalScript** named `AoiHub`.
-4. Copy the contents of [AoiHub.client.lua](./AoiHub.client.lua) into that LocalScript.
-5. Press **Play** to test.
+4. Copy the complete contents of [AoiHub.client.lua](./AoiHub.client.lua) into that LocalScript.
+5. Press **Stop**, then **Play** to start the newest version.
 
-## Set the supplied logo image
+## Logo
 
-The logo image supplied for this project is kept in the repository at:
+The supplied logo is `logo.jpg`. The script currently references Roblox asset ID `114908928388682` using a Roblox thumbnail URI. The experience must be allowed to display that image asset.
 
-`AoiHub/logo.jpg`
+## Controls
 
-Roblox UI image properties require a Roblox image asset ID, not a raw GitHub URL.
-
-1. In Roblox Studio, open **View → Asset Manager**.
-2. Under **Images**, import the JPG from the repository.
-3. Copy the uploaded image's asset ID.
-4. In `AoiHub.client.lua`, set `LOGO_IMAGE` to `"rbxassetid://YOUR_IMAGE_ID"`.
-
-Until an image ID is added, Aoi Hub displays a clean **A** monogram as the logo fallback.
+- **Red macOS button:** close the Aoi Hub window and show the floating logo.
+- **Yellow macOS button:** minimize the window to the floating logo.
+- **Green macOS button:** expand / restore the window size.
+- **Floating logo:** opens the window; it hides while the window is open.
+- **RightShift:** toggles the window.
+- **Dynamic Island:** tap the capsule to expand or collapse its status details.
+- Drag the floating logo to reposition it.
 
 ## Included
 
-- Aoi Hub branding and logo slot
-- Dark navy / blue neon interface
+- Graphite glass / macOS-inspired window styling
+- macOS traffic-light window controls
+- Expandable Aoi Dynamic Island status capsule
 - Dashboard, Modules, Settings, Logs and About tabs
-- Draggable window
-- RightShift open/close shortcut
-- Floating reopen button
-- Session activity log
-- Example local toggles and responsive scaling
+- Draggable floating launcher
+- Session activity log and example local toggles
+- Responsive window sizing
 
 ## Important
 
