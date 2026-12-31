@@ -299,6 +299,8 @@ end
 
 local updateESP
 local refreshToggleButtons
+local FlyButton
+local ESPButton
 local FlyAttachment = nil
 local FlyMover = nil
 local FlyRoot = nil
@@ -474,7 +476,7 @@ local ApplyButton = makeButton(
     end
 )
 
-local FlyButton = makeButton(
+FlyButton = makeButton(
     MovementCard,
     "เปิดการบิน",
     UDim2.fromOffset(14, 105),
@@ -516,7 +518,7 @@ local ESPHint = label(
 ESPHint.TextWrapped = true
 ESPHint.TextYAlignment = Enum.TextYAlignment.Top
 
-local ESPButton = makeButton(
+ESPButton = makeButton(
     VisualCard,
     "เปิด ESP",
     UDim2.new(1, -152, 0.5, -17),
