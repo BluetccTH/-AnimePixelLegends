@@ -761,11 +761,119 @@ end
 local function setOpen(isOpen)
     State.IsOpen = isOpen
     Overlay.Visible = isOpen
-    FloatingButton.Visible = not isOpen
+    -- Keep the floating logo available so it can reopen OR close the hub.
+    FloatingButton.Visible = true
 end
 
 MinimizeButton.Activated:Connect(function() setOpen(false) end)
-FloatingButton.Activated:Connect(function() setOpen(true) end)
+
+-- The floating Aoi logo is both a toggle and a draggable control.
+-- A short press toggles the hub; dragging moves the logo without toggling.
+local logoPressInput = nil
+local logoDragInput = nil
+local logoDragStart = nil
+local logoStartPosition = nil
+local logoMoved = false
+local DRAG_THRESHOLD = 7
+
+FloatingButton.Active = true
+FloatingButton.Selectable = true
+FloatingButton.ZIndex = 100
+FloatingLogo.ZIndex = 101
+
+FloatingButton.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch then
+        logoPressInput = input
+        logoDragInput = nil
+        logoDragStart = input.Position
+        logoStartPosition = FloatingButton.Position
+        logoMoved = false
+    end
+end)
+
+FloatingButton.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+        or input.UserInputType == Enum.UserInputType.Touch then
+        logoDragInput = input
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if not logoPressInput or not logoDragStart or not logoStartPosition then
+        return
+    end
+    if input ~= logoDragInput then
+        return
+    end
+
+    local delta = input.Position - logoDragStart
+    if not logoMoved and delta.Magnitude >= DRAG_THRESHOLD then
+        logoMoved = true
+    end
+
+    if logoMoved then
+        local camera = workspace.CurrentCamera
+        local viewport = camera and camera.ViewportSize
+        local buttonSize = FloatingButton.AbsoluteSize
+        local x = logoStartPosition.X.Offset + delta.X
+        local y = logoStartPosition.Y.Offset + delta.Y
+
+        if viewport then
+            x = math.clamp(x, 0, math.max(0, viewport.X - buttonSize.X))
+            y = math.clamp(y, 0, math.max(0, viewport.Y - buttonSize.Y))
+            FloatingButton.AnchorPoint = Vector2.zero
+            FloatingButton.Position = UDim2.fromOffset(x, y)
+        else
+            FloatingButton.Position = UDim2.new(
+                logoStartPosition.X.Scale,
+                logoStartPosition.X.Offset + delta.X,
+                logoStartPosition.Y.Scale,
+                logoStartPosition.Y.Offset + delta.Y
+            )
+        end
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if not logoPressInput then
+        return
+    end
+
+    local isRelease = input == logoPressInput
+        or input.UserInputType == Enum.UserInputType.MouseButton1
+        or input.UserInputType == Enum.UserInputType.Touch
+
+    if isRelease then
+        local shouldToggle = not logoMoved
+        logoPressInput = nil
+        logoDragInput = nil
+        logoDragStart = nil
+        logoStartPosition = nil
+        logoMoved = false
+
+        if shouldToggle then
+            setOpen(not State.IsOpen)
+        end
+    end
+end)
+
+-- Ensure the logo stays on-screen after the viewport changes.
+local function keepLogoOnScreen()
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+    local viewport = camera.ViewportSize
+    local size = FloatingButton.AbsoluteSize
+    local position = FloatingButton.Position
+    local x = math.clamp(position.X.Offset, 0, math.max(0, viewport.X - size.X))
+    local y = math.clamp(position.Y.Offset, 0, math.max(0, viewport.Y - size.Y))
+    FloatingButton.AnchorPoint = Vector2.zero
+    FloatingButton.Position = UDim2.fromOffset(x, y)
+end
+
+if workspace.CurrentCamera then
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(keepLogoOnScreen)
+end
 
 UserInputService.InputBegan:Connect(function(input, gameProcessed)
     if gameProcessed then return end
