@@ -120,7 +120,7 @@ local function applyMovement(player)
     humanoid.JumpPower = state.JumpPower
 end
 
-local function stopFly(player)
+local function stopFly(player, suppressStateEvent)
     local state = getState(player)
     if not state then
         return
@@ -146,7 +146,7 @@ local function stopFly(player)
     state.Flying = false
     state.FlyDirection = Vector3.zero
 
-    if player and player.Parent == Players then
+    if not suppressStateEvent and player and player.Parent == Players then
         AdminRemote:FireClient(player, "FlyState", false)
     end
 end
@@ -162,7 +162,7 @@ local function startFly(player)
         return false, "ไม่พบตัวละคร กรุณาลองใหม่อีกครั้ง"
     end
 
-    stopFly(player)
+    stopFly(player, true)
 
     local attachment = Instance.new("Attachment")
     attachment.Name = "AoiHubFlyAttachment"
@@ -196,7 +196,7 @@ local function allowAction(state, actionName, cooldown)
     local now = os.clock()
     local previous = state.LastAction[actionName] or 0
 
-    if now - previous < cooldown then
+    if previous > 0 and now - previous < cooldown then
         return false
     end
 
@@ -237,19 +237,24 @@ local function setupPlayer(player)
         LastAction = {},
     }
 
-    player.CharacterAdded:Connect(function()
+    player.CharacterAdded:Connect(function(character)
         stopFly(player)
 
-        task.defer(function()
-            if isAuthorized(player) then
+        task.spawn(function()
+            character:WaitForChild("Humanoid", 10)
+            if player.Character == character and isAuthorized(player) then
                 applyMovement(player)
             end
         end)
     end)
 
-    if player.Character and isAuthorized(player) then
-        task.defer(function()
-            applyMovement(player)
+    if player.Character then
+        local character = player.Character
+        task.spawn(function()
+            character:WaitForChild("Humanoid", 10)
+            if player.Character == character and isAuthorized(player) then
+                applyMovement(player)
+            end
         end)
     end
 end
@@ -399,7 +404,7 @@ end)
 
 Players.PlayerAdded:Connect(setupPlayer)
 Players.PlayerRemoving:Connect(function(player)
-    stopFly(player)
+    stopFly(player, true)
     PlayerStates[player] = nil
 end)
 
