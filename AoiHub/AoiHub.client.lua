@@ -908,10 +908,8 @@ ExpandButton.Activated:Connect(function()
     })
 end)
 
--- Opening from the floating image brings the app forward and hides the launcher.
-FloatingButton.Activated:Connect(function()
-    setOpen(true)
-end)
+-- Floating logo clicks are handled by the drag/release controller below.
+-- Keeping only one input path prevents a drag from being mistaken for a click.
 
 -- Floating logo: click to toggle, drag to move.
 -- Mouse position is sampled every frame because the MouseButton1 InputObject
