@@ -51,7 +51,7 @@ local Theme = {
     AccentSoft = Color3.fromRGB(157, 176, 255),
     Success = Color3.fromRGB(48, 209, 88),
     Warning = Color3.fromRGB(255, 189, 46),
-    Minimize = Color3.fromRGB(255, 189, 46),
+    Danger = Color3.fromRGB(232, 72, 82),
 }
 
 local State = {
@@ -259,44 +259,42 @@ addText(Header, "ANIME PIXEL LEGENDS", 9, Theme.Muted, Enum.Font.GothamMedium, {
     TextTransparency = 0.1,
 })
 
-local HeaderStatus = create("Frame", Header, {
-    BackgroundColor3 = Color3.fromRGB(20, 48, 43),
-    BorderSizePixel = 0,
-    Position = UDim2.new(1, -119, 0, 17),
-    Size = UDim2.fromOffset(78, 24),
-})
-addCorner(HeaderStatus, 8)
-create("Frame", HeaderStatus, {
-    BackgroundColor3 = Theme.Success,
-    BorderSizePixel = 0,
-    Position = UDim2.fromOffset(9, 9),
-    Size = UDim2.fromOffset(6, 6),
-})
-addText(HeaderStatus, "READY", 10, Theme.Success, Enum.Font.GothamBold, {
-    Position = UDim2.fromOffset(21, 0),
-    Size = UDim2.fromOffset(48, 24),
-})
+-- Windows-style title bar controls, with macOS-like hover and transition motion.
+-- The X hides the window but never destroys the ScreenGui or its stored state.
+local function makeTitleBarButton(name, symbol, rightOffset, isClose)
+    local button = create("TextButton", Header, {
+        Name = name,
+        AutoButtonColor = false,
+        BackgroundColor3 = isClose and Theme.Danger or Theme.SurfaceHover,
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        Position = UDim2.new(1, rightOffset, 0, 0),
+        Size = UDim2.fromOffset(40, 58),
+        Text = symbol,
+        TextColor3 = Theme.Muted,
+        TextSize = isClose and 19 or 17,
+        Font = Enum.Font.Gotham,
+    })
 
--- One macOS-inspired amber minimize control.
--- It hides the window without destroying the interface or resetting its state.
-local MinimizeButton = create("TextButton", Header, {
-    Name = "MinimizeWindow",
-    AutoButtonColor = false,
-    BackgroundColor3 = Theme.Minimize,
-    BorderSizePixel = 0,
-    Position = UDim2.new(1, -28, 0, 22),
-    Size = UDim2.fromOffset(12, 12),
-    Text = "",
-})
-addCorner(MinimizeButton, 8)
-local MinimizeStroke = addStroke(MinimizeButton, Color3.fromRGB(255, 255, 255), 0.72)
-MinimizeStroke.Thickness = 0.7
-MinimizeButton.MouseEnter:Connect(function()
-    tween(MinimizeButton, 0.12, { Size = UDim2.fromOffset(14, 14) })
-end)
-MinimizeButton.MouseLeave:Connect(function()
-    tween(MinimizeButton, 0.12, { Size = UDim2.fromOffset(12, 12) })
-end)
+    button.MouseEnter:Connect(function()
+        tween(button, 0.12, {
+            BackgroundTransparency = 0,
+            TextColor3 = Theme.Text,
+        })
+    end)
+
+    button.MouseLeave:Connect(function()
+        tween(button, 0.16, {
+            BackgroundTransparency = 1,
+            TextColor3 = Theme.Muted,
+        })
+    end)
+
+    return button
+end
+
+local MinimizeButton = makeTitleBarButton("MinimizeWindow", "—", -80, false)
+local CloseButton = makeTitleBarButton("CloseWindow", "×", -40, true)
 
 local Sidebar = create("Frame", Main, {
     Name = "Sidebar",
@@ -755,11 +753,11 @@ local function renderAbout()
         Position = UDim2.fromOffset(16, 16),
         Size = UDim2.new(1, -32, 0, 24),
     })
-    addText(card, "Version 1.5.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
+    addText(card, "Version 1.6.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
         Position = UDim2.fromOffset(16, 43),
         Size = UDim2.new(1, -32, 0, 18),
     })
-    addText(card, "Balanced macOS-inspired glass window, single minimize control, smooth transitions, draggable launcher, responsive sizing and session logs.", 11, Theme.Muted, Enum.Font.Gotham, {
+    addText(card, "macOS-inspired glass styling and motion with familiar Windows minimize and close controls, draggable launcher and preserved session state.", 11, Theme.Muted, Enum.Font.Gotham, {
         Position = UDim2.fromOffset(16, 70),
         Size = UDim2.new(1, -32, 0, 60),
         TextWrapped = true,
@@ -800,7 +798,7 @@ local transitionId = 0
 local NORMAL_WINDOW_SIZE = UDim2.fromOffset(760, 490)
 local NORMAL_SHADOW_SIZE = UDim2.fromOffset(774, 504)
 
-local function setOpen(isOpen)
+local function setOpen(isOpen, action)
     if State.IsOpen == isOpen then
         return
     end
@@ -808,6 +806,10 @@ local function setOpen(isOpen)
     transitionId += 1
     local thisTransition = transitionId
     State.IsOpen = isOpen
+
+    if not isOpen then
+        addLog(action == "close" and "Window closed to launcher; UI state preserved." or "Window minimized to launcher.", "info")
+    end
 
     if isOpen then
         -- Hide the launcher while the app window opens.
@@ -893,7 +895,12 @@ local function setOpen(isOpen)
 end
 
 MinimizeButton.Activated:Connect(function()
-    setOpen(false)
+    setOpen(false, "minimize")
+end)
+
+CloseButton.Activated:Connect(function()
+    -- Close the visible window only. Keep the ScreenGui and LocalScript alive.
+    setOpen(false, "close")
 end)
 
 -- Floating logo clicks are handled by the drag/release controller below.
@@ -1050,7 +1057,7 @@ local startPosition
 Header.InputBegan:Connect(function(input)
     if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
         local target = input.Target
-        if target == MinimizeButton then return end
+        if target == MinimizeButton or target == CloseButton then return end
         dragging = true
         dragStart = input.Position
         startPosition = Main.Position
@@ -1094,4 +1101,4 @@ do
 end
 
 setOpen(true) -- Show the hub and keep the top-center logo visible from startup.
-print("[Aoi Hub] v1.5.0 loaded for " .. player.Name .. ". macOS glass UI with one minimize control, animated transitions and launcher pop. No close/destroy button or Dynamic Island.")
+print("[Aoi Hub] v1.6.0 loaded for " .. player.Name .. ". macOS glass motion with Windows-style minimize and safe close controls. No Dynamic Island.")
