@@ -1975,11 +1975,11 @@ local function renderMapGuide()
                 Size = UDim2.fromScale(1, 1),
                 TextXAlignment = Enum.TextXAlignment.Center,
             })
-            addText(stage[1], 9, Theme.Text, Enum.Font.GothamBold, {
+            addText(stageCard, stage[1], 9, Theme.Text, Enum.Font.GothamBold, {
                 Position = UDim2.fromOffset(48, y),
                 Size = UDim2.new(1, -62, 0, 16),
             })
-            addText(stage[2], 8, Theme.Muted, Enum.Font.Gotham, {
+            addText(stageCard, stage[2], 8, Theme.Muted, Enum.Font.Gotham, {
                 Position = UDim2.fromOffset(48, y + 16),
                 Size = UDim2.new(1, -62, 0, 25),
                 TextWrapped = true,
