@@ -178,8 +178,11 @@ local function startFlight(player)
 end
 
 local function onCharacterAdded(player, character)
-    local state = getState(player)
     stopFlight(player)
+    if not isAuthorized(player) then
+        return
+    end
+    local state = getState(player)
 
     task.spawn(function()
         local humanoid = character:WaitForChild("Humanoid", 10)
