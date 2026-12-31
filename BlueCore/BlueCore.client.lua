@@ -1,0 +1,769 @@
+--[[
+    BlueCore UI Starter
+    Roblox Studio LocalScript for an experience you own or are authorized to develop.
+
+    Install:
+      StarterPlayer > StarterPlayerScripts > LocalScript
+      Replace the LocalScript contents with this file.
+
+    This is a UI / client-side framework starter. It intentionally does not include
+    executor APIs, remote code loading, game exploitation, or automation against
+    experiences you do not own.
+]]
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local GUI_NAME = "BlueCoreUI"
+local oldGui = playerGui:FindFirstChild(GUI_NAME)
+if oldGui then
+    oldGui:Destroy()
+end
+
+local Theme = {
+    Background = Color3.fromRGB(10, 12, 22),
+    Surface = Color3.fromRGB(17, 21, 36),
+    SurfaceRaised = Color3.fromRGB(23, 29, 49),
+    SurfaceHover = Color3.fromRGB(31, 39, 65),
+    Border = Color3.fromRGB(48, 59, 91),
+    Text = Color3.fromRGB(240, 244, 255),
+    Muted = Color3.fromRGB(143, 155, 184),
+    Accent = Color3.fromRGB(75, 105, 255),
+    AccentSoft = Color3.fromRGB(111, 133, 255),
+    Success = Color3.fromRGB(69, 211, 153),
+    Warning = Color3.fromRGB(255, 190, 87),
+    Danger = Color3.fromRGB(255, 103, 125),
+}
+
+local State = {
+    ActiveTab = "Dashboard",
+    Notifications = true,
+    CompactMode = false,
+    DemoModule = false,
+    SessionStarted = os.clock(),
+    Logs = {},
+    IsOpen = true,
+}
+
+local function create(className, parent, properties)
+    local object = Instance.new(className)
+    for property, value in pairs(properties or {}) do
+        object[property] = value
+    end
+    object.Parent = parent
+    return object
+end
+
+local function addCorner(parent, radius)
+    return create("UICorner", parent, {
+        CornerRadius = UDim.new(0, radius or 10),
+    })
+end
+
+local function addStroke(parent, color, transparency)
+    return create("UIStroke", parent, {
+        Color = color or Theme.Border,
+        Transparency = transparency or 0,
+        Thickness = 1,
+    })
+end
+
+local function addPadding(parent, left, right, top, bottom)
+    return create("UIPadding", parent, {
+        PaddingLeft = UDim.new(0, left or 0),
+        PaddingRight = UDim.new(0, right or 0),
+        PaddingTop = UDim.new(0, top or 0),
+        PaddingBottom = UDim.new(0, bottom or 0),
+    })
+end
+
+local function addText(parent, value, size, color, font, properties)
+    local props = {
+        BackgroundTransparency = 1,
+        Text = value,
+        TextColor3 = color or Theme.Text,
+        TextSize = size or 14,
+        Font = font or Enum.Font.Gotham,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = Enum.TextYAlignment.Center,
+        TextWrapped = false,
+    }
+    for key, val in pairs(properties or {}) do
+        props[key] = val
+    end
+    return create("TextLabel", parent, props)
+end
+
+local function tween(object, duration, properties)
+    local animation = TweenService:Create(
+        object,
+        TweenInfo.new(duration or 0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+        properties
+    )
+    animation:Play()
+    return animation
+end
+
+local ScreenGui = create("ScreenGui", playerGui, {
+    Name = GUI_NAME,
+    ResetOnSpawn = false,
+    IgnoreGuiInset = true,
+    ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+    DisplayOrder = 50,
+})
+
+local Overlay = create("Frame", ScreenGui, {
+    Name = "Overlay",
+    BackgroundColor3 = Color3.new(0, 0, 0),
+    BackgroundTransparency = 0.42,
+    BorderSizePixel = 0,
+    Size = UDim2.fromScale(1, 1),
+    Visible = true,
+})
+
+local Main = create("Frame", Overlay, {
+    Name = "Main",
+    AnchorPoint = Vector2.new(0.5, 0.5),
+    Position = UDim2.fromScale(0.5, 0.5),
+    Size = UDim2.fromOffset(760, 490),
+    BackgroundColor3 = Theme.Background,
+    BorderSizePixel = 0,
+})
+addCorner(Main, 16)
+addStroke(Main, Theme.Border, 0.12)
+
+local mainConstraint = create("UISizeConstraint", Main, {
+    MinSize = Vector2.new(330, 300),
+    MaxSize = Vector2.new(900, 620),
+})
+local mainScale = create("UIScale", Main, { Scale = 1 })
+
+local function updateScale()
+    local camera = workspace.CurrentCamera
+    if not camera then return end
+    local viewport = camera.ViewportSize
+    local widthScale = (viewport.X - 28) / 760
+    local heightScale = (viewport.Y - 28) / 490
+    mainScale.Scale = math.clamp(math.min(widthScale, heightScale, 1), 0.48, 1)
+end
+
+if workspace.CurrentCamera then
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale)
+end
+updateScale()
+
+local Header = create("Frame", Main, {
+    Name = "Header",
+    BackgroundColor3 = Theme.Surface,
+    BorderSizePixel = 0,
+    Size = UDim2.new(1, 0, 0, 58),
+})
+addCorner(Header, 16)
+create("Frame", Header, {
+    BackgroundColor3 = Theme.Surface,
+    BorderSizePixel = 0,
+    Position = UDim2.new(0, 0, 1, -16),
+    Size = UDim2.new(1, 0, 0, 16),
+})
+
+local AccentBar = create("Frame", Header, {
+    BackgroundColor3 = Theme.Accent,
+    BorderSizePixel = 0,
+    Size = UDim2.new(0, 4, 1, -20),
+    Position = UDim2.fromOffset(0, 10),
+})
+addCorner(AccentBar, 4)
+
+addText(Header, "BLUE", 18, Theme.Text, Enum.Font.GothamBold, {
+    Position = UDim2.fromOffset(20, 8),
+    Size = UDim2.fromOffset(54, 20),
+})
+addText(Header, "CORE", 18, Theme.AccentSoft, Enum.Font.GothamBold, {
+    Position = UDim2.fromOffset(75, 8),
+    Size = UDim2.fromOffset(58, 20),
+})
+addText(Header, "STUDIO FRAMEWORK", 9, Theme.Muted, Enum.Font.GothamMedium, {
+    Position = UDim2.fromOffset(21, 30),
+    Size = UDim2.fromOffset(145, 15),
+    TextTransparency = 0.1,
+})
+
+local HeaderStatus = create("Frame", Header, {
+    BackgroundColor3 = Color3.fromRGB(20, 48, 43),
+    BorderSizePixel = 0,
+    Position = UDim2.new(1, -126, 0, 17),
+    Size = UDim2.fromOffset(78, 24),
+})
+addCorner(HeaderStatus, 8)
+create("Frame", HeaderStatus, {
+    BackgroundColor3 = Theme.Success,
+    BorderSizePixel = 0,
+    Position = UDim2.fromOffset(9, 9),
+    Size = UDim2.fromOffset(6, 6),
+})
+addText(HeaderStatus, "READY", 10, Theme.Success, Enum.Font.GothamBold, {
+    Position = UDim2.fromOffset(21, 0),
+    Size = UDim2.fromOffset(48, 24),
+})
+
+local MinimizeButton = create("TextButton", Header, {
+    Name = "Minimize",
+    AutoButtonColor = false,
+    BackgroundColor3 = Theme.SurfaceRaised,
+    BorderSizePixel = 0,
+    Position = UDim2.new(1, -39, 0, 14),
+    Size = UDim2.fromOffset(25, 27),
+    Text = "—",
+    TextColor3 = Theme.Muted,
+    TextSize = 16,
+    Font = Enum.Font.GothamBold,
+})
+addCorner(MinimizeButton, 7)
+MinimizeButton.MouseEnter:Connect(function() tween(MinimizeButton, 0.12, { BackgroundColor3 = Theme.SurfaceHover }) end)
+MinimizeButton.MouseLeave:Connect(function() tween(MinimizeButton, 0.12, { BackgroundColor3 = Theme.SurfaceRaised }) end)
+
+local Sidebar = create("Frame", Main, {
+    Name = "Sidebar",
+    BackgroundColor3 = Theme.Surface,
+    BorderSizePixel = 0,
+    Position = UDim2.fromOffset(0, 58),
+    Size = UDim2.new(0, 174, 1, -58),
+})
+create("Frame", Sidebar, {
+    BackgroundColor3 = Theme.Border,
+    BackgroundTransparency = 0.5,
+    BorderSizePixel = 0,
+    AnchorPoint = Vector2.new(1, 0),
+    Position = UDim2.new(1, 0, 0, 10),
+    Size = UDim2.new(0, 1, 1, -20),
+})
+
+addText(Sidebar, "WORKSPACE", 9, Theme.Muted, Enum.Font.GothamBold, {
+    Position = UDim2.fromOffset(18, 23),
+    Size = UDim2.new(1, -30, 0, 18),
+})
+
+local NavHolder = create("Frame", Sidebar, {
+    BackgroundTransparency = 1,
+    Position = UDim2.fromOffset(10, 50),
+    Size = UDim2.new(1, -20, 0, 176),
+})
+create("UIListLayout", NavHolder, {
+    Padding = UDim.new(0, 7),
+    SortOrder = Enum.SortOrder.LayoutOrder,
+})
+
+local Content = create("Frame", Main, {
+    Name = "Content",
+    BackgroundTransparency = 1,
+    Position = UDim2.fromOffset(174, 58),
+    Size = UDim2.new(1, -174, 1, -58),
+})
+
+local Footer = create("Frame", Sidebar, {
+    BackgroundTransparency = 1,
+    AnchorPoint = Vector2.new(0, 1),
+    Position = UDim2.new(0, 14, 1, -15),
+    Size = UDim2.new(1, -28, 0, 42),
+})
+addText(Footer, "LOCAL CLIENT", 9, Theme.Muted, Enum.Font.GothamBold, {
+    Position = UDim2.fromOffset(0, 0),
+    Size = UDim2.new(1, 0, 0, 15),
+})
+addText(Footer, player.DisplayName, 11, Theme.Text, Enum.Font.GothamMedium, {
+    Position = UDim2.fromOffset(0, 17),
+    Size = UDim2.new(1, 0, 0, 18),
+    TextTruncate = Enum.TextTruncate.AtEnd,
+})
+
+local FloatingButton = create("TextButton", ScreenGui, {
+    Name = "OpenBlueCore",
+    AnchorPoint = Vector2.new(0, 0.5),
+    Position = UDim2.new(0, 18, 0.5, 0),
+    Size = UDim2.fromOffset(48, 48),
+    BackgroundColor3 = Theme.Accent,
+    BorderSizePixel = 0,
+    Text = "B",
+    TextColor3 = Theme.Text,
+    TextSize = 20,
+    Font = Enum.Font.GothamBold,
+    Visible = false,
+    AutoButtonColor = false,
+})
+addCorner(FloatingButton, 14)
+addStroke(FloatingButton, Theme.AccentSoft, 0.15)
+
+local function addLog(message, kind)
+    local entry = {
+        Time = os.date("%H:%M:%S"),
+        Message = tostring(message),
+        Kind = kind or "info",
+    }
+    table.insert(State.Logs, 1, entry)
+    while #State.Logs > 30 do
+        table.remove(State.Logs)
+    end
+end
+
+addLog("BlueCore initialized for " .. player.Name, "success")
+
+local NavButtons = {}
+local renderTab
+
+local function makeNavButton(name, order)
+    local button = create("TextButton", NavHolder, {
+        Name = name .. "Button",
+        AutoButtonColor = false,
+        BackgroundColor3 = Theme.Surface,
+        BorderSizePixel = 0,
+        Size = UDim2.new(1, 0, 0, 37),
+        Text = "",
+        LayoutOrder = order,
+    })
+    addCorner(button, 9)
+    local indicator = create("Frame", button, {
+        BackgroundColor3 = Theme.Accent,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(0, 8),
+        Size = UDim2.fromOffset(3, 21),
+        Visible = false,
+    })
+    addCorner(indicator, 3)
+    local label = addText(button, name, 12, Theme.Muted, Enum.Font.GothamMedium, {
+        Position = UDim2.fromOffset(14, 0),
+        Size = UDim2.new(1, -20, 1, 0),
+    })
+    NavButtons[name] = { Button = button, Indicator = indicator, Label = label }
+    button.Activated:Connect(function()
+        if renderTab then renderTab(name) end
+    end)
+    button.MouseEnter:Connect(function()
+        if State.ActiveTab ~= name then
+            tween(button, 0.12, { BackgroundColor3 = Theme.SurfaceRaised })
+        end
+    end)
+    button.MouseLeave:Connect(function()
+        if State.ActiveTab ~= name then
+            tween(button, 0.12, { BackgroundColor3 = Theme.Surface })
+        end
+    end)
+end
+
+makeNavButton("Dashboard", 1)
+makeNavButton("Modules", 2)
+makeNavButton("Settings", 3)
+makeNavButton("Logs", 4)
+makeNavButton("About", 5)
+
+local function clearContent()
+    for _, child in ipairs(Content:GetChildren()) do
+        child:Destroy()
+    end
+end
+
+local function makePage(title, subtitle)
+    clearContent()
+    local page = create("ScrollingFrame", Content, {
+        Name = title:gsub("%W", "") .. "Page",
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        Position = UDim2.fromOffset(0, 0),
+        Size = UDim2.fromScale(1, 1),
+        CanvasSize = UDim2.fromOffset(0, 0),
+        ScrollBarThickness = 3,
+        ScrollBarImageColor3 = Theme.Accent,
+    })
+    addPadding(page, 24, 24, 22, 24)
+    local layout = create("UIListLayout", page, {
+        Padding = UDim.new(0, 14),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    })
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        page.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 46)
+    end)
+    local heading = create("Frame", page, {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 52),
+        LayoutOrder = 1,
+    })
+    addText(heading, title, 22, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(0, 0),
+        Size = UDim2.new(1, 0, 0, 28),
+    })
+    addText(heading, subtitle, 11, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(1, 30),
+        Size = UDim2.new(1, -2, 0, 18),
+    })
+    return page
+end
+
+local function makeCard(parent, height, order)
+    local card = create("Frame", parent, {
+        BackgroundColor3 = Theme.Surface,
+        BorderSizePixel = 0,
+        Size = UDim2.new(1, 0, 0, height),
+        LayoutOrder = order or 2,
+    })
+    addCorner(card, 12)
+    addStroke(card, Theme.Border, 0.35)
+    return card
+end
+
+local function makeActionButton(parent, title, callback, width)
+    local button = create("TextButton", parent, {
+        AutoButtonColor = false,
+        BackgroundColor3 = Theme.Accent,
+        BorderSizePixel = 0,
+        Size = UDim2.fromOffset(width or 130, 34),
+        Text = title,
+        TextColor3 = Theme.Text,
+        TextSize = 11,
+        Font = Enum.Font.GothamBold,
+    })
+    addCorner(button, 8)
+    button.MouseEnter:Connect(function() tween(button, 0.12, { BackgroundColor3 = Theme.AccentSoft }) end)
+    button.MouseLeave:Connect(function() tween(button, 0.12, { BackgroundColor3 = Theme.Accent }) end)
+    button.Activated:Connect(callback)
+    return button
+end
+
+local function makeToggle(parent, title, description, initialValue, onChanged, order)
+    local row = create("Frame", parent, {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 58),
+        LayoutOrder = order or 1,
+    })
+    addText(row, title, 12, Theme.Text, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(0, 5),
+        Size = UDim2.new(1, -70, 0, 20),
+    })
+    addText(row, description, 10, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(0, 27),
+        Size = UDim2.new(1, -70, 0, 20),
+        TextTruncate = Enum.TextTruncate.AtEnd,
+    })
+    local track = create("TextButton", row, {
+        AutoButtonColor = false,
+        BackgroundColor3 = initialValue and Theme.Accent or Theme.SurfaceRaised,
+        BorderSizePixel = 0,
+        AnchorPoint = Vector2.new(1, 0.5),
+        Position = UDim2.new(1, 0, 0.5, 0),
+        Size = UDim2.fromOffset(42, 24),
+        Text = "",
+    })
+    addCorner(track, 12)
+    local knob = create("Frame", track, {
+        BackgroundColor3 = Theme.Text,
+        BorderSizePixel = 0,
+        Position = initialValue and UDim2.fromOffset(21, 3) or UDim2.fromOffset(3, 3),
+        Size = UDim2.fromOffset(18, 18),
+    })
+    addCorner(knob, 9)
+    local value = initialValue
+    local function setValue(nextValue)
+        value = nextValue == true
+        tween(track, 0.14, { BackgroundColor3 = value and Theme.Accent or Theme.SurfaceRaised })
+        tween(knob, 0.14, { Position = value and UDim2.fromOffset(21, 3) or UDim2.fromOffset(3, 3) })
+        if onChanged then onChanged(value) end
+    end
+    track.Activated:Connect(function() setValue(not value) end)
+    return {
+        Frame = row,
+        Get = function() return value end,
+        Set = setValue,
+    }
+end
+
+local function renderDashboard()
+    local page = makePage("Dashboard", "A clean starting point for your own Roblox experience.")
+    local hero = makeCard(page, 112, 2)
+    hero.BackgroundColor3 = Theme.SurfaceRaised
+    addText(hero, "WELCOME BACK", 9, Theme.AccentSoft, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(17, 14),
+        Size = UDim2.new(1, -34, 0, 16),
+    })
+    addText(hero, "Your workspace is ready.", 18, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(17, 34),
+        Size = UDim2.new(1, -34, 0, 28),
+    })
+    addText(hero, "Build features here and connect them to systems in your own game.", 10, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(18, 67),
+        Size = UDim2.new(1, -36, 0, 24),
+        TextWrapped = true,
+    })
+
+    local status = makeCard(page, 82, 3)
+    addText(status, "SESSION STATUS", 9, Theme.Muted, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 11),
+        Size = UDim2.new(1, -32, 0, 16),
+    })
+    local sessionValue = addText(status, "Running locally", 14, Theme.Success, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(16, 34),
+        Size = UDim2.new(1, -32, 0, 22),
+    })
+    local pingValue = addText(status, "Client: " .. player.Name, 10, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(16, 57),
+        Size = UDim2.new(1, -32, 0, 15),
+    })
+
+    local quick = makeCard(page, 88, 4)
+    addText(quick, "QUICK ACTIONS", 9, Theme.Muted, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 10),
+        Size = UDim2.new(1, -32, 0, 16),
+    })
+    local logButton = makeActionButton(quick, "Add test log", function()
+        addLog("Test action completed. No game state was changed.", "success")
+        sessionValue.Text = "Test action completed"
+        sessionValue.TextColor3 = Theme.Success
+    end, 116)
+    logButton.Position = UDim2.fromOffset(16, 40)
+    local resetButton = makeActionButton(quick, "Reset status", function()
+        sessionValue.Text = "Running locally"
+        sessionValue.TextColor3 = Theme.Success
+        addLog("Dashboard status reset.", "info")
+    end, 116)
+    resetButton.Position = UDim2.fromOffset(142, 40)
+
+    local note = makeCard(page, 62, 5)
+    addText(note, "NEXT STEP", 9, Theme.AccentSoft, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(15, 8),
+        Size = UDim2.new(1, -30, 0, 15),
+    })
+    addText(note, "Add your own game systems as separate ModuleScripts.", 11, Theme.Text, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(15, 27),
+        Size = UDim2.new(1, -30, 0, 22),
+    })
+end
+
+local function renderModules()
+    local page = makePage("Modules", "Toggle local UI options and wire your own modules here.")
+    local card = makeCard(page, 222, 2)
+    addPadding(card, 16, 16, 12, 10)
+    create("UIListLayout", card, {
+        Padding = UDim.new(0, 4),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    })
+
+    addText(card, "BUILT-IN OPTIONS", 9, Theme.Muted, Enum.Font.GothamBold, {
+        Size = UDim2.new(1, 0, 0, 20),
+        LayoutOrder = 0,
+    })
+    makeToggle(card, "Demo module", "Example state toggle; does not modify the game.", State.DemoModule, function(value)
+        State.DemoModule = value
+        addLog("Demo module " .. (value and "enabled" or "disabled") .. ".", "info")
+    end, 1)
+    makeToggle(card, "Notifications", "Enable or disable local UI notification preference.", State.Notifications, function(value)
+        State.Notifications = value
+        addLog("Notifications " .. (value and "enabled" or "disabled") .. ".", "info")
+    end, 2)
+    makeToggle(card, "Compact mode", "Reserved for a compact layout in a future iteration.", State.CompactMode, function(value)
+        State.CompactMode = value
+        addLog("Compact mode " .. (value and "enabled" or "disabled") .. ".", "info")
+    end, 3)
+
+    local info = makeCard(page, 72, 3)
+    addText(info, "MODULE API", 9, Theme.AccentSoft, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(15, 10),
+        Size = UDim2.new(1, -30, 0, 15),
+    })
+    addText(info, "Use ModuleScripts + require() for features you create in your own place.", 10, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(15, 30),
+        Size = UDim2.new(1, -30, 0, 30),
+        TextWrapped = true,
+    })
+end
+
+local function renderSettings()
+    local page = makePage("Settings", "Interface preferences for this client session.")
+    local card = makeCard(page, 142, 2)
+    addPadding(card, 16, 16, 12, 10)
+    create("UIListLayout", card, {
+        Padding = UDim.new(0, 5),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    })
+    addText(card, "GENERAL", 9, Theme.Muted, Enum.Font.GothamBold, {
+        Size = UDim2.new(1, 0, 0, 20),
+        LayoutOrder = 0,
+    })
+    makeToggle(card, "Show notifications", "Controls the notification preference used by your modules.", State.Notifications, function(value)
+        State.Notifications = value
+        addLog("Notification preference updated.", "info")
+    end, 1)
+    makeToggle(card, "Compact mode", "Keeps a preference flag for your future compact layout.", State.CompactMode, function(value)
+        State.CompactMode = value
+        addLog("Compact layout preference updated.", "info")
+    end, 2)
+
+    local controls = makeCard(page, 86, 3)
+    addText(controls, "CONTROLS", 9, Theme.Muted, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 10),
+        Size = UDim2.new(1, -32, 0, 16),
+    })
+    addText(controls, "RightShift", 11, Theme.Text, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(16, 34),
+        Size = UDim2.fromOffset(90, 22),
+    })
+    addText(controls, "Open / close the interface", 10, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(110, 34),
+        Size = UDim2.new(1, -126, 0, 22),
+    })
+end
+
+local function renderLogs()
+    local page = makePage("Logs", "Recent activity generated by this UI session.")
+    local card = makeCard(page, 280, 2)
+    addPadding(card, 14, 14, 12, 12)
+    local list = create("ScrollingFrame", card, {
+        BackgroundTransparency = 1,
+        BorderSizePixel = 0,
+        Size = UDim2.fromScale(1, 1),
+        CanvasSize = UDim2.fromOffset(0, 0),
+        ScrollBarThickness = 3,
+        ScrollBarImageColor3 = Theme.Accent,
+    })
+    local layout = create("UIListLayout", list, {
+        Padding = UDim.new(0, 8),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    })
+    for index, entry in ipairs(State.Logs) do
+        local row = create("Frame", list, {
+            BackgroundColor3 = Theme.SurfaceRaised,
+            BorderSizePixel = 0,
+            Size = UDim2.new(1, -4, 0, 43),
+            LayoutOrder = index,
+        })
+        addCorner(row, 8)
+        local color = entry.Kind == "success" and Theme.Success or (entry.Kind == "warning" and Theme.Warning or Theme.AccentSoft)
+        create("Frame", row, {
+            BackgroundColor3 = color,
+            BorderSizePixel = 0,
+            Position = UDim2.fromOffset(0, 8),
+            Size = UDim2.fromOffset(3, 27),
+        })
+        addText(row, entry.Time, 9, Theme.Muted, Enum.Font.GothamMedium, {
+            Position = UDim2.fromOffset(12, 2),
+            Size = UDim2.fromOffset(58, 17),
+        })
+        addText(row, entry.Message, 10, Theme.Text, Enum.Font.Gotham, {
+            Position = UDim2.fromOffset(72, 2),
+            Size = UDim2.new(1, -84, 1, -4),
+            TextWrapped = true,
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        })
+    end
+    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+        list.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 8)
+    end)
+    list.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 8)
+
+    local clearButton = makeActionButton(page, "Clear logs", function()
+        State.Logs = {}
+        addLog("Log history cleared.", "info")
+        renderLogs()
+    end, 105)
+    clearButton.LayoutOrder = 3
+end
+
+local function renderAbout()
+    local page = makePage("About", "A lightweight UI foundation for your own Roblox project.")
+    local card = makeCard(page, 180, 2)
+    addText(card, "BLUECORE UI STARTER", 13, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 16),
+        Size = UDim2.new(1, -32, 0, 24),
+    })
+    addText(card, "Version 1.0.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(16, 43),
+        Size = UDim2.new(1, -32, 0, 18),
+    })
+    addText(card, "Built with Roblox Studio Luau. The starter includes navigation, responsive sizing, a draggable window, session logs, and example settings.", 11, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(16, 70),
+        Size = UDim2.new(1, -32, 0, 60),
+        TextWrapped = true,
+        TextYAlignment = Enum.TextYAlignment.Top,
+    })
+    addText(card, "No external code is downloaded or executed.", 10, Theme.Success, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(16, 142),
+        Size = UDim2.new(1, -32, 0, 20),
+    })
+end
+
+renderTab = function(name)
+    State.ActiveTab = name
+    for tabName, elements in pairs(NavButtons) do
+        local selected = tabName == name
+        tween(elements.Button, 0.12, {
+            BackgroundColor3 = selected and Theme.SurfaceRaised or Theme.Surface,
+        })
+        elements.Indicator.Visible = selected
+        elements.Label.TextColor3 = selected and Theme.Text or Theme.Muted
+        elements.Label.Font = selected and Enum.Font.GothamSemibold or Enum.Font.GothamMedium
+    end
+
+    if name == "Dashboard" then
+        renderDashboard()
+    elseif name == "Modules" then
+        renderModules()
+    elseif name == "Settings" then
+        renderSettings()
+    elseif name == "Logs" then
+        renderLogs()
+    elseif name == "About" then
+        renderAbout()
+    end
+end
+
+local function setOpen(isOpen)
+    State.IsOpen = isOpen
+    Overlay.Visible = isOpen
+    FloatingButton.Visible = not isOpen
+end
+
+MinimizeButton.Activated:Connect(function() setOpen(false) end)
+FloatingButton.Activated:Connect(function() setOpen(true) end)
+
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    if input.KeyCode == Enum.KeyCode.RightShift then
+        setOpen(not State.IsOpen)
+    end
+end)
+
+-- Drag the window from its header. Ignore clicks on header buttons.
+local dragging = false
+local dragStart
+local startPosition
+Header.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        local target = input.Target
+        if target == MinimizeButton then return end
+        dragging = true
+        dragStart = input.Position
+        startPosition = Main.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if not dragging then return end
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+    end
+end)
+
+renderTab("Dashboard")
+print("[BlueCore] UI initialized for " .. player.Name .. ". Press RightShift to toggle.")
