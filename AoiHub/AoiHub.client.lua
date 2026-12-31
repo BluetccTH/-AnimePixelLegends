@@ -778,7 +778,7 @@ FloatingButton.ZIndex = 100
 
 local function getPointerPosition()
     if logoPressInput and logoPressInput.UserInputType == Enum.UserInputType.MouseButton1 then
-        -- ScreenGui.IgnoreGuiInset is true, so screen coordinates match GUI coordinates.
+        -- ScreenInsets.None makes the GUI origin match GetMouseLocation() at screen (0, 0).
         return UserInputService:GetMouseLocation()
     elseif logoPressInput and logoPressInput.UserInputType == Enum.UserInputType.Touch then
         -- Touch InputObjects update Position while the touch is held.
