@@ -20,7 +20,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local GUI_NAME = "AoiHubUI"
-local SCRIPT_VERSION = "2.2.0"
+local SCRIPT_VERSION = "2.3.0"
 
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
@@ -46,14 +46,14 @@ local Theme = {
     SurfaceRaised = Color3.fromRGB(234, 241, 255),
     SurfaceHover = Color3.fromRGB(224, 234, 255),
     Border = Color3.fromRGB(202, 216, 243),
-    Text = Color3.fromRGB(47, 59, 88),
-    Muted = Color3.fromRGB(119, 133, 164),
-    Accent = Color3.fromRGB(132, 160, 255),
-    AccentSoft = Color3.fromRGB(190, 174, 255),
+    Text = Color3.fromRGB(33, 47, 74),
+    Muted = Color3.fromRGB(79, 94, 124),
+    Accent = Color3.fromRGB(153, 176, 255),
+    AccentSoft = Color3.fromRGB(105, 86, 170),
     Pink = Color3.fromRGB(247, 169, 205),
-    Success = Color3.fromRGB(89, 169, 145),
-    Warning = Color3.fromRGB(216, 155, 83),
-    Danger = Color3.fromRGB(239, 143, 178),
+    Success = Color3.fromRGB(41, 124, 91),
+    Warning = Color3.fromRGB(151, 91, 28),
+    Danger = Color3.fromRGB(190, 68, 107),
 }
 
 
@@ -61,6 +61,7 @@ local Theme = {
 local State = {
     ActiveTab = "Dashboard",
     IsOpen = false,
+    Language = "th",
     GuideInputs = {
         Chapter = "1",
         Difficulty = "1",
@@ -103,10 +104,51 @@ local function addPadding(parent, left, right, top, bottom)
     })
 end
 
+
+local UI_TH = {
+    ["Dashboard"] = "หน้าหลัก",
+    ["Smart Guide"] = "คู่มืออัจฉริยะ",
+    ["A little helper for your Anime Pixel Legends journey."] = "ผู้ช่วยตัวน้อยสำหรับการผจญภัยใน Anime Pixel Legends",
+    ["AOI'S LITTLE ASSISTANT  ♡"] = "ผู้ช่วยตัวน้อยของ AOI  ♡",
+    ["Let's make your next step easy!"] = "มาทำให้ขั้นตอนต่อไปง่ายขึ้นกัน!",
+    ["Story, Gear and Skill Tree suggestions — updated while you type."] = "คำแนะนำ Story, Gear และ Skill Tree จะอัปเดตขณะพิมพ์",
+    ["YOUR SMART GUIDE"] = "คู่มืออัจฉริยะของคุณ",
+    ["One place for live level, gear and XP estimates."] = "รวมการคำนวณเลเวล อุปกรณ์ และ XP ไว้ในที่เดียว",
+    ["Open Guide  ✧"] = "เปิดคู่มือ  ✧",
+    ["♡  Calculations are local estimates based on the checked-in game dump."] = "♡  ผลคำนวณเป็นค่าประมาณจากข้อมูลเกมที่บันทึกไว้",
+    ["Edit a value and Aoi updates the estimates automatically."] = "แก้ไขค่า แล้ว Aoi จะคำนวณผลลัพธ์ให้อัตโนมัติ",
+    ["SMART SUGGESTIONS"] = "คำแนะนำอัจฉริยะ",
+    ["Story: checking map reference…"] = "Story: กำลังตรวจสอบระดับแผนที่…",
+    ["Gear: checking upgrade estimate…"] = "Gear: กำลังคำนวณค่าอัปเกรด…",
+    ["Skill Tree: checking XP progress…"] = "Skill Tree: กำลังตรวจสอบ XP…",
+    ["STORY PROGRESS"] = "ความคืบหน้าเนื้อเรื่อง",
+    ["CHAPTER 1–13"] = "บทที่ 1–13",
+    ["DIFFICULTY 1–4"] = "ระดับความยาก 1–4",
+    ["PLAYER LEVEL"] = "เลเวลผู้เล่น",
+    ["Calculating map reference…"] = "กำลังคำนวณระดับแผนที่…",
+    ["Level comparison is informational, not a combat-power guarantee."] = "ข้อมูลเปรียบเทียบเลเวลเท่านั้น ไม่ใช่การรับประกันพลังต่อสู้",
+    ["GEAR PLANNER"] = "วางแผนอุปกรณ์",
+    ["RARITY 1–8"] = "ระดับหายาก 1–8",
+    ["GEAR LEVEL 0–10"] = "เลเวลอุปกรณ์ 0–10",
+    ["Calculating upgrade and salvage estimate…"] = "กำลังคำนวณค่าอัปเกรดและแลกคืน…",
+    ["Limited / Secret, crafted items, gifts and perfect X-grade gear are marked protected by the game's own warning."] = "เกมระบุว่า Limited / Secret, ไอเทมคราฟต์, ของขวัญ และอุปกรณ์ X-grade สมบูรณ์จะได้รับการปกป้อง",
+    ["SKILL TREE PLANNER"] = "วางแผน Skill Tree",
+    ["TOTAL SKILL XP"] = "XP ของ Skill Tree ทั้งหมด",
+    ["Calculating Skill Tree progress…"] = "กำลังคำนวณความคืบหน้า Skill Tree…",
+    ["Unlock level 80 · Maximum 12 points · Reset cost 25,000 gems (dump reference)."] = "ปลดล็อกเลเวล 80 · สูงสุด 12 แต้ม · รีเซ็ต 25,000 Gems (ตามข้อมูลดัมป์)",
+    ["Auto-update is local only. Aoi Hub does not read inventory, change game settings, invoke remotes or automate combat / farming / quests."] = "การคำนวณอัตโนมัติทำงานในเครื่องเท่านั้น Aoi Hub ไม่อ่านคลังไอเทม ไม่เปลี่ยนการตั้งค่าเกม ไม่เรียก Remote และไม่เล่นต่อสู้ / ฟาร์ม / เควสต์แทนผู้เล่น",
+}
+local function localizeText(value)
+    if State.Language == "th" and type(value) == "string" then
+        return UI_TH[value] or value
+    end
+    return value
+end
+
 local function addText(parent, value, size, color, font, properties)
     local props = {
         BackgroundTransparency = 1,
-        Text = value,
+        Text = localizeText(value),
         TextColor3 = color or Theme.Text,
         TextSize = size or 14,
         Font = font or Enum.Font.Gotham,
@@ -317,12 +359,37 @@ local VersionDot = create("Frame", VersionPill, {
     ZIndex = 5,
 })
 addCorner(VersionDot, 3)
-addText(VersionPill, "RUNNING  ·  v" .. SCRIPT_VERSION, 8, Theme.Text, Enum.Font.GothamBold, {
+addText(VersionPill, (State.Language == "th" and "กำลังทำงาน · v" or "RUNNING · v") .. SCRIPT_VERSION, 8, Theme.Text, Enum.Font.GothamBold, {
     Position = UDim2.fromOffset(20, 0),
     Size = UDim2.new(1, -25, 1, 0),
     TextXAlignment = Enum.TextXAlignment.Center,
     ZIndex = 5,
 })
+
+local LanguageButton = create("TextButton", Header, {
+    Name = "LanguageSwitch",
+    AutoButtonColor = false,
+    BackgroundColor3 = Theme.SurfaceRaised,
+    BorderSizePixel = 0,
+    Position = UDim2.fromOffset(600, 14),
+    Size = UDim2.fromOffset(82, 30),
+    Text = State.Language == "th" and "✓ TH / EN" or "TH / ✓ EN",
+    TextColor3 = Theme.Text,
+    TextSize = 8,
+    Font = Enum.Font.GothamBold,
+    ZIndex = 4,
+})
+addCorner(LanguageButton, 10)
+addStroke(LanguageButton, Theme.Border, 0.28)
+local LanguageScale = create("UIScale", LanguageButton, { Scale = 1 })
+LanguageButton.MouseEnter:Connect(function()
+    tween(LanguageScale, 0.14, { Scale = 1.05 })
+    tween(LanguageButton, 0.14, { BackgroundColor3 = Theme.SurfaceHover })
+end)
+LanguageButton.MouseLeave:Connect(function()
+    tween(LanguageScale, 0.16, { Scale = 1 })
+    tween(LanguageButton, 0.16, { BackgroundColor3 = Theme.SurfaceRaised })
+end)
 
 
 -- Compact Windows-style title-bar controls, centered as small rounded rectangles.
@@ -558,7 +625,7 @@ local function makeActionButton(parent, title, callback, width)
         BackgroundColor3 = Theme.Accent,
         BorderSizePixel = 0,
         Size = UDim2.fromOffset(width or 130, 34),
-        Text = title,
+        Text = localizeText(title),
         TextColor3 = Theme.Text,
         TextSize = 11,
         Font = Enum.Font.GothamBold,
@@ -658,7 +725,7 @@ local function renderSmartGuide()
             Size = UDim2.fromOffset(width, 32),
             ClearTextOnFocus = false,
             Text = tostring((stateKey and State.GuideInputs[stateKey]) or defaultText),
-            PlaceholderText = labelText,
+            PlaceholderText = localizeText(labelText),
             TextColor3 = Theme.Text,
             PlaceholderColor3 = Theme.Muted,
             TextSize = 12,
@@ -944,6 +1011,16 @@ renderTab = function(name)
         renderSmartGuide()
     end
 end
+
+LanguageButton.Activated:Connect(function()
+    State.Language = State.Language == "th" and "en" or "th"
+    LanguageButton.Text = State.Language == "th" and "✓ TH / EN" or "TH / ✓ EN"
+    local versionLabel = VersionPill:FindFirstChildWhichIsA("TextLabel")
+    if versionLabel then
+        versionLabel.Text = (State.Language == "th" and "กำลังทำงาน · v" or "RUNNING · v") .. SCRIPT_VERSION
+    end
+    renderTab(State.ActiveTab)
+end)
 
 local transitionId = 0
 local NORMAL_WINDOW_SIZE = UDim2.fromOffset(760, 490)
