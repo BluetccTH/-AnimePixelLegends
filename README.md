@@ -1,24 +1,22 @@
-# Aoi Hub
+# Aoi Hub — UI Only
 
-A dark-blue standalone Roblox LocalScript for an experience you own or administer.
+A standalone Roblox LocalScript containing only the Aoi Hub interface shell.
 
-## Features
+## Included UI
 
-- **Fly:** WASD to move, Space to rise, Ctrl to descend. Fly speed: 20–120.
-- **Movement:** Walk Speed: 16–100; Jump Power: 50–150.
-- **Player ESP / X-Ray:** Local Highlight through geometry with display name, username and distance.
-- **Player Teleport:** Current-server player list and local teleport beside the selected player.
-- **UI:** Floating open button, close button, RightShift toggle, and viewport scaling.
+- Dark blue / black theme with the existing Aoi Hub logo.
+- Centered window with subtle gradient, borders and rounded corners.
+- Close button and floating reopen button.
+- RightShift keyboard toggle.
+- Draggable window (mouse and touch).
+- Responsive scaling based on the current viewport.
+- Logo fallback letter when the image does not load.
 
-## Single-file installation
+## Installation
 
-1. Open Roblox Studio and open your own experience.
-2. Put `AoiHub/AoiHub.client.lua` in `StarterPlayer > StarterPlayerScripts` as a **LocalScript**.
-3. Press Play to test.
+1. Open your Roblox experience in Roblox Studio.
+2. Insert a **LocalScript** into `StarterPlayer > StarterPlayerScripts`.
+3. Paste the contents of `AoiHub/AoiHub.client.lua`.
+4. Press Play.
 
-No additional RemoteEvent or ServerScript is required for this standalone edition.
-
-## Important limitations
-
-This is a client-side utility for an experience you own or administer. The server may override WalkSpeed/JumpPower, reject client movement, or correct a client-side teleport. A LocalScript cannot provide server-authoritative multiplayer permissions or guarantee these changes against server validation. For production multiplayer controls, use server-side validation.
-
+This UI-only build does not include Fly, movement modification, ESP, player scanning, teleportation, RemoteEvents, or server scripts.
