@@ -14,7 +14,7 @@ A polished Luau LocalScript UI framework for Roblox experiences you own or are a
 
 The logo image supplied for this project is kept in the repository at:
 
-`BlueCore/Gs0Uq1SWYYEomzrDHSqAOsWUYBBAHzo_jod4DPE6JqgZEimasi9yhLsRLyCxG4-pM9gvgh4ZXKCHbUcmzPtoJHtqEYmix-qykAfKgWdkTvj8UB0pClQu4WO4a_8SCcC8WOnlYwy5c3tWSAQJOEMPWyQehVxuUMv0KuKa--pmcmwFe1jZlAO16ANjDtqZYeMp.jpg`
+`AoiHub/logo.jpg`
 
 Roblox UI image properties require a Roblox image asset ID, not a raw GitHub URL.
 
