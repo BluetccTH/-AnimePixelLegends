@@ -3,7 +3,7 @@
     Version: 3.3.0
     Install: StarterPlayer > StarterPlayerScripts as a LocalScript
 
-    UI shell only: no gameplay controls, player scanning, ESP, or teleport.
+    UI shell only: no gameplay controls or character features are included.
     Includes a draggable main panel and draggable floating reopen button.
 ]]
 
