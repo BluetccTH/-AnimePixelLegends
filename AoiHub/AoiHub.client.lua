@@ -320,7 +320,8 @@ addText(Footer, player.DisplayName, 11, Theme.Text, Enum.Font.GothamMedium, {
 local FloatingButton = create("ImageButton", ScreenGui, {
     Name = "OpenAoiHub",
     AnchorPoint = Vector2.new(0.5, 0.5),
-    Position = UDim2.new(0, 46, 0.5, 0),
+    -- Default location: top-center, easy to spot without hugging either edge.
+    Position = UDim2.new(0.5, 0, 0, 66),
     Size = UDim2.fromOffset(56, 56),
     BackgroundColor3 = Theme.Accent,
     BorderSizePixel = 0,
@@ -940,4 +941,4 @@ end)
 
 renderTab("Dashboard")
 setOpen(true) -- Show the draggable floating logo from the first frame.
-print("[Aoi Hub] v1.2.0 loaded for " .. player.Name .. ". Logo drag: cursor-centered, inset-free coordinates. Press RightShift to toggle.")
+print("[Aoi Hub] v1.2.1 loaded for " .. player.Name .. ". Floating logo starts at top-center and remains draggable. Press RightShift to toggle.")
