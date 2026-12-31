@@ -224,20 +224,6 @@ addText(Header, "ANIME PIXEL LEGENDS", 9, Theme.Muted, Enum.Font.GothamMedium, {
 })
 
 local HeaderStatus = create("Frame", Header, {
-    Position = UDim2.fromOffset(20, 8),
-    Size = UDim2.fromOffset(54, 20),
-})
-addText(Header, "CORE", 18, Theme.AccentSoft, Enum.Font.GothamBold, {
-    Position = UDim2.fromOffset(75, 8),
-    Size = UDim2.fromOffset(58, 20),
-})
-addText(Header, "STUDIO FRAMEWORK", 9, Theme.Muted, Enum.Font.GothamMedium, {
-    Position = UDim2.fromOffset(21, 30),
-    Size = UDim2.fromOffset(145, 15),
-    TextTransparency = 0.1,
-})
-
-local HeaderStatus = create("Frame", Header, {
     BackgroundColor3 = Color3.fromRGB(20, 48, 43),
     BorderSizePixel = 0,
     Position = UDim2.new(1, -126, 0, 17),
