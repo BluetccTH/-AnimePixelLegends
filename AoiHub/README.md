@@ -56,6 +56,10 @@ The Auto-Salvage warning remains a safety note. Aoi Hub does not control the gam
 
 Aoi Hub automates only local calculations, input validation and recommendations. It does **not** automate gameplay actions such as farming, combat, raid / quest progression, teleporting or clicking gameplay controls. It does not read live inventory or player data, change game settings, invoke remotes or load external code.
 
+## Third-party source review
+
+The supplied Mystrix Hub loader remains a separate upstream reference. It is obfuscated and is not embedded or executed by Aoi Hub. See [INTEGRATION_REVIEW.md](./INTEGRATION_REVIEW.md) for the review and integration decision.
+
 ## Data limits
 
 Calculations use player-entered values plus static formulas from the checked-in AnimePixelLegends dump. The dump is a snapshot and may differ from later game updates. The displayed version is an embedded build label, not a live GitHub update check.
