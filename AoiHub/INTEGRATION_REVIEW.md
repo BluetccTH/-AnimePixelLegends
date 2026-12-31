@@ -27,16 +27,18 @@ The repository tree contains game-specific entries (for example, `BeASoccerLegen
 
 The Aoi Hub build now includes its own native appearance controls; the Mystrix source remains separate:
 
-- Version: **2.4.0**
+- Version: **2.5.0**
 - Thai / English interface
 - One-click light / dark theme switch
+- Manual Team Builder (six user-entered fighter slots)
+- Manual Code Tracker (six user-entered codes and redeemed status)
 - Higher-contrast typography for both themes
 - Story, Gear and Skill Tree local calculators
 - Session-only planner input memory
 - Running-script version label
 - Draggable launcher and compact window controls
 
-No Mystrix module, remote call, executor API, external code loader, or gameplay automation was added. The theme system is implemented locally in Aoi Hub and does not depend on the Mystrix loader.
+No Mystrix module, remote call, executor API, external code loader, or gameplay automation was added. The theme system and new Toolkit utilities are implemented locally in Aoi Hub and do not depend on the Mystrix loader. Team and code fields are user-entered session notes; they do not inspect or modify live game state.
 
 ## Rebuild & Integrate plan
 
@@ -46,6 +48,8 @@ To integrate any specific Mystrix feature, first obtain one of:
 2. A feature specification that documents its UI, inputs, outputs, dependencies, and intended behavior.
 
 Then each feature can be reviewed and reimplemented independently in Aoi Hub. Only behavior that is understandable, authorized for the target experience, and safe to run locally should be considered. UI appearance and ordinary local utilities can be recreated without copying protected implementation code.
+
+For this build, Aoi Hub added a small subset of manual utilities inspired by the public feature categories: a six-slot Team Builder and a six-entry Code Tracker. They are organizers only and do not automate summoning, battle, raids, claiming, redemption, or inventory operations.
 
 ## Review limitations
 
