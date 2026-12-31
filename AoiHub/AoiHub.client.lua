@@ -39,20 +39,23 @@ for _, child in ipairs(playerGui:GetChildren()) do
 end
 
 local Theme = {
-    -- macOS-inspired graphite glass with a cool blue Aoi accent.
-    Background = Color3.fromRGB(20, 22, 29),
-    Surface = Color3.fromRGB(28, 31, 40),
-    SurfaceRaised = Color3.fromRGB(39, 43, 54),
-    SurfaceHover = Color3.fromRGB(51, 56, 69),
-    Border = Color3.fromRGB(76, 82, 98),
-    Text = Color3.fromRGB(247, 248, 252),
-    Muted = Color3.fromRGB(164, 170, 184),
-    Accent = Color3.fromRGB(103, 132, 255),
-    AccentSoft = Color3.fromRGB(157, 176, 255),
-    Success = Color3.fromRGB(48, 209, 88),
-    Warning = Color3.fromRGB(255, 189, 46),
-    Danger = Color3.fromRGB(232, 72, 82),
+    -- Cute anime pastel: airy blue, soft lavender and a little sakura pink.
+    Background = Color3.fromRGB(241, 246, 255),
+    Surface = Color3.fromRGB(255, 255, 255),
+    SurfaceRaised = Color3.fromRGB(234, 241, 255),
+    SurfaceHover = Color3.fromRGB(224, 234, 255),
+    Border = Color3.fromRGB(202, 216, 243),
+    Text = Color3.fromRGB(47, 59, 88),
+    Muted = Color3.fromRGB(119, 133, 164),
+    Accent = Color3.fromRGB(132, 160, 255),
+    AccentSoft = Color3.fromRGB(190, 174, 255),
+    Pink = Color3.fromRGB(247, 169, 205),
+    Success = Color3.fromRGB(89, 169, 145),
+    Warning = Color3.fromRGB(216, 155, 83),
+    Danger = Color3.fromRGB(239, 143, 178),
 }
+
+
 
 local State = {
     ActiveTab = "Dashboard",
@@ -130,7 +133,7 @@ local ScreenGui = create("ScreenGui", playerGui, {
 local Overlay = create("Frame", ScreenGui, {
     Name = "Overlay",
     BackgroundColor3 = Color3.new(0, 0, 0),
-    BackgroundTransparency = 0.42,
+    BackgroundTransparency = 0.62,
     BorderSizePixel = 0,
     Size = UDim2.fromScale(1, 1),
     Visible = false,
@@ -141,8 +144,8 @@ local MainShadow = create("Frame", Overlay, {
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.new(0.5, 0, 0.5, 9),
     Size = UDim2.fromOffset(774, 504),
-    BackgroundColor3 = Color3.fromRGB(0, 0, 0),
-    BackgroundTransparency = 0.42,
+    BackgroundColor3 = Color3.fromRGB(105, 125, 176),
+    BackgroundTransparency = 0.74,
     BorderSizePixel = 0,
 })
 addCorner(MainShadow, 22)
@@ -160,13 +163,13 @@ addCorner(Main, 21)
 addStroke(Main, Theme.Border, 0.18)
 create("UIGradient", Main, {
     Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(31, 34, 45)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(17, 19, 26)),
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(237, 243, 255)),
     }),
     Rotation = 90,
 })
 
-local mainConstraint = create("UISizeConstraint", Main, {
+create("UISizeConstraint", Main, {
     MinSize = Vector2.new(330, 300),
     MaxSize = Vector2.new(900, 620),
 })
@@ -196,10 +199,11 @@ local Header = create("Frame", Main, {
     Size = UDim2.new(1, 0, 0, 58),
 })
 addCorner(Header, 20)
+addStroke(Header, Theme.Border, 0.58)
 create("UIGradient", Header, {
     Color = ColorSequence.new(
-        Color3.fromRGB(42, 46, 59),
-        Color3.fromRGB(28, 31, 40)
+        Color3.fromRGB(239, 244, 255),
+        Color3.fromRGB(226, 235, 255)
     ),
     Rotation = 90,
 })
@@ -210,7 +214,7 @@ create("Frame", Header, {
     Size = UDim2.new(1, 0, 0, 16),
 })
 
-local AccentBar = create("Frame", Header, {
+create("Frame", Header, {
     BackgroundColor3 = Theme.Accent,
     BorderSizePixel = 0,
     Size = UDim2.new(0, 4, 1, -20),
@@ -248,11 +252,45 @@ addText(Header, "HUB", 18, Theme.AccentSoft, Enum.Font.GothamBold, {
     Position = UDim2.fromOffset(106, 8),
     Size = UDim2.fromOffset(43, 20),
 })
-addText(Header, "ANIME PIXEL LEGENDS", 9, Theme.Muted, Enum.Font.GothamMedium, {
+addText(Header, "ANIME PIXEL LEGENDS  ·  v2.1.0", 8, Theme.Muted, Enum.Font.GothamMedium, {
     Position = UDim2.fromOffset(64, 30),
-    Size = UDim2.fromOffset(150, 15),
+    Size = UDim2.fromOffset(190, 15),
     TextTransparency = 0.1,
 })
+
+local function addHeaderSparkle(symbol, x, y, color, duration, delayTime, size)
+    local sparkle = create("TextLabel", Header, {
+        Name = "HeaderSparkle",
+        BackgroundTransparency = 1,
+        Position = UDim2.fromOffset(x, y),
+        Size = UDim2.fromOffset(size, size),
+        Text = symbol,
+        TextColor3 = color,
+        TextTransparency = 0.62,
+        TextSize = size,
+        Font = Enum.Font.GothamBold,
+        TextXAlignment = Enum.TextXAlignment.Center,
+        TextYAlignment = Enum.TextYAlignment.Center,
+        Rotation = -12,
+        ZIndex = 3,
+    })
+    local shimmer = TweenService:Create(
+        sparkle,
+        TweenInfo.new(duration, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true, delayTime),
+        {
+            TextTransparency = 0.08,
+            Rotation = 14,
+            Position = UDim2.fromOffset(x, y - 4),
+        }
+    )
+    shimmer:Play()
+    return sparkle
+end
+
+addHeaderSparkle("✦", 278, 13, Theme.Accent, 1.55, 0.05, 15)
+addHeaderSparkle("♡", 319, 25, Theme.Pink, 1.85, 0.28, 16)
+addHeaderSparkle("✧", 361, 12, Theme.AccentSoft, 1.7, 0.52, 17)
+
 
 -- Compact Windows-style title-bar controls, centered as small rounded rectangles.
 -- The X hides the window but never destroys the ScreenGui or its stored state.
@@ -272,9 +310,11 @@ local function makeTitleBarButton(name, symbol, rightOffset, isClose)
         TextXAlignment = Enum.TextXAlignment.Center,
         TextYAlignment = Enum.TextYAlignment.Center,
     })
-    addCorner(button, 7)
+    addCorner(button, 8)
+    local controlScale = create("UIScale", button, { Scale = 1 })
 
     button.MouseEnter:Connect(function()
+        tween(controlScale, 0.14, { Scale = 1.06 })
         tween(button, 0.12, {
             BackgroundTransparency = 0,
             TextColor3 = Theme.Text,
@@ -282,6 +322,7 @@ local function makeTitleBarButton(name, symbol, rightOffset, isClose)
     end)
 
     button.MouseLeave:Connect(function()
+        tween(controlScale, 0.16, { Scale = 1 })
         tween(button, 0.16, {
             BackgroundTransparency = 1,
             TextColor3 = Theme.Muted,
@@ -303,8 +344,8 @@ local Sidebar = create("Frame", Main, {
 })
 create("UIGradient", Sidebar, {
     Color = ColorSequence.new(
-        Color3.fromRGB(31, 34, 44),
-        Color3.fromRGB(25, 28, 36)
+        Color3.fromRGB(246, 248, 255),
+        Color3.fromRGB(234, 241, 255)
     ),
     Rotation = 90,
 })
@@ -325,7 +366,7 @@ addText(Sidebar, "WORKSPACE", 9, Theme.Muted, Enum.Font.GothamBold, {
 local NavHolder = create("Frame", Sidebar, {
     BackgroundTransparency = 1,
     Position = UDim2.fromOffset(10, 50),
-    Size = UDim2.new(1, -20, 0, 150),
+    Size = UDim2.new(1, -20, 0, 88),
 })
 create("UIListLayout", NavHolder, {
     Padding = UDim.new(0, 7),
@@ -339,21 +380,7 @@ local Content = create("Frame", Main, {
     Size = UDim2.new(1, -174, 1, -58),
 })
 
-local Footer = create("Frame", Sidebar, {
-    BackgroundTransparency = 1,
-    AnchorPoint = Vector2.new(0, 1),
-    Position = UDim2.new(0, 14, 1, -15),
-    Size = UDim2.new(1, -28, 0, 42),
-})
-addText(Footer, "LOCAL CLIENT", 9, Theme.Muted, Enum.Font.GothamBold, {
-    Position = UDim2.fromOffset(0, 0),
-    Size = UDim2.new(1, 0, 0, 15),
-})
-addText(Footer, player.DisplayName, 11, Theme.Text, Enum.Font.GothamMedium, {
-    Position = UDim2.fromOffset(0, 17),
-    Size = UDim2.new(1, 0, 0, 18),
-    TextTruncate = Enum.TextTruncate.AtEnd,
-})
+
 
 local FloatingButton = create("ImageButton", ScreenGui, {
     Name = "OpenAoiHub",
@@ -369,9 +396,19 @@ local FloatingButton = create("ImageButton", ScreenGui, {
     Visible = false,
     AutoButtonColor = false,
 })
-addCorner(FloatingButton, 11)
-addStroke(FloatingButton, Theme.AccentSoft, 0.2)
+addCorner(FloatingButton, 13)
+local LauncherStroke = addStroke(FloatingButton, Theme.AccentSoft, 0.08)
 local LauncherScale = create("UIScale", FloatingButton, { Scale = 1 })
+FloatingButton.MouseEnter:Connect(function()
+    tween(LauncherScale, 0.16, { Scale = 1.06 })
+    tween(LauncherStroke, 0.16, { Transparency = 0, Color = Theme.Pink })
+end)
+FloatingButton.MouseLeave:Connect(function()
+    if not logoMoved then
+        tween(LauncherScale, 0.16, { Scale = 1 })
+    end
+    tween(LauncherStroke, 0.16, { Transparency = 0.08, Color = Theme.AccentSoft })
+end)
 
 
 
@@ -419,7 +456,6 @@ end
 
 makeNavButton("Dashboard", 1)
 makeNavButton("Smart Guide", 2)
-makeNavButton("About", 3)
 
 local function clearContent()
     for _, child in ipairs(Content:GetChildren()) do
@@ -470,8 +506,15 @@ local function makeCard(parent, height, order)
         Size = UDim2.new(1, 0, 0, height),
         LayoutOrder = order or 2,
     })
-    addCorner(card, 12)
-    addStroke(card, Theme.Border, 0.35)
+    addCorner(card, 16)
+    addStroke(card, Theme.Border, 0.36)
+    create("UIGradient", card, {
+        Color = ColorSequence.new(
+            Color3.fromRGB(255, 255, 255),
+            Color3.fromRGB(246, 248, 255)
+        ),
+        Rotation = 90,
+    })
     return card
 end
 
@@ -486,9 +529,16 @@ local function makeActionButton(parent, title, callback, width)
         TextSize = 11,
         Font = Enum.Font.GothamBold,
     })
-    addCorner(button, 8)
-    button.MouseEnter:Connect(function() tween(button, 0.12, { BackgroundColor3 = Theme.AccentSoft }) end)
-    button.MouseLeave:Connect(function() tween(button, 0.12, { BackgroundColor3 = Theme.Accent }) end)
+    addCorner(button, 11)
+    local buttonScale = create("UIScale", button, { Scale = 1 })
+    button.MouseEnter:Connect(function()
+        tween(button, 0.14, { BackgroundColor3 = Theme.AccentSoft })
+        tween(buttonScale, 0.14, { Scale = 1.035 })
+    end)
+    button.MouseLeave:Connect(function()
+        tween(button, 0.16, { BackgroundColor3 = Theme.Accent })
+        tween(buttonScale, 0.16, { Scale = 1 })
+    end)
     button.Activated:Connect(callback)
     return button
 end
@@ -496,73 +546,68 @@ end
 
 
 local function renderDashboard()
-    local page = makePage("Dashboard", "Aoi Hub keeps the useful tools together and handles the calculations for you.")
+    local page = makePage("Dashboard", "A little helper for your Anime Pixel Legends journey.")
 
-    local hero = makeCard(page, 118, 2)
+    local hero = makeCard(page, 150, 2)
     hero.BackgroundColor3 = Theme.SurfaceRaised
-    addText(hero, "AOI SMART ASSIST", 9, Theme.AccentSoft, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(17, 13),
-        Size = UDim2.new(1, -34, 0, 16),
+    local heroGradient = hero:FindFirstChildOfClass("UIGradient")
+    if heroGradient then
+        heroGradient.Color = ColorSequence.new(
+            Color3.fromRGB(233, 242, 255),
+            Color3.fromRGB(246, 237, 255)
+        )
+    end
+
+    addText(hero, "AOI'S LITTLE ASSISTANT  ♡", 9, Theme.Accent, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(18, 17),
+        Size = UDim2.new(1, -36, 0, 17),
     })
-    addText(hero, "Your next step, simplified.", 19, Theme.Text, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(17, 34),
-        Size = UDim2.new(1, -34, 0, 29),
+    addText(hero, "Let's make your next step easy!", 19, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(18, 43),
+        Size = UDim2.new(1, -36, 0, 29),
     })
-    addText(hero, "Live estimates update as soon as you edit your chapter, level, gear or XP.", 10, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(18, 70),
-        Size = UDim2.new(1, -36, 0, 31),
+    addText(hero, "Story, Gear and Skill Tree suggestions — updated while you type.", 10, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(19, 81),
+        Size = UDim2.new(1, -38, 0, 32),
         TextWrapped = true,
         TextYAlignment = Enum.TextYAlignment.Top,
     })
 
-    local assist = makeCard(page, 130, 3)
-    addText(assist, "SMART GUIDE", 10, Theme.Text, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(16, 12),
-        Size = UDim2.new(1, -32, 0, 18),
+    local tinyStar = addText(hero, "✦", 27, Theme.Pink, Enum.Font.GothamBold, {
+        AnchorPoint = Vector2.new(1, 0),
+        Position = UDim2.new(1, -18, 0, 12),
+        Size = UDim2.fromOffset(34, 34),
+        TextXAlignment = Enum.TextXAlignment.Center,
     })
-    addText(assist, "• Story map reference and level-gap check\n• Gear upgrade / salvage estimates\n• Skill Tree XP and unlock progress", 10, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(16, 38),
-        Size = UDim2.new(1, -32, 0, 58),
+    local starPulse = TweenService:Create(
+        tinyStar,
+        TweenInfo.new(1.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+        { TextTransparency = 0.12, Rotation = 18 }
+    )
+    starPulse:Play()
+
+    local guideCard = makeCard(page, 104, 3)
+    addText(guideCard, "YOUR SMART GUIDE", 10, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(17, 16),
+        Size = UDim2.new(1, -180, 0, 18),
+    })
+    addText(guideCard, "One place for live level, gear and XP estimates.", 10, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(17, 42),
+        Size = UDim2.new(1, -185, 0, 32),
         TextWrapped = true,
-        TextYAlignment = Enum.TextYAlignment.Top,
     })
-    local openGuide = makeActionButton(assist, "Open Smart Guide", function()
+    local openGuide = makeActionButton(guideCard, "Open Guide  ✧", function()
         renderTab("Smart Guide")
     end, 142)
-    openGuide.Position = UDim2.fromOffset(16, 91)
+    openGuide.AnchorPoint = Vector2.new(1, 0.5)
+    openGuide.Position = UDim2.new(1, -16, 0.5, 0)
 
-    local status = makeCard(page, 86, 4)
-    addText(status, "LOCAL ASSISTANT", 9, Theme.Muted, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(16, 11),
-        Size = UDim2.new(1, -32, 0, 16),
-    })
-    addText(status, "Ready · Live calculation mode", 13, Theme.Success, Enum.Font.GothamSemibold, {
-        Position = UDim2.fromOffset(16, 34),
-        Size = UDim2.new(1, -32, 0, 20),
-    })
-    addText(status, "Uses only values you enter. No inventory or player data is read.", 9, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(16, 58),
-        Size = UDim2.new(1, -32, 0, 18),
-        TextWrapped = true,
-    })
-
-    local note = makeCard(page, 62, 5)
-    addText(note, "REFERENCE NOTE", 9, Theme.AccentSoft, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(15, 8),
-        Size = UDim2.new(1, -30, 0, 15),
-    })
-    addText(note, "Suggestions are estimates from the checked-in game dump, not guaranteed gameplay outcomes.", 10, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(15, 27),
-        Size = UDim2.new(1, -30, 0, 27),
+    addText(page, "♡  Calculations are local estimates based on the checked-in game dump.", 9, Theme.Muted, Enum.Font.Gotham, {
+        Size = UDim2.new(1, 0, 0, 22),
+        LayoutOrder = 4,
         TextWrapped = true,
     })
 end
-
-
-
-
-
-
 
 local function renderSmartGuide()
     local page = makePage("Smart Guide", "Edit a value and Aoi updates the estimates automatically.")
@@ -587,8 +632,8 @@ local function renderSmartGuide()
             TextXAlignment = Enum.TextXAlignment.Center,
             TextYAlignment = Enum.TextYAlignment.Center,
         })
-        addCorner(box, 8)
-        addStroke(box, Theme.Border, 0.38)
+        addCorner(box, 10)
+        addStroke(box, Theme.Border, 0.28)
         return box
     end
 
@@ -840,29 +885,7 @@ local function renderSmartGuide()
     })
 end
 
-local function renderAbout()
-    local page = makePage("About", "Aoi Hub · local smart assistant for Anime Pixel Legends.")
-    local card = makeCard(page, 186, 2)
-    addText(card, "AOI HUB", 13, Theme.Text, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(16, 16),
-        Size = UDim2.new(1, -32, 0, 24),
-    })
-    addText(card, "Version 2.0.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
-        Position = UDim2.fromOffset(16, 43),
-        Size = UDim2.new(1, -32, 0, 18),
-    })
-    addText(card, "A focused Smart Guide with live Story, Gear and Skill Tree estimates. Placeholder modules, duplicate settings and manual Calculate buttons have been removed.", 11, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(16, 70),
-        Size = UDim2.new(1, -32, 0, 62),
-        TextWrapped = true,
-        TextYAlignment = Enum.TextYAlignment.Top,
-    })
-    addText(card, "No remote calls · No inventory reads · No gameplay automation", 9, Theme.Success, Enum.Font.GothamSemibold, {
-        Position = UDim2.fromOffset(16, 145),
-        Size = UDim2.new(1, -32, 0, 20),
-        TextWrapped = true,
-    })
-end
+
 
 renderTab = function(name)
     State.ActiveTab = name
@@ -880,8 +903,6 @@ renderTab = function(name)
         renderDashboard()
     elseif name == "Smart Guide" then
         renderSmartGuide()
-    elseif name == "About" then
-        renderAbout()
     end
 end
 
@@ -928,13 +949,13 @@ local function setOpen(isOpen)
         Main.Size = UDim2.fromOffset(732, 462)
         MainShadow.Position = UDim2.new(0.5, 0, 0.5, 20)
         MainShadow.Size = UDim2.fromOffset(746, 476)
-        MainShadow.BackgroundTransparency = 0.68
+        MainShadow.BackgroundTransparency = 0.78
 
-        tween(Overlay, 0.22, { BackgroundTransparency = 0.42 })
+        tween(Overlay, 0.22, { BackgroundTransparency = 0.62 })
         tween(MainShadow, 0.26, {
             Position = UDim2.new(0.5, 0, 0.5, 9),
             Size = NORMAL_SHADOW_SIZE,
-            BackgroundTransparency = 0.42,
+            BackgroundTransparency = 0.62,
         })
         local openTween = tween(Main, 0.28, {
             Position = UDim2.fromScale(0.5, 0.5),
@@ -962,7 +983,7 @@ local function setOpen(isOpen)
         tween(MainShadow, 0.22, {
             Position = UDim2.new(0.5, 0, 0.5, 20),
             Size = UDim2.fromOffset(746, 476),
-            BackgroundTransparency = 0.68,
+            BackgroundTransparency = 0.78,
         })
         local closeTween = tween(Main, 0.22, {
             Position = UDim2.new(0.5, 0, 0.5, 12),
@@ -971,12 +992,12 @@ local function setOpen(isOpen)
         closeTween.Completed:Wait()
         if thisTransition == transitionId then
             Overlay.Visible = false
-            Overlay.BackgroundTransparency = 0.42
+            Overlay.BackgroundTransparency = 0.62
             Main.Position = UDim2.fromScale(0.5, 0.5)
             Main.Size = NORMAL_WINDOW_SIZE
             MainShadow.Position = UDim2.new(0.5, 0, 0.5, 9)
             MainShadow.Size = NORMAL_SHADOW_SIZE
-            MainShadow.BackgroundTransparency = 0.42
+            MainShadow.BackgroundTransparency = 0.62
         end
     end
 end
@@ -1188,4 +1209,4 @@ do
 end
 
 setOpen(true) -- Show the hub and keep the top-center logo visible from startup.
-print("[Aoi Hub] v2.0.0 loaded for " .. player.Name .. ". Live Smart Guide calculations. No remote calls or gameplay automation.")
+print("[Aoi Hub] v2.1.0 loaded for " .. player.Name .. ". Live Smart Guide calculations. No remote calls or gameplay automation.")
