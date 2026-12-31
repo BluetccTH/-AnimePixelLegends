@@ -1,6 +1,14 @@
-# Aoi Hub v2.7.0
+# Aoi Hub v2.8.0
 
 Aoi Hub keeps the existing Dashboard, Smart Guide and My Toolkit layout, now using one consistent Midnight Blue / Blue-Black theme with brighter, clearer text and controls.
+
+## What's new in v2.8.0
+
+- **Map Catalog:** added the full `Shared.Equip.Maps` index with 29 entries: 9 Story maps, 16 boss sets and 4 World 2 maps.
+- **Catalog filters:** filter all entries, Story maps, bosses or World 2 maps.
+- **Drop and tier references:** Story maps show their source tier and fragment name; boss entries show limited / boss / elemental tags; World 2 maps show the source Mythic value.
+- **Map Guide:** kept inside the existing Aoi Hub UI and Midnight Blue theme; no separate or third-party interface is used.
+- The previous area map and Story route views remain available, including 7 area layouts, 51 points of interest, 13 chapters and 65 stage records.
 
 ## What's new in v2.7.0
 
@@ -103,6 +111,16 @@ The terrain preview is a compact approximation of the `Shared.WorldGrid` binary 
 
 These are **2D map-layout coordinates**, not Roblox `Vector3` coordinates.
 
+### Map Catalog
+
+The Catalog view uses `ReplicatedStorage.Shared.Equip.Maps` and displays all source entries:
+
+- **Story / MapOrder:** 9 areas, tiers 1–9, and their fragment names.
+- **BossSets:** 16 boss entries, including the limited VOID and SKELETON KNIGHT sets and elemental boss identifiers.
+- **World2Sets:** 4 areas (SKY DUNGEON, CURSED STATION, MONSTER VILLAGE and ANT NEST), tier 11, with the source Mythic value 0.845.
+
+Use the filter buttons to switch between all entries, Story, bosses and World 2. This is a reference catalog; it does not start a boss fight, claim rewards or change the player's equipment.
+
 ### Story Chapters
 
 The Story view contains all 13 chapters from `ReplicatedStorage.Shared.Story.Chapters`, including the original chapter map ID, mob-set key, chapter intro and all five stage titles/descriptions. World 2 chapters are SKY DUNGEON, CURSED STATION, MONSTER VILLAGE and ANT NEST.
@@ -126,10 +144,13 @@ Calculations use player-entered values plus static formulas from the checked-in 
 - Thai / English UI switch
 - Unified Midnight Blue / Blue-Black theme
 - High-contrast typography and color-coded status states
-- Dashboard, Smart Guide and My Toolkit navigation
+- Dashboard, Smart Guide, My Toolkit and Map Guide navigation
 - Manual six-slot Team Builder
 - Manual six-entry Code Tracker
 - Three live planners in one scrollable page
+- Seven interactive area layouts with 51 source-defined points
+- Thirteen Story chapters with 65 stage records
+- Complete 29-entry Equip map / boss catalog with filters
 - Running LocalScript version indicator
 - Session-only Smart Guide input memory and language selection
 - Draggable floating launcher and compact Windows-style window controls
