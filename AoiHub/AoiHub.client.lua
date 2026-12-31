@@ -20,7 +20,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local GUI_NAME = "AoiHubUI"
-local SCRIPT_VERSION = "2.5.0"
+local SCRIPT_VERSION = "2.5.1"
 
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
@@ -140,6 +140,9 @@ local UI_TH = {
     ["Smart Guide"] = "คู่มืออัจฉริยะ",
     ["My Toolkit"] = "ชุดเครื่องมือของฉัน",
     ["Team Builder"] = "วางแผนทีม",
+    ["TEAM BUILDER"] = "วางแผนทีม",
+    ["CODE TRACKER"] = "ติดตามโค้ด",
+    ["Team Builder and Code Tracker · manual tools"] = "เครื่องมือวางแผนทีมและติดตามโค้ดแบบกรอกเอง",
     ["Enter up to six fighter names manually."] = "กรอกชื่อนักสู้ได้สูงสุด 6 ช่องด้วยตนเอง",
     ["TEAM SLOTS"] = "ช่องจัดทีม",
     ["Filled slots: 0 / 6"] = "กรอกแล้ว: 0 / 6 ช่อง",
@@ -681,10 +684,12 @@ local function makeCard(parent, height, order)
     addCorner(card, 16)
     addStroke(card, Theme.Border, 0.36)
     create("UIGradient", card, {
-        Color = ColorSequence.new(
-            Color3.fromRGB(255, 255, 255),
-            Color3.fromRGB(246, 248, 255)
-        ),
+        Color = State.ThemeMode == "dark"
+            and ColorSequence.new(Theme.Surface, Theme.SurfaceRaised)
+            or ColorSequence.new(
+                Color3.fromRGB(255, 255, 255),
+                Color3.fromRGB(246, 248, 255)
+            ),
         Rotation = 90,
     })
     return card
@@ -724,10 +729,12 @@ local function renderDashboard()
     hero.BackgroundColor3 = Theme.SurfaceRaised
     local heroGradient = hero:FindFirstChildOfClass("UIGradient")
     if heroGradient then
-        heroGradient.Color = ColorSequence.new(
-            Color3.fromRGB(233, 242, 255),
-            Color3.fromRGB(246, 237, 255)
-        )
+        heroGradient.Color = State.ThemeMode == "dark"
+            and ColorSequence.new(Theme.SurfaceRaised, Theme.Surface)
+            or ColorSequence.new(
+                Color3.fromRGB(233, 242, 255),
+                Color3.fromRGB(246, 237, 255)
+            )
     end
 
     addText(hero, "AOI'S LITTLE ASSISTANT  ♡", 9, Theme.Accent, Enum.Font.GothamBold, {
@@ -1337,6 +1344,15 @@ local function applyTheme()
             if mapped then
                 object.Color = mapped
             end
+        end
+
+        if object:IsA("UIGradient") then
+            object.Color = State.ThemeMode == "dark"
+                and ColorSequence.new(ThemeDark.Surface, ThemeDark.SurfaceRaised)
+                or ColorSequence.new(
+                    Color3.fromRGB(255, 255, 255),
+                    Color3.fromRGB(246, 248, 255)
+                )
         end
     end
 
