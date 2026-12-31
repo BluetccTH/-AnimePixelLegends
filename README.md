@@ -8,7 +8,7 @@ Aoi Hub keeps the existing Dashboard, Smart Guide, My Toolkit and Map Guide whil
 - **Movement controls:** authorized admins can set WalkSpeed (16–100), JumpPower (50–150) and FlySpeed (20–120), plus toggle flight with WASD, Space and Ctrl.
 - **Player ESP:** local admin-only outlines, display names and distance labels; no player visuals are broadcast to other clients.
 - **Player locator:** lists players in the current server and sends a server-validated teleport request to the selected player's position.
-- **Server authorization:** added `AoiHub/ServerScriptService/AoiHubAdmin.server.lua`. The server checks the experience creator or group owner (rank 255) by default, supports optional numeric UserId allowlisting, validates command arguments and rate-limits requests.
+- **Server authorization:** added [AoiHubAdmin.server.lua](./AoiHub/ServerScriptService/AoiHubAdmin.server.lua). The server checks the experience creator or group owner (rank 255) by default, supports optional numeric UserId allowlisting, validates command arguments and rate-limits requests.
 - These controls are intended only for an experience you own or are authorized to administer. They are not an executor script and do not target other games.
 
 ## What's new in v2.8.1
@@ -71,9 +71,9 @@ Aoi Hub keeps the existing Dashboard, Smart Guide, My Toolkit and Map Guide whil
 1. Open a Roblox experience you own or are authorized to develop in Roblox Studio.
 2. In Explorer, open **StarterPlayer → StarterPlayerScripts**.
 3. Insert a **LocalScript** named `AoiHub`.
-4. Copy the complete contents of [AoiHub.client.lua](./AoiHub.client.lua) into that LocalScript.
+4. Copy the complete contents of [AoiHub.client.lua](./AoiHub/AoiHub.client.lua) into that LocalScript.
 5. Press **Stop**, then **Play** to start the updated build.
-6. In **ServerScriptService**, insert a regular **Script** and paste the complete contents of `AoiHub/ServerScriptService/AoiHubAdmin.server.lua`.
+6. In **ServerScriptService**, insert a regular **Script** and paste the complete contents of [AoiHubAdmin.server.lua](./AoiHub/ServerScriptService/AoiHubAdmin.server.lua).
 7. Start the experience. The server authorizes the experience creator automatically; group-owned experiences authorize group rank 255 by default.
 8. To add other trusted admins, edit `ADMIN_USER_IDS` in the server script and add their numeric Roblox UserIds, for example `[123456789] = true`.
 
@@ -167,7 +167,7 @@ Aoi Hub does not include executor APIs, remote code loading, exploit-loader beha
 
 ## Third-party source review
 
-The supplied Mystrix Hub loader remains a separate upstream reference. It is obfuscated and is not embedded or executed by Aoi Hub. See [INTEGRATION_REVIEW.md](./INTEGRATION_REVIEW.md) for the review and integration decision.
+No third-party hub loader, executor API or remote code loader is imported or executed by this build. Safe Haven uses the dedicated server script in this repository and its own permission checks.
 
 ## Data limits
 
