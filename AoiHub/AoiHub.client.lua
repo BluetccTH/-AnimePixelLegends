@@ -214,7 +214,7 @@ create("Frame", Header, {
     Size = UDim2.new(1, 0, 0, 16),
 })
 
-create("Frame", Header, {
+local AccentBar = create("Frame", Header, {
     BackgroundColor3 = Theme.Accent,
     BorderSizePixel = 0,
     Size = UDim2.new(0, 4, 1, -20),
@@ -399,6 +399,7 @@ local FloatingButton = create("ImageButton", ScreenGui, {
 addCorner(FloatingButton, 13)
 local LauncherStroke = addStroke(FloatingButton, Theme.AccentSoft, 0.08)
 local LauncherScale = create("UIScale", FloatingButton, { Scale = 1 })
+local logoMoved = false
 FloatingButton.MouseEnter:Connect(function()
     tween(LauncherScale, 0.16, { Scale = 1.06 })
     tween(LauncherStroke, 0.16, { Transparency = 0, Color = Theme.Pink })
@@ -1020,7 +1021,6 @@ end)
 local logoPressInput = nil
 local logoDragStart = nil
 local logoLastPointer = nil
-local logoMoved = false
 local DRAG_THRESHOLD = 5
 local LOGO_SIZE = 42
 local LOGO_DRAG_SIZE = 46
