@@ -1,6 +1,16 @@
-# Aoi Hub v2.6.1
+# Aoi Hub v2.7.0
 
 Aoi Hub keeps the existing Dashboard, Smart Guide and My Toolkit layout, now using one consistent Midnight Blue / Blue-Black theme with brighter, clearer text and controls.
+
+## What's new in v2.7.0
+
+- **Map Guide:** added a new page inside the existing Aoi Hub UI; no separate or third-party interface is used.
+- **Seven area layouts:** Village, Battle Gates, Pet Garden, Market, Rewards Plaza, Raid Hall and Guild Hall.
+- **Interactive points of interest:** select numbered map markers or the location list to inspect source labels, action categories and 2D map coordinates.
+- **Story route index:** includes all 13 chapters across World 1 and World 2, with all five stage names and descriptions per chapter.
+- **Source-derived map preview:** the area preview is based on `Shared.World` and a compact 26×15 rendering downsampled from `Shared.WorldGrid` (source grid: 104×58, G=16).
+- **Data boundaries:** the dump provides 2D layouts for the seven hub areas and stage text for Story; it does not provide verified 3D world coordinates for the 13 Story maps. The UI does not invent them.
+- The map page is informational only. It does not teleport, open in-game menus, track live player position, or call game remotes.
 
 ## What's new in v2.6.1
 
@@ -72,6 +82,32 @@ The Auto-Salvage warning remains a safety note. Aoi Hub does not control the gam
 - **Team Builder:** enter up to six fighter names manually and track the filled slots. The tool does not inspect the live team or inventory.
 - **Code Tracker:** keep up to six code strings and mark each as redeemed or not redeemed. It does not fetch current codes, copy to the clipboard, redeem them, or claim rewards.
 - Team and code data are stored in memory for the current LocalScript session only.
+
+## Map Guide
+
+Open **Map Guide** in the Aoi Hub sidebar.
+
+### Map Areas
+
+The source dump's `ReplicatedStorage.Shared.World` defines a 1672×941 2D layout, seven area keys, spawn markers and named points. The added UI displays:
+
+- Village (hub)
+- Battle Gates (play)
+- Pet Garden (pets)
+- Market
+- Rewards Plaza
+- Raid Hall
+- Guild Hall
+
+The terrain preview is a compact approximation of the `Shared.WorldGrid` binary grid. Location markers use the original `Shared.World` X/Y values. The selected point card identifies whether the source classifies the point as a route (`go`), menu/activity reference (`open`) or upcoming/closed point (`soon`).
+
+These are **2D map-layout coordinates**, not Roblox `Vector3` coordinates.
+
+### Story Chapters
+
+The Story view contains all 13 chapters from `ReplicatedStorage.Shared.Story.Chapters`, including the original chapter map ID, mob-set key, chapter intro and all five stage titles/descriptions. World 2 chapters are SKY DUNGEON, CURSED STATION, MONSTER VILLAGE and ANT NEST.
+
+The dump states three waves per stage, five stages per chapter and `LevelPerMap = 10`. The Story map entries do not include verified 3D map positions, so this page shows the chapter/stage sequence rather than fabricated coordinates.
 
 ## Automation boundaries
 
