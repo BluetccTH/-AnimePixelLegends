@@ -437,7 +437,6 @@ makeNavButton("Settings", 3)
 makeNavButton("Logs", 4)
 makeNavButton("About", 5)
 makeNavButton("Game Tools", 6)
-makeNavButton("Game Tools", 6)
 
 local function clearContent()
     for _, child in ipairs(Content:GetChildren()) do
@@ -789,6 +788,7 @@ local function renderGameTools()
     })
     local gearRarityInput = makeInput(gearCard, "RARITY (1–8)", "5", 16, 112)
     local gearLevelInput = makeInput(gearCard, "CURRENT LEVEL (0–10)", "0", 144, 148)
+    local gearResult
     local gearCalcButton = makeActionButton(gearCard, "Calculate", function()
         local rarity = math.floor(tonumber(gearRarityInput.Text) or 0)
         local level = math.floor(tonumber(gearLevelInput.Text) or -1)
@@ -816,7 +816,7 @@ local function renderGameTools()
         gearResult.TextColor3 = Theme.Success
     end, 112)
     gearCalcButton.Position = UDim2.fromOffset(306, 59)
-    local gearResult = addText(gearCard, "Enter a rarity and level, then press Calculate.", 10, Theme.Text, Enum.Font.GothamMedium, {
+    gearResult = addText(gearCard, "Enter a rarity and level, then press Calculate.", 10, Theme.Text, Enum.Font.GothamMedium, {
         Position = UDim2.fromOffset(16, 104),
         Size = UDim2.new(1, -32, 0, 34),
         TextWrapped = true,
@@ -829,7 +829,7 @@ local function renderGameTools()
     })
 
     -- Skill tree XP planner.
-    local skillCard = makeCard(page, 142, 3)
+    local skillCard = makeCard(page, 154, 3)
     addText(skillCard, "SKILL TREE XP PLANNER", 11, Theme.Text, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(16, 10),
         Size = UDim2.new(1, -32, 0, 20),
