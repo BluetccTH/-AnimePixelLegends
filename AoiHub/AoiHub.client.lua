@@ -20,7 +20,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local GUI_NAME = "AoiHubUI"
-local SCRIPT_VERSION = "2.6.1"
+local SCRIPT_VERSION = "2.7.0"
 
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
@@ -82,6 +82,12 @@ local State = {
         {Code = "", Redeemed = false},
         {Code = "", Redeemed = false},
     },
+    MapGuide = {
+        Mode = "areas",
+        SelectedMap = "hub",
+        SelectedZone = "play",
+        SelectedChapter = 1,
+    },
 }
 
 local function create(className, parent, properties)
@@ -122,6 +128,7 @@ local UI_TH = {
     ["Dashboard"] = "หน้าหลัก",
     ["Smart Guide"] = "คู่มืออัจฉริยะ",
     ["My Toolkit"] = "ชุดเครื่องมือของฉัน",
+    ["Map Guide"] = "แผนที่เกม",
     ["Team Builder"] = "วางแผนทีม",
     ["TEAM BUILDER"] = "วางแผนทีม",
     ["CODE TRACKER"] = "ติดตามโค้ด",
@@ -497,7 +504,7 @@ addText(Sidebar, "WORKSPACE", 9, Theme.Muted, Enum.Font.GothamBold, {
 local NavHolder = create("Frame", Sidebar, {
     BackgroundTransparency = 1,
     Position = UDim2.fromOffset(10, 50),
-    Size = UDim2.new(1, -20, 0, 132),
+    Size = UDim2.new(1, -20, 0, 174),
 })
 create("UIListLayout", NavHolder, {
     Padding = UDim.new(0, 7),
@@ -589,6 +596,7 @@ end
 makeNavButton("Dashboard", 1)
 makeNavButton("Smart Guide", 2)
 makeNavButton("My Toolkit", 3)
+makeNavButton("Map Guide", 4)
 
 local function clearContent()
     for _, child in ipairs(Content:GetChildren()) do
@@ -1219,6 +1227,784 @@ local function renderMyToolkit()
     })
 end
 
+
+-- Map reference data extracted from the checked-in game dump:
+-- Shared.World (W=1672, H=941), Shared.WorldGrid (G=16, 104x58),
+-- Shared.Equip.Maps and Shared.Story.Chapters.
+-- World grids below are downsampled to 26x15 for a lightweight UI preview.
+local MAP_DATA = {
+    {
+        Key = "hub", Name = "VILLAGE", Spawn = {836, 760},
+        Grid = {
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            "............##............",
+            "...################.......",
+            ".....########.#####.......",
+            "...##...###....###........",
+            "....#######.....####...#..",
+            "....########...#########..",
+            ".....#######..####...#....",
+            ".......##############.....",
+            "........##.####...##......",
+            "...........####.....#.....",
+        },
+        Zones = {
+            {Id="play", Label="BATTLE GATES", X=836, Y=335, Action="go", Target="play"},
+            {Id="summon", Label="SUMMON", X=836, Y=700, Action="open", What="summon"},
+            {Id="heroes", Label="HEROES", X=400, Y=545, Action="open", What="heroes"},
+            {Id="pets", Label="PET GARDEN", X=1255, Y=760, Action="go", Target="pets"},
+            {Id="guild", Label="GUILD HALL", X=1420, Y=600, Action="go", Target="guild"},
+            {Id="ramen", Label="RAMEN SHOP", X=290, Y=390, Action="soon"},
+            {Id="tavern", Label="TAVERN", X=1240, Y=385, Action="soon"},
+            {Id="market", Label="MARKET", X=836, Y=895, Action="go", Target="market"},
+            {Id="rewards", Label="REWARDS PLAZA", X=540, Y=800, Action="go", Target="rewards"},
+            {Id="bag", Label="INVENTORY", X=1105, Y=760, Action="open", What="inventory"},
+            {Id="smith", Label="BLACKSMITH", X=250, Y=540, Action="open", What="smith"},
+        },
+    },
+    {
+        Key = "play", Name = "BATTLE GATES", Spawn = {822, 800},
+        Grid = {
+            "..........................",
+            "..........................",
+            "..................######..",
+            "...............#.#......#.",
+            "...........####.........#.",
+            "....###..########.........",
+            "....###.###.##.##.######..",
+            "..#########...###########.",
+            "..#....####...#####....###",
+            "........###....###........",
+            "........#########.........",
+            ".........#######..........",
+            "...........####...........",
+            "............##............",
+            "............##............",
+        },
+        Zones = {
+            {Id="story", Label="STORY", X=350, Y=375, Action="open", What="story"},
+            {Id="infinite", Label="INFINITE", X=1330, Y=445, Action="open", What="infinite"},
+            {Id="raids", Label="RAID HALL", X=590, Y=650, Action="go", Target="raid"},
+            {Id="rush", Label="BOSS RUSH", X=1070, Y=650, Action="open", What="rush"},
+            {Id="modes", Label="NEW MODES", X=805, Y=235, Action="soon", Note="More game modes are on the way."},
+            {Id="hub", Label="VILLAGE EXIT", X=822, Y=885, Action="go", Target="hub"},
+        },
+    },
+    {
+        Key = "pets", Name = "PET GARDEN", Spawn = {820, 760},
+        Grid = {
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            "...........####....##.....",
+            "......##############......",
+            ".......#####..#####.......",
+            "........##......###.......",
+            "........##......#########.",
+            "........####..######......",
+            "....###############.......",
+            "...###.###########........",
+            "...........####...........",
+            "...........####...........",
+        },
+        Zones = {
+            {Id="eggs", Label="EGGS", X=840, Y=355, Action="open", What="eggs"},
+            {Id="petbag", Label="PETS", X=340, Y=735, Action="open", What="pets"},
+            {Id="fusion", Label="FUSION", X=1480, Y=605, Action="open", What="pets"},
+            {Id="index", Label="PET INDEX", X=1245, Y=725, Action="open", What="petindex"},
+            {Id="fox", Label="BEAST SHRINE", X=1290, Y=300, Action="open", What="beast"},
+            {Id="toad", Label="THE GREAT TOAD", X=470, Y=350, Action="soon", Note="The Great Toad is asleep. Come back later."},
+            {Id="hub", Label="VILLAGE EXIT", X=820, Y=850, Action="go", Target="hub"},
+        },
+    },
+    {
+        Key = "market", Name = "MARKET", Spawn = {840, 780},
+        Grid = {
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            ".......####....#####......",
+            ".......#############......",
+            ".......############.......",
+            ".......####....#####...#..",
+            ".###.######....#########..",
+            ".#.....##############.#...",
+            ".......##############.....",
+            "........############......",
+            "............##....##......",
+        },
+        Zones = {
+            {Id="auction", Label="EXCHANGE", X=840, Y=425, Action="soon"},
+            {Id="showcase", Label="SHOWCASE", X=1215, Y=425, Action="soon"},
+            {Id="trade1", Label="TRADE · WEST", X=300, Y=605, Action="open", What="trade"},
+            {Id="trade2", Label="TRADE · EAST", X=1400, Y=605, Action="open", What="trade"},
+            {Id="shop", Label="SHOP", X=505, Y=770, Action="open", What="shop"},
+            {Id="gems", Label="GEM SHOP", X=1290, Y=745, Action="open", What="gems"},
+            {Id="orb", Label="SUMMON", X=110, Y=660, Action="open", What="summon"},
+            {Id="bounty", Label="BOUNTY BOARD", X=490, Y=425, Action="soon"},
+            {Id="hub", Label="VILLAGE EXIT", X=840, Y=875, Action="go", Target="hub"},
+        },
+    },
+    {
+        Key = "rewards", Name = "REWARDS PLAZA", Spawn = {820, 760},
+        Grid = {
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            ".........#......#.........",
+            "........##########........",
+            "#########################.",
+            ".#...################..##.",
+            ".......############.......",
+            ".......############.......",
+            "........##########........",
+            "...........####...........",
+            "...........####...........",
+            "...........####...........",
+        },
+        Zones = {
+            {Id="daily", Label="DAILY REWARD", X=250, Y=435, Action="open", What="daily"},
+            {Id="quests", Label="QUESTS", X=820, Y=415, Action="open", What="quests"},
+            {Id="achievements", Label="ACHIEVEMENTS", X=1440, Y=455, Action="open", What="achievements"},
+            {Id="codes", Label="CODES", X=475, Y=640, Action="open", What="codes"},
+            {Id="rankings", Label="RANKINGS", X=1190, Y=640, Action="open", What="boards"},
+            {Id="hub", Label="VILLAGE EXIT", X=820, Y=865, Action="go", Target="hub"},
+        },
+    },
+    {
+        Key = "raid", Name = "RAID HALL", Spawn = {838, 700},
+        Grid = {
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            "#.....#####.......##.....#",
+            "##.#################......",
+            "##########################",
+            "#####################...##",
+            ".##################.......",
+            "###################.......",
+            "###################.......",
+            ".##########.#######.......",
+            "............##............",
+            "..........................",
+        },
+        Zones = {
+            {Id="portal", Label="RAID PORTAL", X=838, Y=385, Action="open", What="raid"},
+            {Id="party", Label="PARTY", X=400, Y=420, Action="open", What="raid"},
+            {Id="chest", Label="RAID REWARDS", X=1265, Y=415, Action="open", What="raidrewards"},
+            {Id="loot", Label="RAID LOOT", X=1185, Y=615, Action="open", What="raidrewards"},
+            {Id="play", Label="BATTLE GATES EXIT", X=838, Y=800, Action="go", Target="play"},
+        },
+    },
+    {
+        Key = "guild", Name = "GUILD HALL", Spawn = {835, 540},
+        Grid = {
+            "..........................",
+            "..........................",
+            "..........................",
+            "..........................",
+            ".#.....##.........##......",
+            ".#########..##...###......",
+            ".....################.....",
+            ".....#################....",
+            ".....################.....",
+            ".....################.....",
+            ".#.....###################",
+            ".#.....##################.",
+            ".......####....#########..",
+            "........#........#####....",
+            "..........................",
+        },
+        Zones = {
+            {Id="gquests", Label="GUILD QUESTS", X=280, Y=305, Action="open", What="guild:quests"},
+            {Id="treasury", Label="TREASURY", X=355, Y=485, Action="open", What="guild:treasury"},
+            {Id="members", Label="MEMBERS", X=505, Y=700, Action="open", What="guild:members"},
+            {Id="boss", Label="GUILD BOSS", X=1300, Y=335, Action="open", What="guild:boss"},
+            {Id="chest", Label="DONATION CHEST", X=1340, Y=525, Action="open", What="guild:chest"},
+            {Id="table", Label="GUILD TABLE", X=840, Y=350, Action="open", What="guild"},
+            {Id="hub", Label="VILLAGE EXIT", X=835, Y=660, Action="go", Target="hub"},
+        },
+    },
+}
+
+local STORY_CHAPTERS = {
+    {
+        Name="WISTERIA SHRINE", Map="map_shrine", Mobs="shrine",
+        Intro="At dusk the mountain shrine fills with demons that no longer fear the wisteria. The lanterns are still lit - someone is holding out inside.",
+        Stages={
+            {"LANTERN PATH","Follow the lanterns and stay out of the dark between them."},
+            {"STONE STEPS","Starving demons crawl up the steps. They can smell you."},
+            {"WISTERIA GATE","Wisteria should keep demons away. This one walks right through it."},
+            {"HALL OF PILLARS","Chains rattle in the inner hall. Something big is loose."},
+            {"DEMON AT DUSK","The oldest demon on the mountain waits at the door - the one with the hands, or the one in chains."},
+        },
+    },
+    {
+        Name="DUNGEON GATE", Map="map_gate", Mobs="gate",
+        Intro="A blue gate has opened in the middle of the city and the dungeon behind it is spilling over. Goblins first. Then the orcs.",
+        Stages={
+            {"GATE MOUTH","Goblins pour out of the gate. Knock them back in!"},
+            {"TORCH HALL","Blue torches flicker down the hall. Something heavy is marching closer."},
+            {"ORC BARRACKS","The orcs have a leader - and he has seen you."},
+            {"WAR CAMP","War drums. Another orc champion wants your head."},
+            {"THE BOSS ROOM","The boss room doors grind open: the butcher, or the shaman."},
+        },
+    },
+    {
+        Name="NINJA VILLAGE", Map="map_leaf", Mobs="leaf",
+        Intro="In the middle of the exams the village is invaded. Sound and Sand ninja march on the streets beneath the stone faces.",
+        Stages={
+            {"VILLAGE GATE","The gate guards are down. Hold the line!"},
+            {"TRAINING FIELD","Sand and Sound ninja fight their way across the training field."},
+            {"ROOFTOP CHASE","A cursed seal flares on the rooftops. Four cursed ninja are here."},
+            {"STONE FACES","Dark clouds gather over the stone faces on the cliff."},
+            {"THE INVASION","The sand demon or the legendary snake - one of them came to end the village."},
+        },
+    },
+    {
+        Name="DEVIL CITY", Map="map_city", Mobs="city",
+        Intro="Devils, fiends and the people who make deals with them run this broken city. Every alley has a price on your head.",
+        Stages={
+            {"BACK ALLEYS","Yakuza with guns and knives. That's the easy part."},
+            {"ZOMBIE STREET","The dead walk here. Something made a deal for them."},
+            {"UNDER THE HIGHWAY","A hybrid is waiting under the broken highway."},
+            {"PUBLIC SAFETY","Even the devil hunters have turned. One of them isn't human at all."},
+            {"THE COMMAND DEVIL","She smiles, and points. Or worse - the arms come out."},
+        },
+    },
+    {
+        Name="SUN CATHEDRAL", Map="map_church", Mobs="cathedral",
+        Intro="The bells ring over the factory district at sunset. Pale-robed cultists pray to their fire - and the Pillars are listening.",
+        Stages={
+            {"FACTORY ROAD","Pale-robed blades line the road to the cathedral."},
+            {"THE BELL TOWER","Every time the bell rings, more of them come out."},
+            {"THE NAVE","A fire soldier blocks the aisle. His flames are not on your side."},
+            {"THE ALTAR","A knight of the cult prays over the altar - in flames."},
+            {"PILLAR OF FLAME","A Pillar comes down from the tower: the monk, or the white knight who stops time."},
+        },
+    },
+    {
+        Name="MARINE FORTRESS", Map="map_marine", Mobs="marine",
+        Intro="The rift has reached the great sea fortress. Marines hold every wall, the Warlords have been called in - and an Admiral is not far behind.",
+        Stages={
+            {"HARBOR LANDING","Hold the docks! Marines are pouring off every ship in the bay."},
+            {"CANNON WALLS","The fortress cannons have turned on the harbor. Storm the walls!"},
+            {"EXECUTION PLAZA","A Warlord has joined the defense of the plaza."},
+            {"ADMIRAL'S LINE","Another Warlord blocks the road to the tower."},
+            {"END OF THE WAR","Magma or darkness - whoever waits at the top, the war ends here."},
+        },
+    },
+    {
+        Name="MASKED DESERT", Map="map_hollow", Mobs="hollow",
+        Intro="A rift has torn open over an endless white desert under a moon that never sets. Husks pour out of the dome palace at its heart - and two of their captains are waiting inside.",
+        Stages={
+            {"SANDS OF WHITE","The sand is cold and silent... until masks start rising out of it."},
+            {"BROKEN PILLARS","Husks nest between the broken pillars. Something big has been feeding here."},
+            {"MOONLIT DUNES","The pack isn't alone anymore. Something stronger leads it over the dunes."},
+            {"PALACE GATES","Fallen captains guard the gates. They want their numbers back."},
+            {"THRONE OF THE HUSKS","A captain waits on the throne - the Sixth, or the Fourth."},
+        },
+    },
+    {
+        Name="SKULL CITY", Map="map_death", Mobs="death",
+        Intro="The moon grins down on Skull City. The Webcult has taken the streets - and something mad is waking under the school.",
+        Stages={
+            {"SKULL GATES","Masked Webcult soldiers patrol the gates."},
+            {"CRESCENT STREETS","Spiders crawl out of every alley. The moon is laughing."},
+            {"THE STAIRWAY","One of the Web Witch's champions waits on the endless stairs."},
+            {"THE ACADEMY","Blades, chains and saws - her strongest guard the school."},
+            {"MADNESS","The spider queen spins her web... or the Mad God opens his eyes."},
+        },
+    },
+    {
+        Name="GREEN PLANET", Map="map_namek", Mobs="namek",
+        Intro="Under a green sky the emperor's army hunts for the wish orbs. If he makes his wish, every rift opens at once. This is the strongest enemy of all.",
+        Stages={
+            {"BLUE FOREST","Soldiers with scouters comb the blue forest. Keep moving!"},
+            {"DOME VILLAGE","The villagers are hiding in their domes. Clear the soldiers out."},
+            {"LAKE OF WISHES","An orb glows at the bottom of the lake. One of the emperor's elite got here first."},
+            {"CLIFFS OF POWER","The special squad strikes a pose on every cliff."},
+            {"PRIDE OF AN EMPEROR","The captain or the emperor himself - one of them holds the last orb."},
+        },
+    },
+    {
+        Name="SKY DUNGEON", Map="map_w2sky", Mobs="w2sky", World=2, Gear="namek", Set="w2sky",
+        Intro="A dungeon hangs in the sky over the border, and whoever takes its treasure takes the kingdom. Hooded mages got there first - and they brought the dead.",
+        Stages={
+            {"THE LANDING","Hooded mages hold the ledge. Wind, stone, ice and fire - all at once."},
+            {"HALL OF THE RISEN","The knights who died here last time are standing up again."},
+            {"THE TRAP ROOMS","Someone steps out of thin air behind you."},
+            {"TREASURE HALL DOORS","The one who raises the dead is laughing at the doors."},
+            {"THE TREASURE HALL","Their leader is waiting inside: the blade of light, or the beast."},
+        },
+    },
+    {
+        Name="CURSED STATION", Map="map_w2station", Mobs="w2station", World=2, Gear="namek", Set="w2station",
+        Intro="A curtain came down over the station at rush hour and nobody has come out. The lights are still on. The things on the platforms are not people any more.",
+        Stages={
+            {"TICKET GATES","Small curses crawl over the gates. Don't let them touch you."},
+            {"THE CONCOURSE","The commuters turn round. Something has been done to them."},
+            {"PLATFORM B4","The air shimmers with heat. The roots in the walls are moving."},
+            {"PLATFORM B5","Blood runs uphill here, and it has an owner."},
+            {"THE DEEPEST PLATFORM","The one with the stitches is smiling. Or the water is rising."},
+        },
+    },
+    {
+        Name="MONSTER VILLAGE", Map="map_w2village", Mobs="w2village", World=2, Gear="namek", Set="w2village",
+        Intro="Goblins, orcs, lizardmen and ogres have built a nation in the great forest, and a rift has turned every one of them against you. Their lord is away. His butler is not.",
+        Stages={
+            {"THE FOREST ROAD","Goblin riders and their wolves come out of the trees."},
+            {"THE PALISADE","Orcs hold the wall and a knight of the kingdom stands with them."},
+            {"THE BRIDGE","An ogre with a burning sword blocks the bridge."},
+            {"THE GREAT HALL","A shadow moves on the rafters. The dragonewts have come too."},
+            {"THE DEMON BUTLER","He bows, smiles, and takes off his gloves."},
+        },
+    },
+    {
+        Name="ANT NEST", Map="map_w2nest", Mobs="w2nest", World=2, Gear="namek", Set="w2nest",
+        Intro="Deep in the jungle a nest the size of a mountain. The queen ate everything, and everything she ate was born again as a soldier. Now her son has been born.",
+        Stages={
+            {"THE JUNGLE FLOOR","Soldiers with the shapes of a dozen animals pour out of the tunnels."},
+            {"THE TUNNELS","Something keeps hitting you and you never see it."},
+            {"THE LARDER","A captain with long ears is already behind you."},
+            {"THE ROYAL GUARD","The captains have squads of their own. The big one roars."},
+            {"THE THRONE","The King does not get up. He does not need to."},
+        },
+    },
+}
+
+local function findMapData(key)
+    for _, item in ipairs(MAP_DATA) do
+        if item.Key == key then
+            return item
+        end
+    end
+    return MAP_DATA[1]
+end
+
+local function renderMapGuide()
+    local isThai = State.Language == "th"
+    local mode = State.MapGuide.Mode
+    local title = isThai and "แผนที่เกม" or "Map Guide"
+    local subtitle = isThai
+        and "แผนผังพื้นที่ จุดสำคัญ และเส้นทาง Story จากข้อมูลใน Game Dump"
+        or "Area layouts, points of interest and Story routes from the checked-in game dump."
+    local page = makePage(title, subtitle)
+
+    local modeCard = makeCard(page, 56, 2)
+    local modeHolder = create("Frame", modeCard, {
+        BackgroundTransparency = 1,
+        Position = UDim2.fromOffset(12, 10),
+        Size = UDim2.new(1, -24, 0, 36),
+    })
+    create("UIListLayout", modeHolder, {
+        FillDirection = Enum.FillDirection.Horizontal,
+        HorizontalAlignment = Enum.HorizontalAlignment.Center,
+        VerticalAlignment = Enum.VerticalAlignment.Center,
+        Padding = UDim.new(0, 8),
+        SortOrder = Enum.SortOrder.LayoutOrder,
+    })
+
+    local function makeModeButton(label, key, order)
+        local selected = mode == key
+        local button = create("TextButton", modeHolder, {
+            Name = key .. "Mode",
+            AutoButtonColor = false,
+            BackgroundColor3 = selected and Theme.Accent or Theme.SurfaceRaised,
+            BorderSizePixel = 0,
+            Size = UDim2.new(0.5, -4, 1, 0),
+            Text = label,
+            TextColor3 = Theme.Text,
+            TextSize = 10,
+            Font = Enum.Font.GothamBold,
+            LayoutOrder = order,
+        })
+        addCorner(button, 10)
+        addStroke(button, selected and Theme.AccentBright or Theme.Border, 0.35)
+        button.Activated:Connect(function()
+            State.MapGuide.Mode = key
+            renderTab("Map Guide")
+        end)
+    end
+
+    makeModeButton(isThai and "พื้นที่แผนที่" or "MAP AREAS", "areas", 1)
+    makeModeButton(isThai and "เนื้อเรื่อง / ด่าน" or "STORY CHAPTERS", "story", 2)
+
+    if mode == "areas" then
+        local mapData = findMapData(State.MapGuide.SelectedMap)
+        State.MapGuide.SelectedMap = mapData.Key
+        local selectedZone = nil
+        for _, zone in ipairs(mapData.Zones) do
+            if zone.Id == State.MapGuide.SelectedZone then
+                selectedZone = zone
+                break
+            end
+        end
+        selectedZone = selectedZone or mapData.Zones[1]
+        State.MapGuide.SelectedZone = selectedZone.Id
+
+        local selectorCard = makeCard(page, 104, 3)
+        addText(selectorCard, isThai and "เลือกพื้นที่" or "SELECT AREA", 9, Theme.AccentBright, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(14, 9),
+            Size = UDim2.new(1, -28, 0, 16),
+        })
+        local selectorHolder = create("Frame", selectorCard, {
+            BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(12, 31),
+            Size = UDim2.new(1, -24, 0, 62),
+        })
+        create("UIGridLayout", selectorHolder, {
+            CellSize = UDim2.new(0.25, -6, 0, 28),
+            CellPadding = UDim2.fromOffset(7, 5),
+            FillDirectionMaxCells = 4,
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+
+        for index, item in ipairs(MAP_DATA) do
+            local selected = item.Key == mapData.Key
+            local mapButton = create("TextButton", selectorHolder, {
+                Name = item.Key .. "MapButton",
+                AutoButtonColor = false,
+                BackgroundColor3 = selected and Theme.SurfaceHover or Theme.SurfaceRaised,
+                BorderSizePixel = 0,
+                Text = item.Name,
+                TextColor3 = selected and Theme.AccentBright or Theme.Muted,
+                TextSize = 8,
+                Font = Enum.Font.GothamBold,
+                LayoutOrder = index,
+            })
+            addCorner(mapButton, 8)
+            addStroke(mapButton, selected and Theme.AccentBright or Theme.Border, 0.42)
+            mapButton.Activated:Connect(function()
+                State.MapGuide.SelectedMap = item.Key
+                State.MapGuide.SelectedZone = item.Zones[1] and item.Zones[1].Id or ""
+                renderTab("Map Guide")
+            end)
+        end
+
+        local mapCard = makeCard(page, 338, 4)
+        addText(mapCard, (isThai and "แผนผัง  ·  " or "AREA MAP  ·  ") .. mapData.Name, 10, Theme.Text, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(14, 9),
+            Size = UDim2.new(1, -170, 0, 18),
+        })
+        addText(mapCard, "1672 × 941", 8, Theme.Muted, Enum.Font.GothamMedium, {
+            AnchorPoint = Vector2.new(1, 0),
+            Position = UDim2.new(1, -14, 0, 9),
+            Size = UDim2.fromOffset(110, 18),
+            TextXAlignment = Enum.TextXAlignment.Right,
+        })
+
+        local mapCanvas = create("Frame", mapCard, {
+            Name = "MapCanvas",
+            BackgroundColor3 = Theme.Background,
+            BorderSizePixel = 0,
+            Position = UDim2.fromOffset(10, 34),
+            Size = UDim2.new(1, -20, 0, 292),
+            ClipsDescendants = true,
+        })
+        addCorner(mapCanvas, 10)
+        addStroke(mapCanvas, Theme.Border, 0.28)
+
+        local terrainLayer = create("Frame", mapCanvas, {
+            Name = "Terrain",
+            BackgroundTransparency = 1,
+            Size = UDim2.fromScale(1, 1),
+        })
+        local tileLayout = create("UIGridLayout", terrainLayer, {
+            CellSize = UDim2.new(1 / 26, -1, 1 / 15, -1),
+            CellPadding = UDim2.fromOffset(1, 1),
+            FillDirectionMaxCells = 26,
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+
+        local tileOrder = 0
+        for rowIndex, rowData in ipairs(mapData.Grid) do
+            for columnIndex = 1, #rowData do
+                tileOrder += 1
+                if string.sub(rowData, columnIndex, columnIndex) == "#" then
+                    create("Frame", terrainLayer, {
+                        Name = "Land" .. tostring(tileOrder),
+                        BackgroundColor3 = ((rowIndex + columnIndex) % 4 == 0)
+                            and Theme.SurfaceHover or Theme.SurfaceRaised,
+                        BorderSizePixel = 0,
+                        LayoutOrder = tileOrder,
+                    })
+                else
+                    create("Frame", terrainLayer, {
+                        Name = "Water" .. tostring(tileOrder),
+                        BackgroundTransparency = 1,
+                        BorderSizePixel = 0,
+                        LayoutOrder = tileOrder,
+                    })
+                end
+            end
+        end
+
+        local spawnMarker = create("TextLabel", mapCanvas, {
+            Name = "SpawnMarker",
+            BackgroundColor3 = Theme.SuccessSurface,
+            BackgroundTransparency = 0.05,
+            BorderSizePixel = 0,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.new(mapData.Spawn[1] / 1672, 0, mapData.Spawn[2] / 941, 0),
+            Size = UDim2.fromOffset(20, 20),
+            Text = "S",
+            TextColor3 = Theme.Success,
+            TextSize = 9,
+            Font = Enum.Font.GothamBlack,
+            ZIndex = 7,
+        })
+        addCorner(spawnMarker, 10)
+        addStroke(spawnMarker, Theme.Success, 0.15)
+
+        for index, zone in ipairs(mapData.Zones) do
+            local selected = zone.Id == selectedZone.Id
+            local marker = create("TextButton", mapCanvas, {
+                Name = "Marker_" .. zone.Id,
+                AutoButtonColor = false,
+                BackgroundColor3 = selected and Theme.AccentBright
+                    or (zone.Action == "go" and Theme.SuccessSurface
+                    or (zone.Action == "soon" and Theme.Warning or Theme.Accent)),
+                BackgroundTransparency = 0,
+                BorderSizePixel = 0,
+                AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.new(zone.X / 1672, 0, zone.Y / 941, 0),
+                Size = UDim2.fromOffset(selected and 17 or 13, selected and 17 or 13),
+                Text = tostring(index),
+                TextColor3 = Theme.Text,
+                TextSize = 7,
+                Font = Enum.Font.GothamBlack,
+                ZIndex = 8,
+            })
+            addCorner(marker, 9)
+            addStroke(marker, selected and Theme.Text or Theme.Border, 0.25)
+            marker.Activated:Connect(function()
+                State.MapGuide.SelectedZone = zone.Id
+                renderTab("Map Guide")
+            end)
+        end
+
+        local pointCard = makeCard(page, 94, 5)
+        local actionText
+        local actionColor
+        if selectedZone.Action == "go" then
+            local target = findMapData(selectedZone.Target or "hub")
+            actionText = (isThai and "เส้นทางไปยัง " or "ROUTE TO ") .. target.Name
+            actionColor = Theme.Success
+        elseif selectedZone.Action == "soon" then
+            actionText = isThai and "ระบุเป็นพื้นที่/กิจกรรมที่ยังไม่เปิด" or "MARKED AS COMING SOON IN THE SOURCE"
+            actionColor = Theme.Warning
+        else
+            actionText = (isThai and "จุดอ้างอิงเมนู: " or "MENU REFERENCE: ") .. (selectedZone.What or "—")
+            actionColor = Theme.AccentBright
+        end
+        addText(pointCard, isThai and "จุดที่เลือก" or "SELECTED POINT", 8, Theme.Muted, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(14, 8),
+            Size = UDim2.new(1, -28, 0, 14),
+        })
+        addText(pointCard, selectedZone.Label, 13, Theme.Text, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(14, 25),
+            Size = UDim2.new(1, -28, 0, 20),
+        })
+        addText(pointCard, actionText, 9, actionColor, Enum.Font.GothamSemibold, {
+            Position = UDim2.fromOffset(14, 48),
+            Size = UDim2.new(1, -28, 0, 16),
+        })
+        addText(pointCard, string.format("X %d  ·  Y %d", selectedZone.X, selectedZone.Y), 8, Theme.Muted, Enum.Font.Gotham, {
+            AnchorPoint = Vector2.new(1, 0),
+            Position = UDim2.new(1, -14, 0, 8),
+            Size = UDim2.fromOffset(110, 14),
+            TextXAlignment = Enum.TextXAlignment.Right,
+        })
+
+        local listHeight = 47 + math.ceil(#mapData.Zones / 2) * 38
+        local zonesCard = makeCard(page, listHeight, 6)
+        addText(zonesCard, (isThai and "จุดสำคัญในพื้นที่นี้  ·  " or "POINTS OF INTEREST  ·  ") .. tostring(#mapData.Zones), 9, Theme.AccentBright, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(14, 8),
+            Size = UDim2.new(1, -28, 0, 16),
+        })
+        local zoneHolder = create("Frame", zonesCard, {
+            BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(12, 30),
+            Size = UDim2.new(1, -24, 1, -38),
+        })
+        create("UIGridLayout", zoneHolder, {
+            CellSize = UDim2.new(0.5, -5, 0, 32),
+            CellPadding = UDim2.fromOffset(8, 5),
+            FillDirectionMaxCells = 2,
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+        for index, zone in ipairs(mapData.Zones) do
+            local selected = zone.Id == selectedZone.Id
+            local status = zone.Action == "go" and "ROUTE"
+                or (zone.Action == "soon" and "SOON" or "POINT")
+            local statusColor = zone.Action == "go" and Theme.Success
+                or (zone.Action == "soon" and Theme.Warning or Theme.AccentBright)
+            local button = create("TextButton", zoneHolder, {
+                Name = "Zone_" .. zone.Id,
+                AutoButtonColor = false,
+                BackgroundColor3 = selected and Theme.SurfaceHover or Theme.SurfaceRaised,
+                BorderSizePixel = 0,
+                Text = "",
+                LayoutOrder = index,
+            })
+            addCorner(button, 8)
+            addStroke(button, selected and Theme.AccentBright or Theme.Border, 0.46)
+            addText(button, zone.Label, 8, Theme.Text, Enum.Font.GothamSemibold, {
+                Position = UDim2.fromOffset(8, 2),
+                Size = UDim2.new(1, -56, 1, -4),
+                TextTruncate = Enum.TextTruncate.AtEnd,
+            })
+            addText(button, status, 7, statusColor, Enum.Font.GothamBold, {
+                AnchorPoint = Vector2.new(1, 0),
+                Position = UDim2.new(1, -7, 0, 0),
+                Size = UDim2.fromOffset(46, 30),
+                TextXAlignment = Enum.TextXAlignment.Right,
+            })
+            button.Activated:Connect(function()
+                State.MapGuide.SelectedZone = zone.Id
+                renderTab("Map Guide")
+            end)
+        end
+
+        addText(page, isThai
+            and "หมายเหตุ: พิกัด X/Y เป็นตำแหน่งบนแผนผัง 2D จากดัมป์ ไม่ใช่ Vector3 หรือตำแหน่งผู้เล่นแบบเรียลไทม์"
+            or "Note: X/Y values are positions on the source 2D layout, not world-space Vector3 coordinates or live player position.", 8, Theme.Muted, Enum.Font.Gotham, {
+            Size = UDim2.new(1, 0, 0, 30),
+            LayoutOrder = 7,
+            TextWrapped = true,
+        })
+    else
+        local chapterHeight = 48 + math.ceil(#STORY_CHAPTERS / 2) * 39
+        local chapterCard = makeCard(page, chapterHeight, 3)
+        addText(chapterCard, isThai and "เลือกบทเนื้อเรื่อง" or "SELECT STORY CHAPTER", 9, Theme.AccentBright, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(14, 8),
+            Size = UDim2.new(1, -28, 0, 16),
+        })
+        local chapterHolder = create("Frame", chapterCard, {
+            BackgroundTransparency = 1,
+            Position = UDim2.fromOffset(12, 30),
+            Size = UDim2.new(1, -24, 1, -38),
+        })
+        create("UIGridLayout", chapterHolder, {
+            CellSize = UDim2.new(0.5, -5, 0, 34),
+            CellPadding = UDim2.fromOffset(8, 5),
+            FillDirectionMaxCells = 2,
+            SortOrder = Enum.SortOrder.LayoutOrder,
+        })
+
+        local chapterIndex = math.clamp(tonumber(State.MapGuide.SelectedChapter) or 1, 1, #STORY_CHAPTERS)
+        State.MapGuide.SelectedChapter = chapterIndex
+        local chapter = STORY_CHAPTERS[chapterIndex]
+        for index, item in ipairs(STORY_CHAPTERS) do
+            local selected = index == chapterIndex
+            local worldLabel = item.World == 2 and "W2" or "W1"
+            local button = create("TextButton", chapterHolder, {
+                Name = "Chapter" .. tostring(index),
+                AutoButtonColor = false,
+                BackgroundColor3 = selected and Theme.SurfaceHover or Theme.SurfaceRaised,
+                BorderSizePixel = 0,
+                Text = "",
+                LayoutOrder = index,
+            })
+            addCorner(button, 8)
+            addStroke(button, selected and Theme.AccentBright or Theme.Border, 0.45)
+            addText(button, string.format("%02d  %s", index, item.Name), 8, Theme.Text, Enum.Font.GothamBold, {
+                Position = UDim2.fromOffset(8, 0),
+                Size = UDim2.new(1, -34, 1, 0),
+                TextTruncate = Enum.TextTruncate.AtEnd,
+            })
+            addText(button, worldLabel, 7, item.World == 2 and Theme.Pink or Theme.AccentBright, Enum.Font.GothamBlack, {
+                AnchorPoint = Vector2.new(1, 0),
+                Position = UDim2.new(1, -7, 0, 0),
+                Size = UDim2.fromOffset(26, 34),
+                TextXAlignment = Enum.TextXAlignment.Right,
+            })
+            button.Activated:Connect(function()
+                State.MapGuide.SelectedChapter = index
+                renderTab("Map Guide")
+            end)
+        end
+
+        local worldName = chapter.World == 2 and "WORLD 2" or "WORLD 1"
+        local detailCard = makeCard(page, 142, 4)
+        addText(detailCard, string.format("%02d  ·  %s", chapterIndex, chapter.Name), 13, Theme.Text, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(14, 9),
+            Size = UDim2.new(1, -28, 0, 20),
+        })
+        addText(detailCard, worldName .. "  ·  " .. chapter.Map .. "  ·  MOB SET: " .. chapter.Mobs, 8, Theme.AccentBright, Enum.Font.GothamSemibold, {
+            Position = UDim2.fromOffset(14, 32),
+            Size = UDim2.new(1, -28, 0, 16),
+            TextTruncate = Enum.TextTruncate.AtEnd,
+        })
+        addText(detailCard, chapter.Intro, 9, Theme.Muted, Enum.Font.Gotham, {
+            Position = UDim2.fromOffset(14, 53),
+            Size = UDim2.new(1, -28, 0, 78),
+            TextWrapped = true,
+            TextYAlignment = Enum.TextYAlignment.Top,
+        })
+
+        local stageCard = makeCard(page, 48 + #chapter.Stages * 43, 5)
+        addText(stageCard, (isThai and "ลำดับด่าน  ·  " or "STAGE ROUTE  ·  ") .. tostring(#chapter.Stages) .. (isThai and " ด่าน" or " STAGES"), 9, Theme.AccentBright, Enum.Font.GothamBold, {
+            Position = UDim2.fromOffset(14, 8),
+            Size = UDim2.new(1, -28, 0, 16),
+        })
+        for index, stage in ipairs(chapter.Stages) do
+            local y = 29 + (index - 1) * 43
+            local number = create("Frame", stageCard, {
+                BackgroundColor3 = Theme.SurfaceHover,
+                BorderSizePixel = 0,
+                Position = UDim2.fromOffset(14, y + 2),
+                Size = UDim2.fromOffset(24, 24),
+            })
+            addCorner(number, 8)
+            addText(number, string.format("%02d", index), 8, Theme.AccentBright, Enum.Font.GothamBlack, {
+                Size = UDim2.fromScale(1, 1),
+                TextXAlignment = Enum.TextXAlignment.Center,
+            })
+            addText(stage[1], 9, Theme.Text, Enum.Font.GothamBold, {
+                Position = UDim2.fromOffset(48, y),
+                Size = UDim2.new(1, -62, 0, 16),
+            })
+            addText(stage[2], 8, Theme.Muted, Enum.Font.Gotham, {
+                Position = UDim2.fromOffset(48, y + 16),
+                Size = UDim2.new(1, -62, 0, 25),
+                TextWrapped = true,
+                TextYAlignment = Enum.TextYAlignment.Top,
+            })
+        end
+
+        addText(page, isThai
+            and "ข้อมูลเนื้อเรื่องจาก Shared.Story: 13 บท · 5 ด่านต่อบท · 3 Wave ต่อด่าน · LevelPerMap = 10"
+            or "Shared.Story reference: 13 chapters · 5 stages per chapter · 3 waves per stage · LevelPerMap = 10.", 8, Theme.Muted, Enum.Font.Gotham, {
+            Size = UDim2.new(1, 0, 0, 30),
+            LayoutOrder = 6,
+            TextWrapped = true,
+        })
+        addText(page, isThai
+            and "ดัมป์มีชื่อและคำอธิบายด่าน Story แต่ไม่มีพิกัดแผนที่ 3D สำหรับ 13 ด่านนี้ จึงแสดงเป็นลำดับเส้นทางแทน"
+            or "The dump contains Story map IDs and stage descriptions, but no 3D world-space coordinates for these 13 Story maps; this view therefore shows the verified stage sequence.", 8, Theme.Warning, Enum.Font.Gotham, {
+            Size = UDim2.new(1, 0, 0, 34),
+            LayoutOrder = 7,
+            TextWrapped = true,
+        })
+    end
+end
+
+
 renderTab = function(name)
     State.ActiveTab = name
     for tabName, elements in pairs(NavButtons) do
@@ -1237,6 +2023,8 @@ renderTab = function(name)
         renderSmartGuide()
     elseif name == "My Toolkit" then
         renderMyToolkit()
+    elseif name == "Map Guide" then
+        renderMapGuide()
     end
 end
 
