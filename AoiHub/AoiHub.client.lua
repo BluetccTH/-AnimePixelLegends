@@ -27,7 +27,7 @@ end
 
 keepCursorFree()
 
-local VERSION = "3.3.6"
+local VERSION = "3.3.7"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local GUI_NAME = "AoiHubUI"
 
@@ -528,7 +528,7 @@ task.spawn(function()
         local success, imageUrl, isReady = pcall(function()
             return Players:GetUserThumbnailAsync(
                 LocalPlayer.UserId,
-                Enum.ThumbnailType.AvatarBust,
+                Enum.ThumbnailType.HeadShot,
                 Enum.ThumbnailSize.Size420x420
             )
         end)
