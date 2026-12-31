@@ -14,8 +14,8 @@ A standalone Roblox LocalScript with a polished dark-blue interface.
 - Close button and floating reopen button.
 - RightShift shortcut to show or hide the UI.
 - Draggable main window and floating logo (mouse and touch).
-- Mouse and touch positions are converted to the ScreenGui coordinate space before dragging.
-- The mouse is not locked, warped, or reassigned by the script.
+- Pointer coordinates are converted to the full-screen ScreenGui coordinate space before dragging.
+- Cursor remains visible and free while the UI or floating reopen icon is active; original cursor settings are restored if the UI is destroyed.
 - Responsive scaling and open/close/hover animations.
 
 ## Install
