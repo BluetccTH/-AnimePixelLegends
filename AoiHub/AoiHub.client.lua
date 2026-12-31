@@ -1,6 +1,6 @@
 --[[
     AOI HUB — UI ONLY
-    Version: 3.3.4
+    Version: 3.3.5
     Install: StarterPlayer > StarterPlayerScripts as a LocalScript
 
     UI shell only: no gameplay controls or character features are included.
@@ -28,7 +28,7 @@ end
 
 keepCursorFree()
 
-local VERSION = "3.3.4"
+local VERSION = "3.3.5"
 local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local GUI_NAME = "AoiHubUI"
 
@@ -157,14 +157,36 @@ local ScreenGui = create("ScreenGui", PlayerGui, {
     DisplayOrder = 80,
 })
 
+-- Some experiences continuously lock the mouse for camera control.
+-- While Aoi Hub is active, keep a normal visible cursor so the floating icon
+-- and the regular UI can be interacted with freely.
+local mouseBehaviorConnection = UserInputService:GetPropertyChangedSignal("MouseBehavior"):Connect(function()
+    if ScreenGui.Parent and UserInputService.MouseBehavior ~= Enum.MouseBehavior.Default then
+        UserInputService.MouseBehavior = Enum.MouseBehavior.Default
+    end
+end)
+
+local mouseIconConnection = UserInputService:GetPropertyChangedSignal("MouseIconEnabled"):Connect(function()
+    if ScreenGui.Parent and not UserInputService.MouseIconEnabled then
+        UserInputService.MouseIconEnabled = true
+    end
+end)
+
+UserInputService.WindowFocused:Connect(keepCursorFree)
+
 ScreenGui.Destroying:Connect(function()
+    if mouseBehaviorConnection then
+        mouseBehaviorConnection:Disconnect()
+    end
+    if mouseIconConnection then
+        mouseIconConnection:Disconnect()
+    end
+
     pcall(function()
         UserInputService.MouseBehavior = savedMouseBehavior
         UserInputService.MouseIconEnabled = savedMouseIconEnabled
     end)
 end)
-
-UserInputService.WindowFocused:Connect(keepCursorFree)
 
 local Overlay = create("Frame", ScreenGui, {
     Name = "Overlay",
@@ -880,6 +902,7 @@ local floatingMoved = false
 local FLOATING_DRAG_THRESHOLD = 7
 
 OpenButton.InputBegan:Connect(function(input)
+    keepCursorFree()
     local inputType = input.UserInputType
     if inputType ~= Enum.UserInputType.MouseButton1
         and inputType ~= Enum.UserInputType.Touch then
@@ -986,6 +1009,7 @@ local function endDrag(input)
 end
 
 Header.InputBegan:Connect(function(input)
+    keepCursorFree()
     local inputType = input.UserInputType
     if inputType ~= Enum.UserInputType.MouseButton1
         and inputType ~= Enum.UserInputType.Touch then
