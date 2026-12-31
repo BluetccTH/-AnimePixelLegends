@@ -259,7 +259,7 @@ addText(Header, "ANIME PIXEL LEGENDS", 9, Theme.Muted, Enum.Font.GothamMedium, {
     TextTransparency = 0.1,
 })
 
--- Windows-style title bar controls, with macOS-like hover and transition motion.
+-- Compact Windows-style title-bar controls, centered as small rounded rectangles.
 -- The X hides the window but never destroys the ScreenGui or its stored state.
 local function makeTitleBarButton(name, symbol, rightOffset, isClose)
     local button = create("TextButton", Header, {
@@ -268,13 +268,16 @@ local function makeTitleBarButton(name, symbol, rightOffset, isClose)
         BackgroundColor3 = isClose and Theme.Danger or Theme.SurfaceHover,
         BackgroundTransparency = 1,
         BorderSizePixel = 0,
-        Position = UDim2.new(1, rightOffset, 0, 0),
-        Size = UDim2.fromOffset(40, 58),
+        Position = UDim2.new(1, rightOffset, 0, 15),
+        Size = UDim2.fromOffset(32, 28),
         Text = symbol,
         TextColor3 = Theme.Muted,
-        TextSize = isClose and 19 or 17,
-        Font = Enum.Font.Gotham,
+        TextSize = isClose and 17 or 15,
+        Font = Enum.Font.GothamMedium,
+        TextXAlignment = Enum.TextXAlignment.Center,
+        TextYAlignment = Enum.TextYAlignment.Center,
     })
+    addCorner(button, 7)
 
     button.MouseEnter:Connect(function()
         tween(button, 0.12, {
@@ -293,8 +296,8 @@ local function makeTitleBarButton(name, symbol, rightOffset, isClose)
     return button
 end
 
-local MinimizeButton = makeTitleBarButton("MinimizeWindow", "—", -80, false)
-local CloseButton = makeTitleBarButton("CloseWindow", "×", -40, true)
+local MinimizeButton = makeTitleBarButton("MinimizeWindow", "—", -72, false)
+local CloseButton = makeTitleBarButton("CloseWindow", "×", -36, true)
 
 local Sidebar = create("Frame", Main, {
     Name = "Sidebar",
@@ -362,7 +365,7 @@ local FloatingButton = create("ImageButton", ScreenGui, {
     AnchorPoint = Vector2.new(0.5, 0.5),
     -- Default location: top-center, easy to spot without hugging either edge.
     Position = UDim2.new(0.5, 0, 0, 66),
-    Size = UDim2.fromOffset(56, 56),
+    Size = UDim2.fromOffset(42, 42),
     BackgroundColor3 = Theme.Accent,
     BorderSizePixel = 0,
     Image = LOGO_IMAGE,
@@ -371,8 +374,8 @@ local FloatingButton = create("ImageButton", ScreenGui, {
     Visible = false,
     AutoButtonColor = false,
 })
-addCorner(FloatingButton, 14)
-addStroke(FloatingButton, Theme.AccentSoft, 0.15)
+addCorner(FloatingButton, 11)
+addStroke(FloatingButton, Theme.AccentSoft, 0.2)
 local LauncherScale = create("UIScale", FloatingButton, { Scale = 1 })
 
 local function addLog(message, kind)
@@ -987,7 +990,7 @@ local function renderAbout()
         Position = UDim2.fromOffset(16, 16),
         Size = UDim2.new(1, -32, 0, 24),
     })
-    addText(card, "Version 1.7.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
+    addText(card, "Version 1.8.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
         Position = UDim2.fromOffset(16, 43),
         Size = UDim2.new(1, -32, 0, 18),
     })
@@ -1094,7 +1097,7 @@ local function setOpen(isOpen, action)
             Main.Position = UDim2.fromScale(0.5, 0.5)
         end
     else
-        -- Show the launcher with a small spring-like pop as the window closes.
+        -- Show the compact square launcher with a small spring-like pop as the window closes.
         FloatingButton.Visible = true
         FloatingButton.ImageTransparency = 1
         LauncherScale.Scale = 0.72
@@ -1150,8 +1153,8 @@ local logoDragStart = nil
 local logoLastPointer = nil
 local logoMoved = false
 local DRAG_THRESHOLD = 5
-local LOGO_SIZE = 56
-local LOGO_DRAG_SIZE = 68
+local LOGO_SIZE = 42
+local LOGO_DRAG_SIZE = 46
 
 FloatingButton.Active = true
 FloatingButton.Selectable = true
@@ -1224,7 +1227,7 @@ RunService.RenderStepped:Connect(function()
     end
 
     if logoMoved then
-        -- The cursor/touch point is the exact center of the enlarged icon.
+        -- Keep the compact square launcher centered under the cursor/touch while dragging.
         placeLogoCenterAt(pointer, LOGO_DRAG_SIZE)
     end
 end)
@@ -1329,7 +1332,7 @@ do
     if viewport then
         local half = FloatingButton.AbsoluteSize / 2
         local x = viewport.X / 2
-        local y = math.max(half.Y + 12, 66)
+        local y = math.max(half.Y + 12, 58)
         y = math.min(y, math.max(half.Y, viewport.Y - half.Y))
         FloatingButton.AnchorPoint = Vector2.new(0.5, 0.5)
         FloatingButton.Position = UDim2.fromOffset(x, y)
@@ -1337,4 +1340,4 @@ do
 end
 
 setOpen(true) -- Show the hub and keep the top-center logo visible from startup.
-print("[Aoi Hub] v1.7.0 loaded for " .. player.Name .. ". macOS glass motion, Windows-style controls and offline Game Tools. No gameplay automation or game-state writes.")
+print("[Aoi Hub] v1.8.0 loaded for " .. player.Name .. ". Compact square launcher, compact Windows-style controls and offline Game Tools. No gameplay automation or game-state writes.")
