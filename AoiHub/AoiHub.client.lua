@@ -56,11 +56,6 @@ local Theme = {
 
 local State = {
     ActiveTab = "Dashboard",
-    Notifications = true,
-    CompactMode = false,
-    DemoModule = false,
-    SessionStarted = os.clock(),
-    Logs = {},
     IsOpen = false,
 }
 
@@ -330,7 +325,7 @@ addText(Sidebar, "WORKSPACE", 9, Theme.Muted, Enum.Font.GothamBold, {
 local NavHolder = create("Frame", Sidebar, {
     BackgroundTransparency = 1,
     Position = UDim2.fromOffset(10, 50),
-    Size = UDim2.new(1, -20, 0, 260),
+    Size = UDim2.new(1, -20, 0, 150),
 })
 create("UIListLayout", NavHolder, {
     Padding = UDim.new(0, 7),
@@ -378,19 +373,7 @@ addCorner(FloatingButton, 11)
 addStroke(FloatingButton, Theme.AccentSoft, 0.2)
 local LauncherScale = create("UIScale", FloatingButton, { Scale = 1 })
 
-local function addLog(message, kind)
-    local entry = {
-        Time = os.date("%H:%M:%S"),
-        Message = tostring(message),
-        Kind = kind or "info",
-    }
-    table.insert(State.Logs, 1, entry)
-    while #State.Logs > 30 do
-        table.remove(State.Logs)
-    end
-end
 
-addLog("Aoi Hub initialized for " .. player.Name, "success")
 
 local NavButtons = {}
 local renderTab
@@ -435,11 +418,8 @@ local function makeNavButton(name, order)
 end
 
 makeNavButton("Dashboard", 1)
-makeNavButton("Modules", 2)
-makeNavButton("Settings", 3)
-makeNavButton("Logs", 4)
-makeNavButton("About", 5)
-makeNavButton("Game Tools", 6)
+makeNavButton("Smart Guide", 2)
+makeNavButton("About", 3)
 
 local function clearContent()
     for _, child in ipairs(Content:GetChildren()) do
@@ -513,255 +493,89 @@ local function makeActionButton(parent, title, callback, width)
     return button
 end
 
-local function makeToggle(parent, title, description, initialValue, onChanged, order)
-    local row = create("Frame", parent, {
-        BackgroundTransparency = 1,
-        Size = UDim2.new(1, 0, 0, 58),
-        LayoutOrder = order or 1,
-    })
-    addText(row, title, 12, Theme.Text, Enum.Font.GothamSemibold, {
-        Position = UDim2.fromOffset(0, 5),
-        Size = UDim2.new(1, -70, 0, 20),
-    })
-    addText(row, description, 10, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(0, 27),
-        Size = UDim2.new(1, -70, 0, 20),
-        TextTruncate = Enum.TextTruncate.AtEnd,
-    })
-    local track = create("TextButton", row, {
-        AutoButtonColor = false,
-        BackgroundColor3 = initialValue and Theme.Accent or Theme.SurfaceRaised,
-        BorderSizePixel = 0,
-        AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, 0, 0.5, 0),
-        Size = UDim2.fromOffset(42, 24),
-        Text = "",
-    })
-    addCorner(track, 12)
-    local knob = create("Frame", track, {
-        BackgroundColor3 = Theme.Text,
-        BorderSizePixel = 0,
-        Position = initialValue and UDim2.fromOffset(21, 3) or UDim2.fromOffset(3, 3),
-        Size = UDim2.fromOffset(18, 18),
-    })
-    addCorner(knob, 9)
-    local value = initialValue
-    local function setValue(nextValue)
-        value = nextValue == true
-        tween(track, 0.14, { BackgroundColor3 = value and Theme.Accent or Theme.SurfaceRaised })
-        tween(knob, 0.14, { Position = value and UDim2.fromOffset(21, 3) or UDim2.fromOffset(3, 3) })
-        if onChanged then onChanged(value) end
-    end
-    track.Activated:Connect(function() setValue(not value) end)
-    return {
-        Frame = row,
-        Get = function() return value end,
-        Set = setValue,
-    }
-end
+
 
 local function renderDashboard()
-    local page = makePage("Dashboard", "A clean starting point for your own Roblox experience.")
-    local hero = makeCard(page, 112, 2)
+    local page = makePage("Dashboard", "Aoi Hub keeps the useful tools together and handles the calculations for you.")
+
+    local hero = makeCard(page, 118, 2)
     hero.BackgroundColor3 = Theme.SurfaceRaised
-    addText(hero, "WELCOME BACK", 9, Theme.AccentSoft, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(17, 14),
+    addText(hero, "AOI SMART ASSIST", 9, Theme.AccentSoft, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(17, 13),
         Size = UDim2.new(1, -34, 0, 16),
     })
-    addText(hero, "Your workspace is ready.", 18, Theme.Text, Enum.Font.GothamBold, {
+    addText(hero, "Your next step, simplified.", 19, Theme.Text, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(17, 34),
-        Size = UDim2.new(1, -34, 0, 28),
+        Size = UDim2.new(1, -34, 0, 29),
     })
-    addText(hero, "Build features here and connect them to systems in your own game.", 10, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(18, 67),
-        Size = UDim2.new(1, -36, 0, 24),
+    addText(hero, "Live estimates update as soon as you edit your chapter, level, gear or XP.", 10, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(18, 70),
+        Size = UDim2.new(1, -36, 0, 31),
         TextWrapped = true,
+        TextYAlignment = Enum.TextYAlignment.Top,
     })
 
-    local status = makeCard(page, 82, 3)
-    addText(status, "SESSION STATUS", 9, Theme.Muted, Enum.Font.GothamBold, {
+    local assist = makeCard(page, 130, 3)
+    addText(assist, "SMART GUIDE", 10, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 12),
+        Size = UDim2.new(1, -32, 0, 18),
+    })
+    addText(assist, "• Story map reference and level-gap check\n• Gear upgrade / salvage estimates\n• Skill Tree XP and unlock progress", 10, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(16, 38),
+        Size = UDim2.new(1, -32, 0, 58),
+        TextWrapped = true,
+        TextYAlignment = Enum.TextYAlignment.Top,
+    })
+    local openGuide = makeActionButton(assist, "Open Smart Guide", function()
+        renderTab("Smart Guide")
+    end, 142)
+    openGuide.Position = UDim2.fromOffset(16, 91)
+
+    local status = makeCard(page, 86, 4)
+    addText(status, "LOCAL ASSISTANT", 9, Theme.Muted, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(16, 11),
         Size = UDim2.new(1, -32, 0, 16),
     })
-    local sessionValue = addText(status, "Running locally", 14, Theme.Success, Enum.Font.GothamSemibold, {
+    addText(status, "Ready · Live calculation mode", 13, Theme.Success, Enum.Font.GothamSemibold, {
         Position = UDim2.fromOffset(16, 34),
-        Size = UDim2.new(1, -32, 0, 22),
+        Size = UDim2.new(1, -32, 0, 20),
     })
-    local pingValue = addText(status, "Client: " .. player.Name, 10, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(16, 57),
-        Size = UDim2.new(1, -32, 0, 15),
+    addText(status, "Uses only values you enter. No inventory or player data is read.", 9, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(16, 58),
+        Size = UDim2.new(1, -32, 0, 18),
+        TextWrapped = true,
     })
-
-    local quick = makeCard(page, 88, 4)
-    addText(quick, "QUICK ACTIONS", 9, Theme.Muted, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(16, 10),
-        Size = UDim2.new(1, -32, 0, 16),
-    })
-    local logButton = makeActionButton(quick, "Add test log", function()
-        addLog("Test action completed. No game state was changed.", "success")
-        sessionValue.Text = "Test action completed"
-        sessionValue.TextColor3 = Theme.Success
-    end, 116)
-    logButton.Position = UDim2.fromOffset(16, 40)
-    local resetButton = makeActionButton(quick, "Reset status", function()
-        sessionValue.Text = "Running locally"
-        sessionValue.TextColor3 = Theme.Success
-        addLog("Dashboard status reset.", "info")
-    end, 116)
-    resetButton.Position = UDim2.fromOffset(142, 40)
 
     local note = makeCard(page, 62, 5)
-    addText(note, "NEXT STEP", 9, Theme.AccentSoft, Enum.Font.GothamBold, {
+    addText(note, "REFERENCE NOTE", 9, Theme.AccentSoft, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(15, 8),
         Size = UDim2.new(1, -30, 0, 15),
     })
-    addText(note, "Add your own game systems as separate ModuleScripts.", 11, Theme.Text, Enum.Font.Gotham, {
+    addText(note, "Suggestions are estimates from the checked-in game dump, not guaranteed gameplay outcomes.", 10, Theme.Muted, Enum.Font.Gotham, {
         Position = UDim2.fromOffset(15, 27),
-        Size = UDim2.new(1, -30, 0, 22),
-    })
-end
-
-local function renderModules()
-    local page = makePage("Modules", "Toggle local UI options and wire your own modules here.")
-    local card = makeCard(page, 222, 2)
-    addPadding(card, 16, 16, 12, 10)
-    create("UIListLayout", card, {
-        Padding = UDim.new(0, 4),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-    })
-
-    addText(card, "BUILT-IN OPTIONS", 9, Theme.Muted, Enum.Font.GothamBold, {
-        Size = UDim2.new(1, 0, 0, 20),
-        LayoutOrder = 0,
-    })
-    makeToggle(card, "Demo module", "Example state toggle; does not modify the game.", State.DemoModule, function(value)
-        State.DemoModule = value
-        addLog("Demo module " .. (value and "enabled" or "disabled") .. ".", "info")
-    end, 1)
-    makeToggle(card, "Notifications", "Enable or disable local UI notification preference.", State.Notifications, function(value)
-        State.Notifications = value
-        addLog("Notifications " .. (value and "enabled" or "disabled") .. ".", "info")
-    end, 2)
-    makeToggle(card, "Compact mode", "Reserved for a compact layout in a future iteration.", State.CompactMode, function(value)
-        State.CompactMode = value
-        addLog("Compact mode " .. (value and "enabled" or "disabled") .. ".", "info")
-    end, 3)
-
-    local info = makeCard(page, 72, 3)
-    addText(info, "MODULE API", 9, Theme.AccentSoft, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(15, 10),
-        Size = UDim2.new(1, -30, 0, 15),
-    })
-    addText(info, "Use ModuleScripts + require() for features you create in your own place.", 10, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(15, 30),
-        Size = UDim2.new(1, -30, 0, 30),
+        Size = UDim2.new(1, -30, 0, 27),
         TextWrapped = true,
     })
 end
 
-local function renderSettings()
-    local page = makePage("Settings", "Interface preferences for this client session.")
-    local card = makeCard(page, 142, 2)
-    addPadding(card, 16, 16, 12, 10)
-    create("UIListLayout", card, {
-        Padding = UDim.new(0, 5),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-    })
-    addText(card, "GENERAL", 9, Theme.Muted, Enum.Font.GothamBold, {
-        Size = UDim2.new(1, 0, 0, 20),
-        LayoutOrder = 0,
-    })
-    makeToggle(card, "Show notifications", "Controls the notification preference used by your modules.", State.Notifications, function(value)
-        State.Notifications = value
-        addLog("Notification preference updated.", "info")
-    end, 1)
-    makeToggle(card, "Compact mode", "Keeps a preference flag for your future compact layout.", State.CompactMode, function(value)
-        State.CompactMode = value
-        addLog("Compact layout preference updated.", "info")
-    end, 2)
 
-    local controls = makeCard(page, 86, 3)
-    addText(controls, "CONTROLS", 9, Theme.Muted, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(16, 10),
-        Size = UDim2.new(1, -32, 0, 16),
-    })
-    addText(controls, "RightShift", 11, Theme.Text, Enum.Font.GothamSemibold, {
-        Position = UDim2.fromOffset(16, 34),
-        Size = UDim2.fromOffset(90, 22),
-    })
-    addText(controls, "Open / close the interface", 10, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(110, 34),
-        Size = UDim2.new(1, -126, 0, 22),
-    })
-end
 
-local function renderLogs()
-    local page = makePage("Logs", "Recent activity generated by this UI session.")
-    local card = makeCard(page, 280, 2)
-    addPadding(card, 14, 14, 12, 12)
-    local list = create("ScrollingFrame", card, {
-        BackgroundTransparency = 1,
-        BorderSizePixel = 0,
-        Size = UDim2.fromScale(1, 1),
-        CanvasSize = UDim2.fromOffset(0, 0),
-        ScrollBarThickness = 3,
-        ScrollBarImageColor3 = Theme.Accent,
-    })
-    local layout = create("UIListLayout", list, {
-        Padding = UDim.new(0, 8),
-        SortOrder = Enum.SortOrder.LayoutOrder,
-    })
-    for index, entry in ipairs(State.Logs) do
-        local row = create("Frame", list, {
-            BackgroundColor3 = Theme.SurfaceRaised,
-            BorderSizePixel = 0,
-            Size = UDim2.new(1, -4, 0, 43),
-            LayoutOrder = index,
-        })
-        addCorner(row, 8)
-        local color = entry.Kind == "success" and Theme.Success or (entry.Kind == "warning" and Theme.Warning or Theme.AccentSoft)
-        create("Frame", row, {
-            BackgroundColor3 = color,
-            BorderSizePixel = 0,
-            Position = UDim2.fromOffset(0, 8),
-            Size = UDim2.fromOffset(3, 27),
-        })
-        addText(row, entry.Time, 9, Theme.Muted, Enum.Font.GothamMedium, {
-            Position = UDim2.fromOffset(12, 2),
-            Size = UDim2.fromOffset(58, 17),
-        })
-        addText(row, entry.Message, 10, Theme.Text, Enum.Font.Gotham, {
-            Position = UDim2.fromOffset(72, 2),
-            Size = UDim2.new(1, -84, 1, -4),
-            TextWrapped = true,
-            TextTruncate = Enum.TextTruncate.AtEnd,
-        })
-    end
-    layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
-        list.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 8)
-    end)
-    list.CanvasSize = UDim2.fromOffset(0, layout.AbsoluteContentSize.Y + 8)
 
-    local clearButton = makeActionButton(page, "Clear logs", function()
-        State.Logs = {}
-        addLog("Log history cleared.", "info")
-        renderLogs()
-    end, 105)
-    clearButton.LayoutOrder = 3
-end
 
-local function renderGameTools()
-    local page = makePage("Game Tools", "Offline reference tools based on the Anime Pixel Legends dump.")
+
+
+local function renderSmartGuide()
+    local page = makePage("Smart Guide", "Edit a value and Aoi updates the estimates automatically.")
 
     local function makeInput(parent, labelText, defaultText, x, width)
-        addText(parent, labelText, 10, Theme.Muted, Enum.Font.GothamMedium, {
+        addText(parent, labelText, 9, Theme.Muted, Enum.Font.GothamMedium, {
             Position = UDim2.fromOffset(x, 39),
-            Size = UDim2.fromOffset(width, 17),
+            Size = UDim2.fromOffset(width, 16),
         })
         local box = create("TextBox", parent, {
             BackgroundColor3 = Theme.SurfaceRaised,
             BorderSizePixel = 0,
-            Position = UDim2.fromOffset(x, 59),
+            Position = UDim2.fromOffset(x, 58),
             Size = UDim2.fromOffset(width, 32),
             ClearTextOnFocus = false,
             Text = tostring(defaultText),
@@ -778,205 +592,248 @@ local function renderGameTools()
         return box
     end
 
-    -- Gear formulas are copied as data/formulas only; no inventory reads or game actions.
-    local gearCard = makeCard(page, 184, 2)
-    addText(gearCard, "GEAR CALCULATOR", 11, Theme.Text, Enum.Font.GothamBold, {
+    local function readWholeNumber(box)
+        local value = tonumber(box.Text)
+        if not value or value ~= value or value == math.huge or value == -math.huge then
+            return nil
+        end
+        return math.floor(value)
+    end
+
+    local function bindLive(box, callback)
+        box:GetPropertyChangedSignal("Text"):Connect(callback)
+        box.FocusLost:Connect(callback)
+    end
+
+    local summaryCard = makeCard(page, 112, 2)
+    summaryCard.BackgroundColor3 = Theme.SurfaceRaised
+    addText(summaryCard, "SMART SUGGESTIONS", 10, Theme.AccentSoft, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(16, 10),
-        Size = UDim2.new(1, -32, 0, 20),
+        Size = UDim2.new(1, -32, 0, 18),
     })
-    addText(gearCard, "Rarity: 1 Common · 2 Rare · 3 Epic · 4 Legendary · 5 Mythic · 6 Limited · 7 Secret · 8 Divine", 9, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(16, 29),
-        Size = UDim2.new(1, -32, 0, 17),
+    local storyAdvice = addText(summaryCard, "Story: checking map reference…", 10, Theme.Text, Enum.Font.GothamMedium, {
+        Position = UDim2.fromOffset(16, 34),
+        Size = UDim2.new(1, -32, 0, 18),
         TextTruncate = Enum.TextTruncate.AtEnd,
     })
-    local gearRarityInput = makeInput(gearCard, "RARITY (1–8)", "5", 16, 112)
-    local gearLevelInput = makeInput(gearCard, "CURRENT LEVEL (0–10)", "0", 144, 148)
-    local gearResult
-    local gearCalcButton = makeActionButton(gearCard, "Calculate", function()
-        local rarity = math.floor(tonumber(gearRarityInput.Text) or 0)
-        local level = math.floor(tonumber(gearLevelInput.Text) or -1)
-        if rarity < 1 or rarity > 8 or level < 0 or level > 10 then
-            gearResult.Text = "Enter rarity 1–8 and a current gear level from 0–10."
-            gearResult.TextColor3 = Theme.Warning
-            return
-        end
-
-        local names = {"Common", "Rare", "Epic", "Legendary", "Mythic", "Limited", "Secret", "Divine"}
-        local upgradeFactors = {1, 1.6, 2.5, 4, 6, 6, 8, 12}
-        local salvageValues = {10, 25, 60, 150, 500, 500, 1500, 5000}
-        local oreValues = {1, 3, 8, 25, 100, 100}
-        local upgradeCost = nil
-        if level < 10 then
-            local rarityMultiplier = rarity >= 5 and 10 or 1
-            upgradeCost = math.floor(40 * (level + 1) * upgradeFactors[rarity] * rarityMultiplier)
-        end
-
-        local gems = math.floor(salvageValues[rarity] * (1 + 0.5 * level))
-        local oreBase = oreValues[rarity] or 1
-        local ore = math.floor(oreBase * (1 + 0.5 * level))
-        local upgradeText = upgradeCost and ("Next upgrade: " .. tostring(upgradeCost) .. " gems") or "Upgrade: maximum level reached"
-        gearResult.Text = names[rarity] .. "  |  " .. upgradeText .. "  |  Salvage estimate: " .. gems .. " gems + " .. ore .. " ore"
-        gearResult.TextColor3 = Theme.Success
-    end, 112)
-    gearCalcButton.Position = UDim2.fromOffset(306, 59)
-    gearResult = addText(gearCard, "Enter a rarity and level, then press Calculate.", 10, Theme.Text, Enum.Font.GothamMedium, {
-        Position = UDim2.fromOffset(16, 104),
-        Size = UDim2.new(1, -32, 0, 34),
-        TextWrapped = true,
-        TextYAlignment = Enum.TextYAlignment.Top,
-    })
-    addText(gearCard, "Reference only: calculates the dump's upgrade and salvage formulas. It does not read or change your inventory.", 9, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(16, 145),
-        Size = UDim2.new(1, -32, 0, 28),
-        TextWrapped = true,
-    })
-
-    -- Skill tree XP planner.
-    local skillCard = makeCard(page, 154, 3)
-    addText(skillCard, "SKILL TREE XP PLANNER", 11, Theme.Text, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(16, 10),
-        Size = UDim2.new(1, -32, 0, 20),
-    })
-    addText(skillCard, "Unlock level 80 · 12 maximum points · 150,000 XP × n(n+1)/2", 9, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(16, 30),
-        Size = UDim2.new(1, -32, 0, 17),
-    })
-    addText(skillCard, "TOTAL SKILL XP", 10, Theme.Muted, Enum.Font.GothamMedium, {
-        Position = UDim2.fromOffset(16, 55),
-        Size = UDim2.fromOffset(130, 16),
-    })
-    local skillXpInput = create("TextBox", skillCard, {
-        BackgroundColor3 = Theme.SurfaceRaised,
-        BorderSizePixel = 0,
-        Position = UDim2.fromOffset(16, 75),
-        Size = UDim2.fromOffset(150, 32),
-        ClearTextOnFocus = false,
-        Text = "0",
-        PlaceholderText = "Total XP",
-        TextColor3 = Theme.Text,
-        TextSize = 12,
-        Font = Enum.Font.GothamSemibold,
-        TextXAlignment = Enum.TextXAlignment.Center,
-    })
-    addCorner(skillXpInput, 8)
-    addStroke(skillXpInput, Theme.Border, 0.38)
-    local skillResult = addText(skillCard, "Enter total XP to estimate earned points and XP needed for the next point.", 10, Theme.Text, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(184, 73),
-        Size = UDim2.new(1, -200, 0, 46),
-        TextWrapped = true,
-    })
-    local skillCalcButton = makeActionButton(skillCard, "Calculate", function()
-        local xp = tonumber(skillXpInput.Text)
-        if not xp or xp < 0 then
-            skillResult.Text = "Enter a valid XP amount (zero or greater)."
-            skillResult.TextColor3 = Theme.Warning
-            return
-        end
-        xp = math.floor(xp)
-        local points = 0
-        for n = 1, 12 do
-            local needed = 150000 * n * (n + 1) / 2
-            if xp >= needed then
-                points = n
-            else
-                break
-            end
-        end
-        if points >= 12 then
-            skillResult.Text = "12 / 12 points earned. Skill Tree XP target reached."
-        else
-            local nextNeed = 150000 * (points + 1) * (points + 2) / 2
-            skillResult.Text = points .. " / 12 points · " .. math.max(0, nextNeed - xp) .. " XP until point " .. (points + 1) .. "."
-        end
-        skillResult.TextColor3 = Theme.Success
-    end, 112)
-    skillCalcButton.Position = UDim2.fromOffset(16, 111)
-
-    -- Story level lookup from the dump's chapter and difficulty tables.
-    local storyCard = makeCard(page, 176, 4)
-    addText(storyCard, "STORY LEVEL GUIDE", 11, Theme.Text, Enum.Font.GothamBold, {
-        Position = UDim2.fromOffset(16, 10),
-        Size = UDim2.new(1, -32, 0, 20),
-    })
-    addText(storyCard, "Chapter number 1–13 · Difficulty 1 Normal / 2 Hard / 3 Nightmare / 4 Abyss", 9, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(16, 30),
-        Size = UDim2.new(1, -32, 0, 17),
+    local gearAdvice = addText(summaryCard, "Gear: checking upgrade estimate…", 10, Theme.Text, Enum.Font.GothamMedium, {
+        Position = UDim2.fromOffset(16, 57),
+        Size = UDim2.new(1, -32, 0, 18),
         TextTruncate = Enum.TextTruncate.AtEnd,
     })
-    local storyChapterInput = makeInput(storyCard, "CHAPTER (1–13)", "1", 16, 130)
-    local storyDiffInput = makeInput(storyCard, "DIFFICULTY (1–4)", "1", 162, 130)
-    local storyResult = addText(storyCard, "Enter a chapter and difficulty to look up the reference map level.", 10, Theme.Text, Enum.Font.GothamMedium, {
-        Position = UDim2.fromOffset(16, 102),
-        Size = UDim2.new(1, -32, 0, 34),
+    local skillAdvice = addText(summaryCard, "Skill Tree: checking XP progress…", 10, Theme.Text, Enum.Font.GothamMedium, {
+        Position = UDim2.fromOffset(16, 80),
+        Size = UDim2.new(1, -32, 0, 18),
+        TextTruncate = Enum.TextTruncate.AtEnd,
+    })
+
+    local storyCard = makeCard(page, 166, 3)
+    addText(storyCard, "STORY PROGRESS", 11, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 10),
+        Size = UDim2.new(1, -32, 0, 20),
+    })
+    local chapterInput = makeInput(storyCard, "CHAPTER 1–13", "1", 16, 100)
+    local difficultyInput = makeInput(storyCard, "DIFFICULTY 1–4", "1", 128, 100)
+    local playerLevelInput = makeInput(storyCard, "PLAYER LEVEL", "100", 240, 112)
+    local storyResult = addText(storyCard, "Calculating map reference…", 10, Theme.Success, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(16, 101),
+        Size = UDim2.new(1, -32, 0, 24),
         TextWrapped = true,
     })
-    local storyCalcButton = makeActionButton(storyCard, "Look up", function()
-        local chapter = math.floor(tonumber(storyChapterInput.Text) or 0)
-        local difficulty = math.floor(tonumber(storyDiffInput.Text) or 0)
-        if chapter < 1 or chapter > 13 or difficulty < 1 or difficulty > 4 then
-            storyResult.Text = "Use chapter 1–13 and difficulty 1–4."
+    addText(storyCard, "Level comparison is informational, not a combat-power guarantee.", 9, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(16, 137),
+        Size = UDim2.new(1, -32, 0, 18),
+        TextWrapped = true,
+    })
+
+    local chapterNames = {
+        "Wisteria Shrine", "Dungeon Gate", "Ninja Village", "Devil City",
+        "Sun Cathedral", "Marine Fortress", "Masked Desert", "Skull City",
+        "Green Planet", "Sky Dungeon", "Cursed Station", "Monster Village", "Ant Nest",
+    }
+    local diffNames = {"Normal", "Hard", "Nightmare", "Abyss"}
+
+    local function updateStory()
+        local chapter = readWholeNumber(chapterInput)
+        local difficulty = readWholeNumber(difficultyInput)
+        local playerLevel = readWholeNumber(playerLevelInput)
+
+        if not chapter or chapter < 1 or chapter > 13
+            or not difficulty or difficulty < 1 or difficulty > 4
+            or not playerLevel or playerLevel < 0 then
+            storyResult.Text = "Enter chapter 1–13, difficulty 1–4 and a valid player level."
             storyResult.TextColor3 = Theme.Warning
+            storyAdvice.Text = "Story: enter valid chapter, difficulty and level values."
+            storyAdvice.TextColor3 = Theme.Warning
             return
         end
 
-        local chapterNames = {
-            "Wisteria Shrine", "Dungeon Gate", "Ninja Village", "Devil City",
-            "Sun Cathedral", "Marine Fortress", "Masked Desert", "Skull City",
-            "Green Planet", "Sky Dungeon", "Cursed Station", "Monster Village", "Ant Nest"
-        }
-        local diffNames = {"Normal", "Hard", "Nightmare", "Abyss"}
-        local level
+        local referenceLevel
         if chapter <= 9 then
             if difficulty == 1 then
-                level = chapter * 10
+                referenceLevel = chapter * 10
             elseif difficulty == 2 then
-                level = math.floor(85 + (105 - 85) * (chapter - 1) / 8 + 0.5)
+                referenceLevel = math.floor(85 + (105 - 85) * (chapter - 1) / 8 + 0.5)
             elseif difficulty == 3 then
-                level = math.floor(100 + (114 - 100) * (chapter - 1) / 8 + 0.5)
+                referenceLevel = math.floor(100 + (114 - 100) * (chapter - 1) / 8 + 0.5)
             else
-                storyResult.Text = "Abyss is marked as a World 2-only difficulty in this dump."
+                storyResult.Text = "Abyss is listed as World 2 only in this dump."
                 storyResult.TextColor3 = Theme.Warning
+                storyAdvice.Text = "Story: Abyss is listed for World 2 chapters only."
+                storyAdvice.TextColor3 = Theme.Warning
                 return
             end
         else
             local worldTwoIndex = chapter - 10
             local bases = {129, 135, 139, 143}
-            level = bases[difficulty] + 3 * worldTwoIndex
+            referenceLevel = bases[difficulty] + 3 * worldTwoIndex
         end
-        storyResult.Text = chapterNames[chapter] .. " · " .. diffNames[difficulty] .. " · Reference map level " .. level
-        storyResult.TextColor3 = Theme.Success
-    end, 112)
-    storyCalcButton.Position = UDim2.fromOffset(306, 59)
-    addText(storyCard, "Map level from the dump, not a guaranteed player power recommendation.", 9, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(16, 145),
-        Size = UDim2.new(1, -32, 0, 20),
-        TextWrapped = true,
-    })
 
-    -- Explain the native Auto-Salvage system without enabling or changing it.
-    local salvageCard = makeCard(page, 170, 5)
-    addText(salvageCard, "AUTO-SALVAGE SAFETY GUIDE", 11, Theme.Text, Enum.Font.GothamBold, {
+        local levelCheck
+        if playerLevel < referenceLevel then
+            levelCheck = "input level is " .. tostring(referenceLevel - playerLevel) .. " below"
+        else
+            levelCheck = "input level meets / exceeds"
+        end
+        storyResult.Text = chapterNames[chapter] .. " · " .. diffNames[difficulty]
+            .. " · Map Lv." .. tostring(referenceLevel)
+            .. " · " .. levelCheck .. " map reference"
+        storyResult.TextColor3 = Theme.Success
+
+        if playerLevel < referenceLevel then
+            storyAdvice.Text = "Story: " .. tostring(referenceLevel - playerLevel) .. " levels below the map reference."
+            storyAdvice.TextColor3 = Theme.Warning
+        else
+            storyAdvice.Text = "Story: at / above the map's level reference."
+            storyAdvice.TextColor3 = Theme.Success
+        end
+    end
+
+    local gearCard = makeCard(page, 166, 4)
+    addText(gearCard, "GEAR PLANNER", 11, Theme.Text, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(16, 10),
         Size = UDim2.new(1, -32, 0, 20),
     })
-    addText(salvageCard, "Dump tiers: S ≥ 90% · A ≥ 70% · B ≥ 45% · C ≥ 20% · D ≥ 0%", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
-        Position = UDim2.fromOffset(16, 36),
-        Size = UDim2.new(1, -32, 0, 20),
-    })
-    addText(salvageCard, "The game's Auto-Salvage can destroy new gear as it drops. Its rule table covers Common, Epic, Legendary and Mythic. The dump's own warning says Limited/Secret, crafted items, gifts and perfect X-grade gear are protected.", 10, Theme.Muted, Enum.Font.Gotham, {
-        Position = UDim2.fromOffset(16, 62),
-        Size = UDim2.new(1, -32, 0, 58),
+    local gearRarityInput = makeInput(gearCard, "RARITY 1–8", "5", 16, 112)
+    local gearLevelInput = makeInput(gearCard, "GEAR LEVEL 0–10", "0", 144, 140)
+    local gearResult = addText(gearCard, "Calculating upgrade and salvage estimate…", 10, Theme.Success, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(16, 101),
+        Size = UDim2.new(1, -32, 0, 24),
         TextWrapped = true,
-        TextYAlignment = Enum.TextYAlignment.Top,
     })
-    addText(salvageCard, "Aoi Hub does not read, toggle or execute Auto-Salvage. Check the game's own settings carefully before enabling it.", 10, Theme.Warning, Enum.Font.GothamSemibold, {
-        Position = UDim2.fromOffset(16, 126),
-        Size = UDim2.new(1, -32, 0, 34),
+    addText(gearCard, "Limited / Secret, crafted items, gifts and perfect X-grade gear are marked protected by the game's own warning.", 9, Theme.Warning, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(16, 132),
+        Size = UDim2.new(1, -32, 0, 27),
         TextWrapped = true,
-        TextYAlignment = Enum.TextYAlignment.Top,
     })
 
-    local footer = addText(page, "Reference snapshot: AnimePixelLegends Game Dumps.lua · Calculators are offline estimates and may differ after game updates.", 9, Theme.Muted, Enum.Font.Gotham, {
+    local rarityNames = {"Common", "Rare", "Epic", "Legendary", "Mythic", "Limited", "Secret", "Divine"}
+    local upgradeFactors = {1, 1.6, 2.5, 4, 6, 6, 8, 12}
+    local salvageValues = {10, 25, 60, 150, 500, 500, 1500, 5000}
+    local oreValues = {1, 3, 8, 25, 100, 100}
+
+    local function updateGear()
+        local rarity = readWholeNumber(gearRarityInput)
+        local level = readWholeNumber(gearLevelInput)
+        if not rarity or rarity < 1 or rarity > 8 or not level or level < 0 or level > 10 then
+            gearResult.Text = "Enter a rarity from 1–8 and gear level from 0–10."
+            gearResult.TextColor3 = Theme.Warning
+            gearAdvice.Text = "Gear: enter a valid rarity and gear level."
+            gearAdvice.TextColor3 = Theme.Warning
+            return
+        end
+
+        local upgradeCost
+        if level < 10 then
+            local highRarityMultiplier = rarity >= 5 and 10 or 1
+            upgradeCost = math.floor(40 * (level + 1) * upgradeFactors[rarity] * highRarityMultiplier)
+        end
+        local gems = math.floor(salvageValues[rarity] * (1 + 0.5 * level))
+        local ore = math.floor((oreValues[rarity] or 1) * (1 + 0.5 * level))
+        local upgradeText = upgradeCost and (tostring(upgradeCost) .. " gems to next level") or "max level"
+        gearResult.Text = rarityNames[rarity] .. " · " .. upgradeText
+            .. " · Salvage estimate " .. tostring(gems) .. " gems / " .. tostring(ore) .. " ore"
+        gearResult.TextColor3 = Theme.Success
+        gearAdvice.Text = "Gear: " .. (upgradeCost and (tostring(upgradeCost) .. " gems estimated for next upgrade.") or "maximum gear level reached.")
+        gearAdvice.TextColor3 = Theme.Success
+    end
+
+    local skillCard = makeCard(page, 142, 5)
+    addText(skillCard, "SKILL TREE PLANNER", 11, Theme.Text, Enum.Font.GothamBold, {
+        Position = UDim2.fromOffset(16, 10),
+        Size = UDim2.new(1, -32, 0, 20),
+    })
+    local skillXpInput = makeInput(skillCard, "TOTAL SKILL XP", "0", 16, 160)
+    local skillResult = addText(skillCard, "Calculating Skill Tree progress…", 10, Theme.Success, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(16, 101),
+        Size = UDim2.new(1, -32, 0, 23),
+        TextWrapped = true,
+    })
+    addText(skillCard, "Unlock level 80 · Maximum 12 points · Reset cost 25,000 gems (dump reference).", 9, Theme.Muted, Enum.Font.Gotham, {
+        Position = UDim2.fromOffset(16, 122),
+        Size = UDim2.new(1, -32, 0, 15),
+        TextWrapped = true,
+    })
+
+    local function skillNeed(points)
+        return 150000 * points * (points + 1) / 2
+    end
+
+    local function updateSkill()
+        local xp = readWholeNumber(skillXpInput)
+        local level = readWholeNumber(playerLevelInput)
+        if not xp or xp < 0 or not level or level < 0 then
+            skillResult.Text = "Enter non-negative Skill XP and player level values."
+            skillResult.TextColor3 = Theme.Warning
+            skillAdvice.Text = "Skill Tree: enter valid XP and player-level values."
+            skillAdvice.TextColor3 = Theme.Warning
+            return
+        end
+
+        local points = 0
+        for pointIndex = 1, 12 do
+            if xp >= skillNeed(pointIndex) then
+                points = pointIndex
+            else
+                break
+            end
+        end
+        local progressText
+        if points >= 12 then
+            progressText = "12 / 12 points · maximum reached"
+        else
+            progressText = tostring(points) .. " / 12 points · "
+                .. tostring(skillNeed(points + 1) - xp) .. " XP to next point"
+        end
+
+        if level < 80 then
+            skillResult.Text = "Locked until Lv.80 · XP progress: " .. progressText
+            skillResult.TextColor3 = Theme.Warning
+            skillAdvice.Text = "Skill Tree: unlock at Lv.80; " .. tostring(points) .. " XP points currently earned."
+            skillAdvice.TextColor3 = Theme.Warning
+        else
+            skillResult.Text = "Unlocked · " .. progressText
+            skillResult.TextColor3 = Theme.Success
+            skillAdvice.Text = points >= 12
+                and "Skill Tree: all 12 XP-based points reached."
+                or ("Skill Tree: " .. tostring(skillNeed(points + 1) - xp) .. " XP to the next point.")
+            skillAdvice.TextColor3 = Theme.Success
+        end
+    end
+
+    bindLive(chapterInput, updateStory)
+    bindLive(difficultyInput, updateStory)
+    bindLive(playerLevelInput, updateStory)
+    bindLive(playerLevelInput, updateSkill)
+    bindLive(gearRarityInput, updateGear)
+    bindLive(gearLevelInput, updateGear)
+    bindLive(skillXpInput, updateSkill)
+
+    updateStory()
+    updateGear()
+    updateSkill()
+
+    addText(page, "Auto-update is local only. Aoi Hub does not read inventory, change game settings, invoke remotes or automate combat / farming / quests.", 9, Theme.Muted, Enum.Font.Gotham, {
         Size = UDim2.new(1, 0, 0, 32),
         LayoutOrder = 6,
         TextWrapped = true,
@@ -984,25 +841,26 @@ local function renderGameTools()
 end
 
 local function renderAbout()
-    local page = makePage("About", "A polished macOS-inspired workspace for your Roblox project.")
-    local card = makeCard(page, 180, 2)
+    local page = makePage("About", "Aoi Hub · local smart assistant for Anime Pixel Legends.")
+    local card = makeCard(page, 186, 2)
     addText(card, "AOI HUB", 13, Theme.Text, Enum.Font.GothamBold, {
         Position = UDim2.fromOffset(16, 16),
         Size = UDim2.new(1, -32, 0, 24),
     })
-    addText(card, "Version 1.8.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
+    addText(card, "Version 2.0.0", 10, Theme.AccentSoft, Enum.Font.GothamSemibold, {
         Position = UDim2.fromOffset(16, 43),
         Size = UDim2.new(1, -32, 0, 18),
     })
-    addText(card, "Offline Gear, Story and Skill Tree planners based on the game dump, with safe Auto-Salvage reference notes.", 11, Theme.Muted, Enum.Font.Gotham, {
+    addText(card, "A focused Smart Guide with live Story, Gear and Skill Tree estimates. Placeholder modules, duplicate settings and manual Calculate buttons have been removed.", 11, Theme.Muted, Enum.Font.Gotham, {
         Position = UDim2.fromOffset(16, 70),
-        Size = UDim2.new(1, -32, 0, 60),
+        Size = UDim2.new(1, -32, 0, 62),
         TextWrapped = true,
         TextYAlignment = Enum.TextYAlignment.Top,
     })
-    addText(card, "No external code is downloaded or executed.", 10, Theme.Success, Enum.Font.GothamSemibold, {
-        Position = UDim2.fromOffset(16, 142),
+    addText(card, "No remote calls · No inventory reads · No gameplay automation", 9, Theme.Success, Enum.Font.GothamSemibold, {
+        Position = UDim2.fromOffset(16, 145),
         Size = UDim2.new(1, -32, 0, 20),
+        TextWrapped = true,
     })
 end
 
@@ -1020,16 +878,10 @@ renderTab = function(name)
 
     if name == "Dashboard" then
         renderDashboard()
-    elseif name == "Modules" then
-        renderModules()
-    elseif name == "Settings" then
-        renderSettings()
-    elseif name == "Logs" then
-        renderLogs()
+    elseif name == "Smart Guide" then
+        renderSmartGuide()
     elseif name == "About" then
         renderAbout()
-    elseif name == "Game Tools" then
-        renderGameTools()
     end
 end
 
@@ -1045,10 +897,6 @@ local function setOpen(isOpen, action)
     transitionId += 1
     local thisTransition = transitionId
     State.IsOpen = isOpen
-
-    if not isOpen then
-        addLog(action == "close" and "Window closed to launcher; UI state preserved." or "Window minimized to launcher.", "info")
-    end
 
     if isOpen then
         -- Hide the launcher while the app window opens.
