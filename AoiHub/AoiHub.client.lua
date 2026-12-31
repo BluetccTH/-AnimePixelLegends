@@ -20,7 +20,7 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local GUI_NAME = "AoiHubUI"
-local SCRIPT_VERSION = "2.5.1"
+local SCRIPT_VERSION = "2.6.0"
 
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
@@ -39,41 +39,23 @@ for _, child in ipairs(playerGui:GetChildren()) do
     end
 end
 
-local ThemeLight = {
-    -- Cute anime pastel: airy blue, soft lavender and a little sakura pink.
-    Background = Color3.fromRGB(241, 246, 255),
-    Surface = Color3.fromRGB(255, 255, 255),
-    SurfaceRaised = Color3.fromRGB(234, 241, 255),
-    SurfaceHover = Color3.fromRGB(224, 234, 255),
-    Border = Color3.fromRGB(202, 216, 243),
-    Text = Color3.fromRGB(33, 47, 74),
-    Muted = Color3.fromRGB(79, 94, 124),
-    Accent = Color3.fromRGB(153, 176, 255),
-    AccentSoft = Color3.fromRGB(105, 86, 170),
-    Pink = Color3.fromRGB(247, 169, 205),
-    Success = Color3.fromRGB(41, 124, 91),
-    Warning = Color3.fromRGB(151, 91, 28),
-    Danger = Color3.fromRGB(190, 68, 107),
+-- Aoi Hub Midnight Blue: one consistent blue-black theme.
+-- No light/white appearance mode. Bright foreground colors are reserved for legibility.
+local Theme = {
+    Background = Color3.fromRGB(5, 10, 20),
+    Surface = Color3.fromRGB(10, 19, 35),
+    SurfaceRaised = Color3.fromRGB(16, 31, 55),
+    SurfaceHover = Color3.fromRGB(23, 47, 81),
+    Border = Color3.fromRGB(43, 75, 119),
+    Text = Color3.fromRGB(242, 247, 255),
+    Muted = Color3.fromRGB(173, 198, 229),
+    Accent = Color3.fromRGB(29, 91, 182),
+    AccentSoft = Color3.fromRGB(35, 112, 218),
+    Pink = Color3.fromRGB(255, 125, 198),
+    Success = Color3.fromRGB(91, 224, 166),
+    Warning = Color3.fromRGB(255, 205, 112),
+    Danger = Color3.fromRGB(255, 112, 143),
 }
-
-local ThemeDark = {
-    -- Deep navy surfaces with readable cool text and preserved anime accents.
-    Background = Color3.fromRGB(17, 23, 39),
-    Surface = Color3.fromRGB(25, 33, 53),
-    SurfaceRaised = Color3.fromRGB(35, 45, 69),
-    SurfaceHover = Color3.fromRGB(47, 59, 86),
-    Border = Color3.fromRGB(66, 82, 116),
-    Text = Color3.fromRGB(237, 243, 255),
-    Muted = Color3.fromRGB(176, 190, 216),
-    Accent = Color3.fromRGB(133, 160, 255),
-    AccentSoft = Color3.fromRGB(190, 174, 255),
-    Pink = Color3.fromRGB(246, 157, 206),
-    Success = Color3.fromRGB(112, 218, 173),
-    Warning = Color3.fromRGB(255, 198, 116),
-    Danger = Color3.fromRGB(245, 130, 164),
-}
-
-local Theme = ThemeLight
 
 
 
@@ -81,7 +63,6 @@ local State = {
     ActiveTab = "Dashboard",
     IsOpen = false,
     Language = "th",
-    ThemeMode = "light",
     GuideInputs = {
         Chapter = "1",
         Difficulty = "1",
@@ -244,8 +225,8 @@ local MainShadow = create("Frame", Overlay, {
     AnchorPoint = Vector2.new(0.5, 0.5),
     Position = UDim2.new(0.5, 0, 0.5, 9),
     Size = UDim2.fromOffset(774, 504),
-    BackgroundColor3 = Color3.fromRGB(105, 125, 176),
-    BackgroundTransparency = 0.74,
+    BackgroundColor3 = Color3.fromRGB(1, 4, 11),
+    BackgroundTransparency = 0.34,
     BorderSizePixel = 0,
 })
 addCorner(MainShadow, 22)
@@ -262,10 +243,10 @@ local Main = create("Frame", Overlay, {
 addCorner(Main, 21)
 addStroke(Main, Theme.Border, 0.18)
 local MainGradient = create("UIGradient", Main, {
-    Color = ColorSequence.new({
-        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-        ColorSequenceKeypoint.new(1, Color3.fromRGB(237, 243, 255)),
-    }),
+    Color = ColorSequence.new(
+        Color3.fromRGB(7, 18, 36),
+        Color3.fromRGB(10, 27, 50)
+    ),
     Rotation = 90,
 })
 
@@ -302,8 +283,8 @@ addCorner(Header, 20)
 addStroke(Header, Theme.Border, 0.58)
 local HeaderGradient = create("UIGradient", Header, {
     Color = ColorSequence.new(
-        Color3.fromRGB(239, 244, 255),
-        Color3.fromRGB(226, 235, 255)
+        Color3.fromRGB(16, 39, 70),
+        Color3.fromRGB(10, 27, 49)
     ),
     Rotation = 90,
 })
@@ -420,7 +401,7 @@ local LanguageButton = create("TextButton", Header, {
     AutoButtonColor = false,
     BackgroundColor3 = Theme.SurfaceRaised,
     BorderSizePixel = 0,
-    Position = UDim2.fromOffset(600, 14),
+    Position = UDim2.fromOffset(556, 14),
     Size = UDim2.fromOffset(82, 30),
     Text = State.Language == "th" and "✓ TH / EN" or "TH / ✓ EN",
     TextColor3 = Theme.Text,
@@ -438,31 +419,6 @@ end)
 LanguageButton.MouseLeave:Connect(function()
     tween(LanguageScale, 0.16, { Scale = 1 })
     tween(LanguageButton, 0.16, { BackgroundColor3 = Theme.SurfaceRaised })
-end)
-
-local ThemeButton = create("TextButton", Header, {
-    Name = "ThemeSwitch",
-    AutoButtonColor = false,
-    BackgroundColor3 = Theme.SurfaceRaised,
-    BorderSizePixel = 0,
-    Position = UDim2.fromOffset(556, 14),
-    Size = UDim2.fromOffset(36, 30),
-    Text = "☾",
-    TextColor3 = Theme.Text,
-    TextSize = 17,
-    Font = Enum.Font.GothamBold,
-    ZIndex = 4,
-})
-addCorner(ThemeButton, 10)
-addStroke(ThemeButton, Theme.Border, 0.28)
-local ThemeScale = create("UIScale", ThemeButton, { Scale = 1 })
-ThemeButton.MouseEnter:Connect(function()
-    tween(ThemeScale, 0.14, { Scale = 1.07 })
-    tween(ThemeButton, 0.14, { BackgroundColor3 = Theme.SurfaceHover })
-end)
-ThemeButton.MouseLeave:Connect(function()
-    tween(ThemeScale, 0.16, { Scale = 1 })
-    tween(ThemeButton, 0.16, { BackgroundColor3 = Theme.SurfaceRaised })
 end)
 
 -- Compact Windows-style title-bar controls, centered as small rounded rectangles.
@@ -517,8 +473,8 @@ local Sidebar = create("Frame", Main, {
 })
 local SidebarGradient = create("UIGradient", Sidebar, {
     Color = ColorSequence.new(
-        Color3.fromRGB(246, 248, 255),
-        Color3.fromRGB(234, 241, 255)
+        Color3.fromRGB(10, 25, 47),
+        Color3.fromRGB(7, 18, 35)
     ),
     Rotation = 90,
 })
@@ -684,12 +640,7 @@ local function makeCard(parent, height, order)
     addCorner(card, 16)
     addStroke(card, Theme.Border, 0.36)
     create("UIGradient", card, {
-        Color = State.ThemeMode == "dark"
-            and ColorSequence.new(Theme.Surface, Theme.SurfaceRaised)
-            or ColorSequence.new(
-                Color3.fromRGB(255, 255, 255),
-                Color3.fromRGB(246, 248, 255)
-            ),
+        Color = ColorSequence.new(Theme.Surface, Theme.SurfaceRaised),
         Rotation = 90,
     })
     return card
@@ -729,12 +680,10 @@ local function renderDashboard()
     hero.BackgroundColor3 = Theme.SurfaceRaised
     local heroGradient = hero:FindFirstChildOfClass("UIGradient")
     if heroGradient then
-        heroGradient.Color = State.ThemeMode == "dark"
-            and ColorSequence.new(Theme.SurfaceRaised, Theme.Surface)
-            or ColorSequence.new(
-                Color3.fromRGB(233, 242, 255),
-                Color3.fromRGB(246, 237, 255)
-            )
+        heroGradient.Color = ColorSequence.new(
+            Color3.fromRGB(18, 46, 84),
+            Color3.fromRGB(20, 58, 101)
+        )
     end
 
     addText(hero, "AOI'S LITTLE ASSISTANT  ♡", 9, Theme.Accent, Enum.Font.GothamBold, {
@@ -1297,105 +1246,6 @@ LanguageButton.Activated:Connect(function()
         versionLabel.Text = (State.Language == "th" and "กำลังทำงาน · v" or "RUNNING · v") .. SCRIPT_VERSION
     end
     renderTab(State.ActiveTab)
-end)
-
-local function applyTheme()
-    local nextTheme = State.ThemeMode == "dark" and ThemeDark or ThemeLight
-    local colorMap = {}
-
-    for key, nextColor in pairs(nextTheme) do
-        local previousColor = Theme[key]
-        if previousColor then
-            colorMap[previousColor] = nextColor
-        end
-    end
-
-    for _, object in ipairs(ScreenGui:GetDescendants()) do
-        if object:IsA("GuiObject") then
-            local mapped = colorMap[object.BackgroundColor3]
-            if mapped then
-                object.BackgroundColor3 = mapped
-            end
-        end
-
-        if object:IsA("TextLabel") or object:IsA("TextButton") or object:IsA("TextBox") then
-            local mapped = colorMap[object.TextColor3]
-            if mapped then
-                object.TextColor3 = mapped
-            end
-        end
-
-        if object:IsA("ImageLabel") or object:IsA("ImageButton") then
-            local mapped = colorMap[object.ImageColor3]
-            if mapped then
-                object.ImageColor3 = mapped
-            end
-        end
-
-        if object:IsA("ScrollingFrame") then
-            local mapped = colorMap[object.ScrollBarImageColor3]
-            if mapped then
-                object.ScrollBarImageColor3 = mapped
-            end
-        end
-
-        if object:IsA("UIStroke") then
-            local mapped = colorMap[object.Color]
-            if mapped then
-                object.Color = mapped
-            end
-        end
-
-        if object:IsA("UIGradient") then
-            object.Color = State.ThemeMode == "dark"
-                and ColorSequence.new(ThemeDark.Surface, ThemeDark.SurfaceRaised)
-                or ColorSequence.new(
-                    Color3.fromRGB(255, 255, 255),
-                    Color3.fromRGB(246, 248, 255)
-                )
-        end
-    end
-
-    Theme = nextTheme
-
-    if State.ThemeMode == "dark" then
-        MainShadow.BackgroundColor3 = Color3.fromRGB(7, 11, 21)
-        MainShadow.BackgroundTransparency = 0.42
-        MainGradient.Color = ColorSequence.new(
-            Color3.fromRGB(21, 28, 45),
-            Color3.fromRGB(29, 38, 61)
-        )
-        HeaderGradient.Color = ColorSequence.new(
-            Color3.fromRGB(34, 44, 68),
-            Color3.fromRGB(27, 35, 55)
-        )
-        SidebarGradient.Color = ColorSequence.new(
-            Color3.fromRGB(26, 34, 54),
-            Color3.fromRGB(21, 28, 44)
-        )
-        ThemeButton.Text = "☼"
-    else
-        MainShadow.BackgroundColor3 = Color3.fromRGB(105, 125, 176)
-        MainShadow.BackgroundTransparency = 0.74
-        MainGradient.Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(237, 243, 255)),
-        })
-        HeaderGradient.Color = ColorSequence.new(
-            Color3.fromRGB(239, 244, 255),
-            Color3.fromRGB(226, 235, 255)
-        )
-        SidebarGradient.Color = ColorSequence.new(
-            Color3.fromRGB(246, 248, 255),
-            Color3.fromRGB(234, 241, 255)
-        )
-        ThemeButton.Text = "☾"
-    end
-end
-
-ThemeButton.Activated:Connect(function()
-    State.ThemeMode = State.ThemeMode == "light" and "dark" or "light"
-    applyTheme()
 end)
 
 local transitionId = 0
