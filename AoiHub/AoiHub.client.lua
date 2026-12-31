@@ -22,7 +22,7 @@ local GUI_NAME = "AoiHubUI"
 
 -- Upload the supplied JPG to Roblox Studio > Asset Manager > Images,
 -- then paste its Image Asset ID here as: rbxassetid://1234567890
-local LOGO_IMAGE = "rbxassetid://114908928388682"
+local LOGO_IMAGE = "rbxthumb://type=Asset&id=114908928388682&w=420&h=420"
 local oldGui = playerGui:FindFirstChild(GUI_NAME)
 if oldGui then
     oldGui:Destroy()
@@ -200,15 +200,30 @@ local LogoImage = create("ImageLabel", LogoBadge, {
     Size = UDim2.new(1, -4, 1, -4),
     Image = LOGO_IMAGE,
     ScaleType = Enum.ScaleType.Crop,
-    Visible = LOGO_IMAGE ~= "",
+    Visible = true,
 })
 addCorner(LogoImage, 8)
 
-addText(LogoBadge, "A", 19, Theme.AccentSoft, Enum.Font.GothamBold, {
-    Size = UDim2.fromScale(1, 1),
-    TextXAlignment = Enum.TextXAlignment.Center,
-    Visible = LOGO_IMAGE == "",
-})
+local function makeLogoFallback(parent, zIndex)
+    return addText(parent, "A", 19, Theme.AccentSoft, Enum.Font.GothamBold, {
+        Size = UDim2.fromScale(1, 1),
+        TextXAlignment = Enum.TextXAlignment.Center,
+        ZIndex = zIndex or 2,
+        Visible = true,
+    })
+end
+
+local function watchLogoImage(imageLabel, fallbackLabel)
+    local function refreshFallback()
+        fallbackLabel.Visible = not imageLabel.IsLoaded
+    end
+    imageLabel:GetPropertyChangedSignal("IsLoaded"):Connect(refreshFallback)
+    task.defer(refreshFallback)
+    task.delay(10, refreshFallback)
+end
+
+local HeaderLogoFallback = makeLogoFallback(LogoBadge, LogoImage.ZIndex + 1)
+watchLogoImage(LogoImage, HeaderLogoFallback)
 addText(Header, "AOI", 18, Theme.Text, Enum.Font.GothamBold, {
     Position = UDim2.fromOffset(63, 8),
     Size = UDim2.fromOffset(43, 20),
@@ -335,9 +350,14 @@ local FloatingLogo = create("ImageLabel", FloatingButton, {
     Position = UDim2.fromOffset(4, 4),
     Image = LOGO_IMAGE,
     ScaleType = Enum.ScaleType.Crop,
+    Visible = true,
+    ZIndex = FloatingButton.ZIndex + 1,
 })
 addCorner(FloatingLogo, 11)
 FloatingButton.Text = ""
+
+local FloatingLogoFallback = makeLogoFallback(FloatingButton, FloatingLogo.ZIndex + 1)
+watchLogoImage(FloatingLogo, FloatingLogoFallback)
 
 local function addLog(message, kind)
     local entry = {
@@ -916,4 +936,5 @@ UserInputService.InputEnded:Connect(function(input)
 end)
 
 renderTab("Dashboard")
+setOpen(true) -- Show the draggable floating logo from the first frame.
 print("[Aoi Hub] UI initialized for " .. player.Name .. ". Press RightShift to toggle.")
