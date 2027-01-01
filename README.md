@@ -1,27 +1,121 @@
-# Aoi Hub — Premium UI Only
+# Aoi Hub
 
-A standalone Roblox LocalScript with a polished dark-blue interface.
+**Aoi Hub** คือชุด UI และเครื่องมือฝั่งผู้เล่นสำหรับ Roblox ที่มาพร้อมหน้าต่างควบคุมธีม Midnight Blue ผสมสี Cyan และ Cobalt ออกแบบให้ใช้งานง่าย รองรับทั้งเมาส์และหน้าจอสัมผัส
 
-## UI Features
+<details>
+<summary>ข้อมูลโปรเจกต์</summary>
 
-- Premium midnight-blue dashboard with cyan and cobalt accents.
-- Aoi Hub logo in the header and floating reopen button.
-- The Hero medallion loads the current local player's Roblox HeadShot thumbnail.
-- Each client sees only its own avatar in its own PlayerGui.
-- Floating reopen icon is 62×62 pixels with rounded corners.
-- The floating icon has no text or symbol label over the logo image.
-- While dragging the floating icon, its center follows the mouse/touch pointer; the script never moves or warps the pointer.
-- Close button and floating reopen button.
-- RightShift shortcut to show or hide the UI.
-- Draggable main window and floating logo (mouse and touch).
-- One unified rounded outer window with rounded header, hero, cards and footer.
-- Responsive scaling and open/close/hover animations.
+- **เวอร์ชัน:** 4.0.1
+- **แพลตฟอร์ม:** Roblox
+- **รูปแบบ:** Lua / Client-side
+- **ผู้พัฒนา:** [NoxenHub](https://github.com/NoxenHub)
 
-## Install
+</details>
 
-1. Open the experience in Roblox Studio.
-2. Insert a **LocalScript** into `StarterPlayer > StarterPlayerScripts`.
-3. Paste `AoiHub/AoiHub.client.lua`.
-4. Press Play.
+## ✨ ฟีเจอร์
 
-This UI-only build does not include gameplay features, character controls, player scanning, teleportation, RemoteEvents, or server scripts.
+### หน้าต่างและหน้าหลัก
+- UI ธีมสีน้ำเงินเข้ม พร้อมเอฟเฟกต์ไล่สีและแสง Neon
+- ปุ่มโลโก้แบบลอยสำหรับเปิดหน้าต่างกลับมา ขนาด 62 × 62 พิกเซล
+- ลากย้ายตำแหน่งหน้าต่างหลักและปุ่มโลโก้ได้
+- รองรับเมาส์และหน้าจอสัมผัส
+- ปุ่มปิดหน้าต่าง พร้อมปุ่มลอยสำหรับเปิดกลับ
+- กด **RightShift** เพื่อเปิดหรือซ่อน UI
+- ปรับขนาด UI ให้เหมาะกับขนาดหน้าจอโดยอัตโนมัติ
+- มีแอนิเมชันตอนเปิด ปิด และโต้ตอบกับ UI
+
+### Home — ภาพรวม
+- แสดงค่า FPS แบบเรียลไทม์
+- แสดงจำนวนผู้เล่นในเซิร์ฟเวอร์
+- แสดงพิกัดตัวละครปัจจุบัน (X, Y, Z)
+- แสดงคำแนะนำปุ่มควบคุมเบื้องต้น
+
+### Fly
+- เปิดหรือปิดโหมดบิน
+- ปรับความเร็วในการบินได้ตั้งแต่ **20–120 studs/s**
+- ควบคุมทิศทางด้วย **W, A, S, D**
+- กด **Space** เพื่อเคลื่อนที่ขึ้น
+- กด **Ctrl** เพื่อเคลื่อนที่ลง
+
+### Movement
+- ปรับ Walk Speed ได้ตั้งแต่ **16–100**
+- ปรับ Jump Power ได้ตั้งแต่ **50–150**
+- ปรับ Gravity ได้ตั้งแต่ **0–196**
+- เปิดหรือปิด NoClip
+- เปิดหรือปิด Infinite Jump
+
+### ESP / X-Ray
+- แสดง Highlight รอบตัวละครผู้เล่นอื่น
+- แสดงชื่อ Display Name และ Username
+- แสดงระยะห่างจากตัวละครของผู้ใช้
+- เปิดหรือปิดการแสดงผลได้จาก UI
+
+### Teleport
+- แสดงรายชื่อผู้เล่นในเซิร์ฟเวอร์
+- ค้นหาผู้เล่นจาก Display Name หรือ Username
+- กด Refresh เพื่อโหลดรายชื่อใหม่
+- ใช้ปุ่ม Warp เพื่อเคลื่อนที่ไปยังตำแหน่งของผู้เล่นที่เลือก
+
+### Waypoint
+- **Save Pos:** บันทึกตำแหน่งปัจจุบัน
+- **Go Pos:** กลับไปยังตำแหน่งที่บันทึกไว้
+- ตำแหน่งที่บันทึกไว้ใช้ได้ภายในการทำงานครั้งปัจจุบันเท่านั้น
+
+### Utility
+- Respawn Character เพื่อเกิดตัวละครใหม่
+- Reset All Settings เพื่อคืนค่าการตั้งค่าของเครื่องมือต่าง ๆ กลับเป็นค่าเริ่มต้น
+
+## 🚀 วิธีใช้งาน
+
+### เรียกใช้งานผ่าน Loader
+
+ไฟล์ Loader ของโปรเจกต์อยู่ที่ [Raw Loader.lua](https://github.com/NoxenHub/AoiHub/blob/main/Raw%20Loader.lua)
+
+โค้ดสำหรับเรียกใช้งาน:
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/NoxenHub/AoiHub/refs/heads/main/AoiHub/AoiHub.lua"))()
+```
+
+สภาพแวดล้อมที่ใช้เรียกใช้งานต้องรองรับ `loadstring` และ `game:HttpGet` ทั้งนี้โค้ดดังกล่าวไม่ใช่ API สำหรับการใช้งานทั่วไปของ Roblox Studio
+
+### การควบคุมเบื้องต้น
+
+| ปุ่ม / การควบคุม | การทำงาน |
+|---|---|
+| RightShift | เปิดหรือซ่อนหน้าต่าง Aoi Hub |
+| ลากที่ Header | ย้ายตำแหน่งหน้าต่างหลัก |
+| ลากปุ่มโลโก้ | ย้ายตำแหน่งปุ่มเปิดหน้าต่าง |
+| W / A / S / D | เคลื่อนที่ขณะเปิด Fly |
+| Space | เคลื่อนที่ขึ้นขณะเปิด Fly |
+| Ctrl | เคลื่อนที่ลงขณะเปิด Fly |
+
+## 📁 โครงสร้างโปรเจกต์
+
+```text
+AoiHub/
+├── AoiHub/
+│   └── AoiHub.lua
+├── Raw Loader.lua
+└── README.md
+```
+
+## ⚠️ ข้อควรทราบ
+
+- เครื่องมือนี้ทำงานในฝั่ง Client และไม่ได้ให้สิทธิ์หรือความสามารถฝั่ง Server
+- ผลของการปรับค่าตัวละครและเครื่องมือต่าง ๆ อาจแตกต่างกันไปตามระบบของแต่ละ Experience และการตรวจสอบจาก Server
+- ควรใช้เฉพาะในเกมที่คุณเป็นเจ้าของ มีสิทธิ์ทดสอบ หรือได้รับอนุญาตจากผู้ดูแลเท่านั้น
+- การใช้เครื่องมือที่เปลี่ยนพฤติกรรมการเล่นใน Experience ของผู้อื่นอาจขัดต่อกฎของเกมหรือข้อกำหนดของ Roblox และอาจส่งผลต่อบัญชีของคุณ
+- ควรตรวจสอบซอร์สโค้ดก่อนเรียกใช้งาน และไม่ควรนำข้อมูลบัญชีหรือรหัสผ่านไปใส่ในสคริปต์
+
+## 🐛 แจ้งปัญหาและข้อเสนอแนะ
+
+พบข้อผิดพลาดหรือมีข้อเสนอแนะ สามารถเปิด Issue ได้ที่:
+
+[แจ้งปัญหาใน GitHub Issues](https://github.com/NoxenHub/AoiHub/issues)
+
+---
+
+<p align="center">
+  **Aoi Hub** · สร้างสรรค์โดย <a href="https://github.com/NoxenHub">NoxenHub</a>
+</p>
