@@ -69,7 +69,7 @@
 
 ### เรียกใช้งานผ่าน Loader
 
-ไฟล์ Loader ของโปรเจกต์อยู่ที่ [Raw Loader.lua](https://github.com/NoxenHub/AoiHub/blob/main/Raw%20Loader.lua)
+ไฟล์ Loader ของโปรเจกต์อยู่ที่ [Raw Loader.lua](https://pastebin.com/EZVZ0fgb)
 
 โค้ดสำหรับเรียกใช้งาน:
 
